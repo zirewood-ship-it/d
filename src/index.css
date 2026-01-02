@@ -223,6 +223,27 @@
   .animate-marquee {
     animation: marquee 40s linear infinite;
   }
+
+  /* Animation control utilities */
+  .paused {
+    animation-play-state: paused;
+  }
+
+  .running {
+    animation-play-state: running;
+  }
+
+  /* Hero reveal state */
+  .hero-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hero-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.5s ease-out;
+  }
 }
 
 @keyframes float {
@@ -254,4 +275,14 @@
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-100%); }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes progress-fill {
+  0% { width: 0%; }
+  100% { width: 100%; }
 }

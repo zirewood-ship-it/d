@@ -8,50 +8,54 @@ interface PreloaderProps {
 
 const Preloader = ({ onComplete }: PreloaderProps) => {
   const [progress, setProgress] = useState(0);
-  const [phase, setPhase] = useState<"loading" | "expanding" | "splitting" | "done">("loading");
+  const [phase, setPhase] = useState<"loading" | "expanding" | "splitting" | "exiting" | "done">("loading");
 
-  // Simulate loading progress with smooth acceleration
+  // Timer-based loading sequence - strict timing
   useEffect(() => {
-    const interval = setInterval(() => {
+    // Phase 1: Progress bar animation (0-2000ms)
+    const progressInterval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
-          clearInterval(interval);
+          clearInterval(progressInterval);
           return 100;
         }
-        // Ease-out curve for natural feel
+        // Smooth ease-out curve
         const remaining = 100 - prev;
-        const increment = Math.max(remaining * 0.15, 2);
+        const increment = Math.max(remaining * 0.12, 1.5);
         return Math.min(prev + increment, 100);
       });
-    }, 80);
+    }, 50);
 
-    return () => clearInterval(interval);
-  }, []);
+    // Phase 2: Progress hits 100% at 2000ms
+    const expandTimer = setTimeout(() => {
+      setProgress(100);
+      setPhase("expanding");
+    }, 2000);
 
-  // Phase transitions with proper timing
-  useEffect(() => {
-    if (progress >= 100 && phase === "loading") {
-      // Small pause at 100% for satisfaction
-      setTimeout(() => setPhase("expanding"), 300);
-    }
-  }, [progress, phase]);
+    // Phase 3: Card split animation at 2500ms
+    const splitTimer = setTimeout(() => {
+      setPhase("splitting");
+    }, 2500);
 
-  useEffect(() => {
-    if (phase === "expanding") {
-      // Card expansion before split
-      setTimeout(() => setPhase("splitting"), 400);
-    }
-  }, [phase]);
+    // Phase 4: Exit animation at 3200ms
+    const exitTimer = setTimeout(() => {
+      setPhase("exiting");
+    }, 3200);
 
-  useEffect(() => {
-    if (phase === "splitting") {
-      // Complete after cards have fanned out
-      setTimeout(() => {
-        setPhase("done");
-        onComplete();
-      }, 800);
-    }
-  }, [phase, onComplete]);
+    // Phase 5: Complete unmount at 3500ms
+    const completeTimer = setTimeout(() => {
+      setPhase("done");
+      onComplete();
+    }, 3500);
+
+    return () => {
+      clearInterval(progressInterval);
+      clearTimeout(expandTimer);
+      clearTimeout(splitTimer);
+      clearTimeout(exitTimer);
+      clearTimeout(completeTimer);
+    };
+  }, [onComplete]);
 
   const cards = [
     { icon: Code2, label: "Engineering", color: "hsl(217, 91%, 60%)" },
@@ -72,17 +76,23 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
   return (
     <AnimatePresence mode="wait">
       <motion.div
-        className="fixed inset-0 z-50 bg-background flex items-center justify-center"
-        style={{ pointerEvents: phase === "splitting" ? "none" : "auto" }}
+        className="fixed inset-0 flex items-center justify-center bg-slate-950"
+        style={{ 
+          zIndex: 9999,
+          pointerEvents: phase === "exiting" ? "none" : "auto",
+        }}
         initial={{ opacity: 1 }}
-        exit={{ opacity: 0, display: "none" }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
+        animate={{ 
+          opacity: phase === "exiting" ? 0 : 1,
+        }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
       >
-        {/* Background effects matching hero */}
+        {/* Background effects */}
         <motion.div
-          className="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/5"
+          className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-950 to-primary/5"
           animate={{
-            opacity: phase === "splitting" ? 0 : 1,
+            opacity: phase === "splitting" || phase === "exiting" ? 0 : 1,
           }}
           transition={{ duration: 0.5 }}
         />
@@ -90,7 +100,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
           className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl"
           animate={{
             scale: phase === "expanding" || phase === "splitting" ? 1.2 : 1,
-            opacity: phase === "splitting" ? 0.5 : 0.8,
+            opacity: phase === "splitting" || phase === "exiting" ? 0.3 : 0.8,
           }}
           transition={{ duration: 0.6, ease: "easeOut" }}
         />
@@ -98,7 +108,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
           className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent/10 rounded-full blur-3xl"
           animate={{
             scale: phase === "expanding" || phase === "splitting" ? 1.2 : 1,
-            opacity: phase === "splitting" ? 0.5 : 0.8,
+            opacity: phase === "splitting" || phase === "exiting" ? 0.3 : 0.8,
           }}
           transition={{ duration: 0.6, ease: "easeOut" }}
         />
@@ -271,7 +281,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
           )}
 
           {/* Splitting Phase - Cards fan out */}
-          {phase === "splitting" && (
+          {(phase === "splitting" || phase === "exiting") && (
             <div className="relative h-52 w-[400px]">
               {cards.map((card, index) => {
                 const Icon = card.icon;
@@ -298,16 +308,16 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
                     }}
                     animate={{
                       x: pos.x,
-                      y: 0,
+                      y: phase === "exiting" ? -20 : 0,
                       rotateZ: pos.rotate,
                       rotateY: pos.rotateY,
-                      scale: 1,
-                      opacity: 1,
+                      scale: phase === "exiting" ? 0.95 : 1,
+                      opacity: phase === "exiting" ? 0 : 1,
                     }}
                     transition={{
                       delay: index * 0.08,
-                      duration: 0.7,
-                      ease: [0.34, 1.56, 0.64, 1], // Spring-like overshoot
+                      duration: phase === "exiting" ? 0.3 : 0.7,
+                      ease: phase === "exiting" ? "easeIn" : [0.34, 1.56, 0.64, 1],
                     }}
                   >
                     <motion.div
