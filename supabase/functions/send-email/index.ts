@@ -1,9 +1,23 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+// Allowed origins for CORS - restrict to your domain in production
+const ALLOWED_ORIGINS = [
+  "https://codaptive.dev",
+  "https://www.codaptive.dev",
+  "http://localhost:5173",
+  "http://localhost:8080",
+];
+
+const getCorsHeaders = (origin: string | null) => {
+  const allowedOrigin = origin && ALLOWED_ORIGINS.some(allowed => 
+    origin === allowed || origin.includes("lovableproject.com") || origin.includes("lovable.app")
+  ) ? origin : ALLOWED_ORIGINS[0];
+  
+  return {
+    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
 };
 
 interface ContactEmailRequest {
@@ -15,10 +29,38 @@ interface ContactEmailRequest {
   message?: string;
 }
 
+// Simple input sanitization to prevent HTML injection in emails
+const sanitizeInput = (input: string | undefined): string => {
+  if (!input) return "";
+  return input
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;")
+    .substring(0, 1000); // Limit input length
+};
+
+// Email validation
+const isValidEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email) && email.length <= 255;
+};
+
 const handler = async (req: Request): Promise<Response> => {
+  const origin = req.headers.get("origin");
+  const corsHeaders = getCorsHeaders(origin);
+
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Only allow POST method
+  if (req.method !== "POST") {
+    return new Response(
+      JSON.stringify({ success: false, error: "Method not allowed" }),
+      { status: 405, headers: { "Content-Type": "application/json", ...corsHeaders } }
+    );
   }
 
   try {
@@ -38,9 +80,34 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { name, email, phone_number, project_type, budget, message }: ContactEmailRequest = await req.json();
+    const body = await req.json();
+    const { name, email, phone_number, project_type, budget, message }: ContactEmailRequest = body;
 
-    console.log("Sending notification email for contact:", { name, email, project_type });
+    // Validate required fields
+    if (!name || !email) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Name and email are required" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Validate email format
+    if (!isValidEmail(email)) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Invalid email format" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Sanitize all inputs
+    const sanitizedName = sanitizeInput(name);
+    const sanitizedEmail = sanitizeInput(email);
+    const sanitizedPhone = sanitizeInput(phone_number);
+    const sanitizedProjectType = sanitizeInput(project_type);
+    const sanitizedBudget = sanitizeInput(budget);
+    const sanitizedMessage = sanitizeInput(message);
+
+    console.log("Sending notification email for contact:", { name: sanitizedName, email: sanitizedEmail, project_type: sanitizedProjectType });
 
     // Send notification to Codaptive
     const notificationResponse = await fetch("https://api.resend.com/emails", {
@@ -52,37 +119,37 @@ const handler = async (req: Request): Promise<Response> => {
       body: JSON.stringify({
         from: "Codaptive <notifications@resend.dev>",
         to: ["codaptive@zohomail.in"],
-        subject: `New Inquiry: ${project_type || "General"} from ${name}`,
+        subject: `New Inquiry: ${sanitizedProjectType || "General"} from ${sanitizedName}`,
         html: `
           <h2>New Project Inquiry</h2>
           <table style="border-collapse: collapse; width: 100%; max-width: 600px;">
             <tr>
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Name</td>
-              <td style="padding: 8px; border: 1px solid #ddd;">${name}</td>
+              <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedName}</td>
             </tr>
             <tr>
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Email</td>
-              <td style="padding: 8px; border: 1px solid #ddd;">${email}</td>
+              <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedEmail}</td>
             </tr>
-            ${phone_number ? `
+            ${sanitizedPhone ? `
             <tr>
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Phone</td>
-              <td style="padding: 8px; border: 1px solid #ddd;">${phone_number}</td>
+              <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedPhone}</td>
             </tr>
             ` : ""}
             <tr>
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Project Type</td>
-              <td style="padding: 8px; border: 1px solid #ddd;">${project_type || "Not specified"}</td>
+              <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedProjectType || "Not specified"}</td>
             </tr>
-            ${budget ? `
+            ${sanitizedBudget ? `
             <tr>
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Budget</td>
-              <td style="padding: 8px; border: 1px solid #ddd;">${budget}</td>
+              <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedBudget}</td>
             </tr>
             ` : ""}
             <tr>
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Message</td>
-              <td style="padding: 8px; border: 1px solid #ddd;">${message || "No message provided"}</td>
+              <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedMessage || "No message provided"}</td>
             </tr>
           </table>
           <p style="margin-top: 20px; color: #666;">
