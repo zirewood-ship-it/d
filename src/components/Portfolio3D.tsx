@@ -1,0 +1,115 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import ProjectCard3D from "./ProjectCard3D";
+
+interface Project {
+  id: string;
+  title: string;
+  category: string;
+  image_url: string | null;
+  project_link: string | null;
+  tech_stack: string[];
+  description: string | null;
+  is_featured: boolean;
+}
+
+// Fallback static data for initial render
+const fallbackProjects: Project[] = [
+  {
+    id: "1",
+    title: "Woodzire",
+    category: "B2C Woodcraft Platform",
+    image_url: null,
+    project_link: null,
+    tech_stack: ["React", "Node.js", "MongoDB"],
+    description: "Automated order logic with inventory sync and transactional mailer system.",
+    is_featured: true,
+  },
+  {
+    id: "2",
+    title: "Indian Delhi Darbar",
+    category: "Restaurant OS",
+    image_url: null,
+    project_link: null,
+    tech_stack: ["Next.js", "Shopify", "Firebase"],
+    description: "Hybrid architecture with gamification engine and live order tracking.",
+    is_featured: true,
+  },
+  {
+    id: "3",
+    title: "Clouds Trail",
+    category: "EdTech Ecosystem",
+    image_url: null,
+    project_link: null,
+    tech_stack: ["React", "Salesforce", "Python"],
+    description: "Salesforce training pipeline with skill-gap analysis engine.",
+    is_featured: true,
+  },
+  {
+    id: "4",
+    title: "DehraMoon Connect",
+    category: "Social Discovery PWA",
+    image_url: null,
+    project_link: null,
+    tech_stack: ["React", "Supabase", "WebRTC"],
+    description: "Safety-first social platform with live selfie verification.",
+    is_featured: true,
+  },
+];
+
+const Portfolio3D = () => {
+  const [projects, setProjects] = useState<Project[]>(fallbackProjects);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!error && data && data.length > 0) {
+        setProjects(data);
+      }
+      setLoading(false);
+    };
+
+    fetchProjects();
+  }, []);
+
+  return (
+    <section id="portfolio" className="py-24 bg-card/30">
+      <div className="container mx-auto px-6">
+        {/* Section header */}
+        <div className="text-center mb-16">
+          <span className="text-primary text-sm font-medium uppercase tracking-wider font-mono">
+            // Production Deployments
+          </span>
+          <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mt-4 mb-6">
+            The <span className="text-gradient">Blueprint</span> Portfolio
+          </h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            {projects.length} production-grade systems. Zero templates. Pure architecture.
+          </p>
+        </div>
+
+        {/* 3D Flip Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {projects.map((project) => (
+            <ProjectCard3D
+              key={project.id}
+              title={project.title}
+              category={project.category}
+              imageUrl={project.image_url || undefined}
+              projectLink={project.project_link || undefined}
+              techStack={project.tech_stack || []}
+              description={project.description || undefined}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Portfolio3D;

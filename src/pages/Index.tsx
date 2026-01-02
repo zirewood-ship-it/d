@@ -1,9 +1,8 @@
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import Services from "@/components/Services";
-import Portfolio from "@/components/Portfolio";
-import Pricing from "@/components/Pricing";
+import Hero3D from "@/components/Hero3D";
+import ServicesBento from "@/components/ServicesBento";
+import Portfolio3D from "@/components/Portfolio3D";
 import TechStackMarquee from "@/components/TechStackMarquee";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
@@ -24,10 +23,9 @@ const Index = () => {
       <div className="min-h-screen bg-background">
         <Navbar />
         <main className="bg-background">
-          <Hero />
-          <Services />
-          <Portfolio />
-          <Pricing />
+          <Hero3D />
+          <ServicesBento />
+          <Portfolio3D />
           <TechStackMarquee />
           <Contact />
         </main>
