@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import ProjectCard3D from "./ProjectCard3D";
 import ProjectCardSkeleton from "./ProjectCardSkeleton";
+import PullToRefreshIndicator from "./PullToRefreshIndicator";
 import ScrollReveal from "./ScrollReveal";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 
 interface Project {
   id: string;
@@ -63,27 +65,48 @@ const Portfolio3D = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchProjects = async () => {
-      const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .order("created_at", { ascending: false });
+  const fetchProjects = useCallback(async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("projects")
+      .select("*")
+      .order("created_at", { ascending: false });
 
-      if (!error && data && data.length > 0) {
-        setProjects(data);
-      } else {
-        setProjects(fallbackProjects);
-      }
-      setLoading(false);
-    };
-
-    fetchProjects();
+    if (!error && data && data.length > 0) {
+      setProjects(data);
+    } else {
+      setProjects(fallbackProjects);
+    }
+    setLoading(false);
   }, []);
 
+  useEffect(() => {
+    fetchProjects();
+  }, [fetchProjects]);
+
+  const handleRefresh = useCallback(async () => {
+    await fetchProjects();
+  }, [fetchProjects]);
+
+  const { containerRef, pullDistance, isRefreshing, isReadyToRefresh } = usePullToRefresh({
+    onRefresh: handleRefresh,
+    threshold: 80,
+  });
+
   return (
-    <section id="portfolio" className="py-24 bg-card/30">
-      <div className="container mx-auto px-6">
+    <section id="portfolio" className="py-24 bg-card/30 relative" ref={containerRef}>
+      <PullToRefreshIndicator
+        pullDistance={pullDistance}
+        isRefreshing={isRefreshing}
+        isReadyToRefresh={isReadyToRefresh}
+      />
+
+      <div
+        className="container mx-auto px-6 transition-transform duration-200"
+        style={{
+          transform: pullDistance > 0 ? `translateY(${pullDistance}px)` : undefined,
+        }}
+      >
         {/* Section header */}
         <ScrollReveal>
           <div className="text-center mb-16">
