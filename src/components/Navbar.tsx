@@ -59,28 +59,54 @@ const Navbar = () => {
         </button>
       </div>
 
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden glassmorphism mt-2 mx-4 rounded-lg p-6 animate-slide-up">
-          {navLinks.map((link) => (
+      {/* Mobile Menu - Slide-in Drawer */}
+      <div
+        className={`fixed inset-0 z-40 md:hidden transition-opacity duration-300 ${
+          isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        {/* Backdrop */}
+        <div
+          className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+
+        {/* Drawer */}
+        <div
+          className={`absolute right-0 top-0 h-full w-72 glassmorphism border-l border-border p-6 transition-transform duration-300 ${
+            isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          <div className="flex justify-end mb-8">
+            <button
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="text-foreground p-2"
+            >
+              <X size={24} />
+            </button>
+          </div>
+
+          <nav className="space-y-2">
+            {navLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                className="block py-4 px-4 text-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 rounded-lg transition-colors"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                {link.name}
+              </a>
+            ))}
             <a
-              key={link.name}
-              href={link.href}
-              className="block py-3 text-muted-foreground hover:text-foreground transition-colors"
+              href="#contact"
+              className="block mt-6 px-4 py-4 bg-primary text-primary-foreground rounded-lg font-medium text-center text-lg"
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              {link.name}
+              Let's Talk
             </a>
-          ))}
-          <a
-            href="#contact"
-            className="block mt-4 px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium text-center"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            Let's Talk
-          </a>
+          </nav>
         </div>
-      )}
+      </div>
     </nav>
   );
 };
