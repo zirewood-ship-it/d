@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Menu, X, Phone, Mail } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
+import logoDark from "@/assets/logo-dark.png";
 import codaptiveLogos from "@/assets/codaptive-logos.png";
 
 const Navbar = () => {
@@ -48,16 +49,11 @@ const Navbar = () => {
     >
       <div className="container mx-auto px-6 flex items-center justify-between">
         <Link to="/" className="flex items-center h-14 overflow-hidden">
-          {/* Dark theme logo (top half of image) - shown in dark mode */}
-          <div 
-            className="h-14 w-56 dark:block hidden bg-background"
-            style={{
-              backgroundImage: `url(${codaptiveLogos})`,
-              backgroundSize: "100% 200%",
-              backgroundPosition: "center top",
-              backgroundRepeat: "no-repeat",
-            }}
-            aria-label="Codaptive"
+          {/* Dark theme logo - shown in dark mode */}
+          <img 
+            src={logoDark}
+            alt="Codaptive"
+            className="h-14 w-auto dark:block hidden"
           />
           {/* Light theme logo (bottom half of image) - shown in light mode */}
           <div 
