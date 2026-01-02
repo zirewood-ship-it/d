@@ -48,18 +48,18 @@ const Navbar = () => {
       }`}
     >
       <div className="container mx-auto px-6 flex items-center justify-between">
-        <Link to="/" className="flex items-center">
+        <Link to="/" className="flex items-center" aria-label="Go to homepage">
           {/* Dark theme logo */}
           <img 
             src={logoDark}
-            alt="Codaptive"
-            className="h-12 w-auto dark:block hidden object-contain"
+            alt="Codaptive - Go to homepage"
+            className="h-[4.5rem] w-auto dark:block hidden object-contain"
           />
           {/* Light theme logo */}
           <img 
             src={logoLight}
-            alt="Codaptive"
-            className="h-12 w-auto dark:hidden block object-contain"
+            alt="Codaptive - Go to homepage"
+            className="h-[4.5rem] w-auto dark:hidden block object-contain"
           />
         </Link>
 
