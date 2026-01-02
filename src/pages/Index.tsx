@@ -4,6 +4,8 @@ import Hero from "@/components/Hero";
 import Services from "@/components/Services";
 import Portfolio from "@/components/Portfolio";
 import Pricing from "@/components/Pricing";
+import TechStackMarquee from "@/components/TechStackMarquee";
+import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Preloader from "@/components/Preloader";
 
@@ -17,11 +19,13 @@ const Index = () => {
       )}
       <div className="min-h-screen bg-background">
         <Navbar />
-        <main>
+        <main className="bg-background">
           <Hero />
           <Services />
           <Portfolio />
           <Pricing />
+          <TechStackMarquee />
+          <Contact />
         </main>
         <Footer />
       </div>
