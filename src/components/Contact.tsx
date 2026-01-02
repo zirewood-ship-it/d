@@ -10,7 +10,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Terminal, Zap } from "lucide-react";
+import { Terminal, Zap, CheckCircle } from "lucide-react";
+
+type SubmitState = "idle" | "processing" | "success";
 
 const Contact = () => {
   const { toast } = useToast();
@@ -21,28 +23,61 @@ const Contact = () => {
     budget: "",
     message: "",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitState, setSubmitState] = useState<SubmitState>("idle");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    setSubmitState("processing");
 
-    // Simulate form submission
+    // Simulate processing
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
+    setSubmitState("success");
+
     toast({
-      title: "Project Initialized",
-      description: "Your request has been received. Expect a response within 24 hours.",
+      title: "Connection Established",
+      description: "We will contact you shortly.",
     });
 
-    setFormData({
-      name: "",
-      email: "",
-      projectType: "",
-      budget: "",
-      message: "",
-    });
-    setIsSubmitting(false);
+    // Reset after 3 seconds
+    setTimeout(() => {
+      setFormData({
+        name: "",
+        email: "",
+        projectType: "",
+        budget: "",
+        message: "",
+      });
+      setSubmitState("idle");
+    }, 3000);
+  };
+
+  const getButtonContent = () => {
+    switch (submitState) {
+      case "processing":
+        return (
+          <span className="flex items-center gap-2">
+            <span className="animate-spin">⚡</span>
+            Processing...
+          </span>
+        );
+      case "success":
+        return (
+          <span className="flex items-center gap-2">
+            <CheckCircle className="w-5 h-5" />
+            Request Encrypted & Queued
+          </span>
+        );
+      default:
+        return "Initialize Project";
+    }
+  };
+
+  const getButtonClass = () => {
+    if (submitState === "success") {
+      return "w-full bg-green-500 hover:bg-green-500 text-white font-heading font-semibold py-4 md:py-6 text-lg transition-all duration-300";
+    }
+    return "w-full bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-semibold py-4 md:py-6 text-lg transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.4)]";
   };
 
   return (
@@ -85,6 +120,7 @@ const Contact = () => {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
+                    disabled={submitState !== "idle"}
                     className="bg-surface border-border focus:border-primary"
                   />
                 </div>
@@ -96,6 +132,7 @@ const Contact = () => {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     required
+                    disabled={submitState !== "idle"}
                     className="bg-surface border-border focus:border-primary"
                   />
                 </div>
@@ -106,6 +143,7 @@ const Contact = () => {
                 <Select
                   value={formData.projectType}
                   onValueChange={(value) => setFormData({ ...formData, projectType: value })}
+                  disabled={submitState !== "idle"}
                 >
                   <SelectTrigger className="bg-surface border-border">
                     <SelectValue placeholder="Select project type" />
@@ -126,6 +164,7 @@ const Contact = () => {
                   value={formData.budget}
                   onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
                   required
+                  disabled={submitState !== "idle"}
                   className="bg-surface border-border focus:border-primary"
                 />
               </div>
@@ -137,6 +176,7 @@ const Contact = () => {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   required
+                  disabled={submitState !== "idle"}
                   rows={4}
                   className="bg-surface border-border focus:border-primary resize-none"
                 />
@@ -144,17 +184,10 @@ const Contact = () => {
 
               <Button
                 type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-semibold py-4 md:py-6 text-lg transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.4)]"
+                disabled={submitState !== "idle"}
+                className={getButtonClass()}
               >
-                {isSubmitting ? (
-                  <span className="flex items-center gap-2">
-                    <span className="animate-spin">⚡</span>
-                    Initializing...
-                  </span>
-                ) : (
-                  "Initialize Project"
-                )}
+                {getButtonContent()}
               </Button>
             </form>
           </div>

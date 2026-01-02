@@ -8,6 +8,8 @@ import TechStackMarquee from "@/components/TechStackMarquee";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Preloader from "@/components/Preloader";
+import NoiseOverlay from "@/components/NoiseOverlay";
+import MouseFollower from "@/components/MouseFollower";
 
 const Index = () => {
   const [showPreloader, setShowPreloader] = useState(true);
@@ -17,6 +19,8 @@ const Index = () => {
       {showPreloader && (
         <Preloader onComplete={() => setShowPreloader(false)} />
       )}
+      <MouseFollower />
+      <NoiseOverlay />
       <div className="min-h-screen bg-background">
         <Navbar />
         <main className="bg-background">
