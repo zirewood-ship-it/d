@@ -2,11 +2,10 @@ import { motion } from "framer-motion";
 import { ArrowRight, Code2, Palette, Target } from "lucide-react";
 
 interface Hero3DProps {
-  skipCardAnimation?: boolean;
   isLoaded?: boolean;
 }
 
-const Hero3D = ({ skipCardAnimation = false, isLoaded = true }: Hero3DProps) => {
+const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
   const cards = [
     { icon: Code2, label: "Engineering", color: "hsl(var(--primary))" },
     { icon: Palette, label: "Design", color: "hsl(var(--accent))" },
@@ -19,10 +18,10 @@ const Hero3D = ({ skipCardAnimation = false, isLoaded = true }: Hero3DProps) => 
     { x: 120, rotate: 12, rotateY: 10 },
   ];
 
-  // Stagger timing for smooth reveal - only animate after loaded
+  // Stagger timing for smooth reveal
   const getDelay = (index: number) => {
     if (!isLoaded) return 0;
-    return skipCardAnimation ? 0 : 0.15 + index * 0.12;
+    return 0.15 + index * 0.12;
   };
 
   return (
@@ -65,20 +64,13 @@ const Hero3D = ({ skipCardAnimation = false, isLoaded = true }: Hero3DProps) => 
                     border: `1px solid ${card.color}50`,
                     boxShadow: `0 0 40px ${card.color}40, 0 25px 50px rgba(0,0,0,0.4)`,
                   }}
-                  initial={skipCardAnimation ? {
+                  initial={{
                     x: pos.x,
                     y: 0,
                     rotateZ: pos.rotate,
                     rotateY: pos.rotateY,
                     scale: 1,
                     opacity: isLoaded ? 1 : 0,
-                  } : {
-                    x: 0,
-                    y: 0,
-                    rotateZ: 0,
-                    rotateY: 0,
-                    scale: 0.9,
-                    opacity: 0,
                   }}
                   animate={isLoaded ? {
                     x: pos.x,
@@ -95,10 +87,10 @@ const Hero3D = ({ skipCardAnimation = false, isLoaded = true }: Hero3DProps) => 
                     scale: 0.9,
                     opacity: 0,
                   }}
-                  transition={skipCardAnimation ? { duration: 0 } : {
+                  transition={{
                     delay: getDelay(index),
                     duration: 0.7,
-                    ease: [0.34, 1.56, 0.64, 1], // Spring-like overshoot matching preloader
+                    ease: [0.34, 1.56, 0.64, 1],
                   }}
                   whileHover={isLoaded ? {
                     y: -12,
@@ -112,9 +104,9 @@ const Hero3D = ({ skipCardAnimation = false, isLoaded = true }: Hero3DProps) => 
                   } : undefined}
                 >
                   <motion.div
-                    initial={skipCardAnimation ? { scale: 1, opacity: isLoaded ? 1 : 0 } : { scale: 0.5, opacity: 0 }}
+                    initial={{ scale: 1, opacity: isLoaded ? 1 : 0 }}
                     animate={isLoaded ? { scale: 1, opacity: 1 } : { scale: 0.5, opacity: 0 }}
-                    transition={skipCardAnimation ? { duration: 0 } : {
+                    transition={{
                       delay: getDelay(index) + 0.15,
                       duration: 0.4,
                       ease: "easeOut",
@@ -130,9 +122,9 @@ const Hero3D = ({ skipCardAnimation = false, isLoaded = true }: Hero3DProps) => 
                   </motion.div>
                   <motion.span 
                     className="font-heading font-semibold text-sm md:text-base text-foreground"
-                    initial={skipCardAnimation ? { opacity: isLoaded ? 1 : 0, y: 0 } : { opacity: 0, y: 10 }}
+                    initial={{ opacity: isLoaded ? 1 : 0, y: 0 }}
                     animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-                    transition={skipCardAnimation ? { duration: 0 } : {
+                    transition={{
                       delay: getDelay(index) + 0.25,
                       duration: 0.3,
                     }}
@@ -149,7 +141,7 @@ const Hero3D = ({ skipCardAnimation = false, isLoaded = true }: Hero3DProps) => 
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
             animate={isLoaded ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 20, scale: 0.9 }}
             transition={{ 
-              delay: skipCardAnimation ? 0.1 : 0.7, 
+              delay: 0.1, 
               duration: 0.5,
               ease: [0.23, 1, 0.32, 1],
             }}
@@ -163,7 +155,7 @@ const Hero3D = ({ skipCardAnimation = false, isLoaded = true }: Hero3DProps) => 
             initial={{ opacity: 0, y: 30 }}
             animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
             transition={{ 
-              delay: skipCardAnimation ? 0.2 : 0.8, 
+              delay: 0.2, 
               duration: 0.6,
               ease: [0.23, 1, 0.32, 1],
             }}
@@ -178,7 +170,7 @@ const Hero3D = ({ skipCardAnimation = false, isLoaded = true }: Hero3DProps) => 
             initial={{ opacity: 0, y: 20 }}
             animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ 
-              delay: skipCardAnimation ? 0.3 : 0.95, 
+              delay: 0.35, 
               duration: 0.5,
               ease: [0.23, 1, 0.32, 1],
             }}
@@ -191,7 +183,7 @@ const Hero3D = ({ skipCardAnimation = false, isLoaded = true }: Hero3DProps) => 
             initial={{ opacity: 0, y: 20 }}
             animate={isLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ 
-              delay: skipCardAnimation ? 0.4 : 1.1, 
+              delay: 0.5, 
               duration: 0.5,
               ease: [0.23, 1, 0.32, 1],
             }}
