@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Terminal, Zap, CheckCircle } from "lucide-react";
+import { Terminal, Zap, CheckCircle, Clock } from "lucide-react";
 import { z } from "zod";
 import ScrollReveal from "./ScrollReveal";
 
@@ -25,7 +25,9 @@ const contactSchema = z.object({
   message: z.string().trim().min(1, "Message is required").max(1000),
 });
 
-type SubmitState = "idle" | "processing" | "success";
+type SubmitState = "idle" | "processing" | "success" | "rate-limited";
+
+const RATE_LIMIT_DURATION = 60; // 60 seconds cooldown
 
 const Contact = () => {
   const { toast } = useToast();
@@ -39,6 +41,23 @@ const Contact = () => {
     message: "",
   });
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
+  const [rateLimitCountdown, setRateLimitCountdown] = useState(0);
+
+  // Countdown timer for rate limit
+  useEffect(() => {
+    if (rateLimitCountdown <= 0) {
+      if (submitState === "rate-limited") {
+        setSubmitState("idle");
+      }
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setRateLimitCountdown((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [rateLimitCountdown, submitState]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,8 +109,15 @@ const Contact = () => {
 
       if (emailError) {
         // Check for rate limit error
-        if (emailError.message?.includes("rate limit") || emailError.message?.includes("Too many")) {
-          throw new Error("Too many submissions. Please wait a few minutes and try again.");
+        if (emailError.message?.includes("rate limit") || emailError.message?.includes("Too many") || emailError.message?.includes("429")) {
+          setRateLimitCountdown(RATE_LIMIT_DURATION);
+          setSubmitState("rate-limited");
+          toast({
+            title: "Rate Limit Reached",
+            description: "You've submitted too many requests. Please wait before trying again.",
+            variant: "destructive",
+          });
+          return;
         }
         console.error("Email notification failed:", emailError);
       }
@@ -142,6 +168,13 @@ const Contact = () => {
             Request Encrypted & Queued
           </span>
         );
+      case "rate-limited":
+        return (
+          <span className="flex items-center gap-2">
+            <Clock className="w-5 h-5" />
+            Try again in {rateLimitCountdown}s
+          </span>
+        );
       default:
         return "Initialize Project";
     }
@@ -151,8 +184,13 @@ const Contact = () => {
     if (submitState === "success") {
       return "w-full bg-accent hover:bg-accent text-accent-foreground font-heading font-semibold py-4 md:py-6 text-lg transition-all duration-300";
     }
+    if (submitState === "rate-limited") {
+      return "w-full bg-destructive/20 text-destructive border border-destructive/30 font-heading font-semibold py-4 md:py-6 text-lg transition-all duration-300 cursor-not-allowed";
+    }
     return "w-full bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-semibold py-4 md:py-6 text-lg transition-all duration-300 hover:shadow-[0_0_30px_hsl(var(--primary)/0.4)]";
   };
+
+  const isFormDisabled = submitState !== "idle";
 
   return (
     <section id="contact" className="py-24 bg-background">
@@ -198,7 +236,7 @@ const Contact = () => {
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       required
                       maxLength={100}
-                      disabled={submitState !== "idle"}
+                      disabled={isFormDisabled}
                       className="bg-surface border-border focus:border-primary"
                     />
                   </div>
@@ -211,7 +249,7 @@ const Contact = () => {
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       required
                       maxLength={255}
-                      disabled={submitState !== "idle"}
+                      disabled={isFormDisabled}
                       className="bg-surface border-border focus:border-primary"
                     />
                   </div>
@@ -224,7 +262,7 @@ const Contact = () => {
                     placeholder="+91 XXXXX XXXXX"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    disabled={submitState !== "idle"}
+                    disabled={isFormDisabled}
                     className="bg-surface border-border focus:border-primary"
                   />
                 </div>
@@ -234,7 +272,7 @@ const Contact = () => {
                   <Select
                     value={formData.projectType}
                     onValueChange={(value) => setFormData({ ...formData, projectType: value, customProjectType: "" })}
-                    disabled={submitState !== "idle"}
+                    disabled={isFormDisabled}
                   >
                     <SelectTrigger className="bg-surface border-border">
                       <SelectValue placeholder="Select project type" />
@@ -258,7 +296,7 @@ const Contact = () => {
                       value={formData.customProjectType}
                       onChange={(e) => setFormData({ ...formData, customProjectType: e.target.value })}
                       required
-                      disabled={submitState !== "idle"}
+                      disabled={isFormDisabled}
                       className="bg-surface border-border focus:border-primary"
                     />
                   </div>
@@ -270,7 +308,7 @@ const Contact = () => {
                     placeholder="e.g., ₹50,000 - ₹2,00,000"
                     value={formData.budget}
                     onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                    disabled={submitState !== "idle"}
+                    disabled={isFormDisabled}
                     className="bg-surface border-border focus:border-primary"
                   />
                 </div>
@@ -283,7 +321,7 @@ const Contact = () => {
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     required
                     maxLength={1000}
-                    disabled={submitState !== "idle"}
+                    disabled={isFormDisabled}
                     rows={4}
                     className="bg-surface border-border focus:border-primary resize-none"
                   />
@@ -291,7 +329,7 @@ const Contact = () => {
 
                 <Button
                   type="submit"
-                  disabled={submitState !== "idle"}
+                  disabled={isFormDisabled}
                   className={getButtonClass()}
                 >
                   {getButtonContent()}
