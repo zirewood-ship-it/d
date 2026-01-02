@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Palette, Code2, Smartphone, TrendingUp, Bot, Server, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import ScrollReveal from "./ScrollReveal";
 
 const iconMap: Record<string, React.ElementType> = {
   Palette,
@@ -101,6 +103,7 @@ const defaultServices: Service[] = [
 const ServicesBento = () => {
   const [services, setServices] = useState<Service[]>(defaultServices);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -117,23 +120,32 @@ const ServicesBento = () => {
     fetchServices();
   }, []);
 
+  const getSlug = (title: string) => {
+    return title
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, "")
+      .replace(/\s+/g, "-");
+  };
+
   return (
     <section id="services" className="py-24 relative">
       <div className="container mx-auto px-6">
         {/* Section header */}
-        <div className="text-center mb-16">
-          <span className="text-primary text-sm font-medium uppercase tracking-wider">
-            What I Build
-          </span>
-          <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mt-4 mb-6">
-            Services & <span className="text-gradient">Solutions</span>
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Custom-engineered digital products that don't compromise on quality, scalability, or design.
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="text-center mb-16">
+            <span className="text-primary text-sm font-medium uppercase tracking-wider">
+              What I Build
+            </span>
+            <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mt-4 mb-6">
+              Services & <span className="text-gradient">Solutions</span>
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Custom-engineered digital products that don't compromise on quality, scalability, or design.
+            </p>
+          </div>
+        </ScrollReveal>
 
-        {/* Service Grid - Tech Spec Cards */}
+        {/* Service Grid - Tech Spec Cards with Spotlight Border */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service, index) => {
             const Icon = iconMap[service.icon_name] || Code2;
@@ -141,79 +153,98 @@ const ServicesBento = () => {
             const features = service.features || [];
 
             return (
-              <div
-                key={service.id}
-                className="group relative p-6 rounded-xl bg-card border border-border transition-all duration-300 cursor-default"
-                onMouseEnter={() => setHoveredIndex(index)}
-                onMouseLeave={() => setHoveredIndex(null)}
-                style={{
-                  transform: isHovered ? "translateY(-8px)" : "translateY(0)",
-                  boxShadow: isHovered
-                    ? "0 0 30px hsl(var(--primary) / 0.3), 0 20px 40px -20px hsl(var(--primary) / 0.2)"
-                    : "none",
-                  borderColor: isHovered ? "hsl(var(--primary) / 0.5)" : undefined,
-                  background: isHovered ? "hsl(var(--card) / 0.9)" : undefined,
-                }}
-              >
-                {/* Header: Icon + Title */}
-                <div className="flex items-center gap-4 mb-3">
-                  <div
-                    className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 transition-all duration-300"
-                    style={{
-                      filter: isHovered
-                        ? "drop-shadow(0 0 8px hsl(var(--primary) / 0.6))"
-                        : "none",
-                    }}
-                  >
-                    <Icon
-                      className={`w-5 h-5 transition-all duration-300 ${
-                        isHovered ? "text-primary scale-110" : "text-primary/80"
-                      }`}
-                    />
-                  </div>
-                  <h3 className="font-heading text-lg font-semibold text-foreground leading-tight">
-                    {service.title}
-                  </h3>
-                </div>
-
-                {/* Focus Text */}
-                {service.focus_text && (
-                  <p className="text-primary/80 text-sm mb-4 pl-14">
-                    {service.focus_text}
-                  </p>
-                )}
-
-                {/* Divider */}
-                <div className="border-t border-border/50 my-4" />
-
-                {/* Features Checklist */}
-                <ul className="space-y-2">
-                  {features.map((feature, featureIndex) => (
-                    <li
-                      key={featureIndex}
-                      className="flex items-start gap-2 text-sm text-muted-foreground"
-                    >
-                      <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Glow overlay */}
+              <ScrollReveal key={service.id} delay={index * 0.1}>
                 <div
-                  className="absolute inset-0 rounded-xl transition-opacity duration-300 pointer-events-none"
+                  className="group relative p-6 rounded-xl bg-card border border-border transition-all duration-300 cursor-pointer overflow-hidden"
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  onClick={() => navigate(`/services/${getSlug(service.title)}`)}
                   style={{
-                    background: isHovered
-                      ? "radial-gradient(circle at 50% 0%, hsl(var(--primary) / 0.1) 0%, transparent 60%)"
-                      : "transparent",
-                    opacity: isHovered ? 1 : 0,
+                    transform: isHovered ? "translateY(-8px)" : "translateY(0)",
+                    boxShadow: isHovered
+                      ? "0 0 30px hsl(var(--primary) / 0.3), 0 20px 40px -20px hsl(var(--primary) / 0.2)"
+                      : "none",
+                    borderColor: isHovered ? "hsl(var(--accent) / 0.5)" : undefined,
+                    background: isHovered ? "hsl(222 47% 10%)" : undefined,
                   }}
-                />
-              </div>
+                >
+                  {/* Spotlight border effect */}
+                  <div
+                    className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+                    style={{
+                      background: `conic-gradient(from 0deg at 50% 50%, transparent 0deg, hsl(var(--accent) / 0.3) 60deg, transparent 120deg)`,
+                      animation: isHovered ? "spin 3s linear infinite" : "none",
+                      maskImage: "linear-gradient(transparent, transparent 40%, black 50%, transparent 60%, transparent)",
+                    }}
+                  />
+
+                  {/* Header: Icon + Title */}
+                  <div className="flex items-center gap-4 mb-3 relative z-10">
+                    <div
+                      className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 transition-all duration-300"
+                      style={{
+                        filter: isHovered
+                          ? "drop-shadow(0 0 12px hsl(var(--primary) / 0.8))"
+                          : "none",
+                      }}
+                    >
+                      <Icon
+                        className={`w-6 h-6 transition-all duration-300 ${
+                          isHovered ? "text-primary scale-110" : "text-primary/80"
+                        }`}
+                      />
+                    </div>
+                    <h3 className="font-heading text-lg font-semibold text-foreground leading-tight">
+                      {service.title}
+                    </h3>
+                  </div>
+
+                  {/* Focus Text */}
+                  {service.focus_text && (
+                    <p className="text-primary/80 text-sm mb-4 pl-16 relative z-10">
+                      {service.focus_text}
+                    </p>
+                  )}
+
+                  {/* Divider */}
+                  <div className="border-t border-border/50 my-4 relative z-10" />
+
+                  {/* Features Checklist */}
+                  <ul className="space-y-2 relative z-10">
+                    {features.map((feature, featureIndex) => (
+                      <li
+                        key={featureIndex}
+                        className="flex items-start gap-2 text-sm text-muted-foreground"
+                      >
+                        <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Glow overlay */}
+                  <div
+                    className="absolute inset-0 rounded-xl transition-opacity duration-300 pointer-events-none"
+                    style={{
+                      background: isHovered
+                        ? "radial-gradient(circle at 50% 0%, hsl(var(--primary) / 0.1) 0%, transparent 60%)"
+                        : "transparent",
+                      opacity: isHovered ? 1 : 0,
+                    }}
+                  />
+                </div>
+              </ScrollReveal>
             );
           })}
         </div>
       </div>
+
+      <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
     </section>
   );
 };

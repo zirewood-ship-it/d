@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import ProjectCard3D from "./ProjectCard3D";
+import ScrollReveal from "./ScrollReveal";
 
 interface Project {
   id: string;
@@ -81,30 +82,33 @@ const Portfolio3D = () => {
     <section id="portfolio" className="py-24 bg-card/30">
       <div className="container mx-auto px-6">
         {/* Section header */}
-        <div className="text-center mb-16">
-          <span className="text-primary text-sm font-medium uppercase tracking-wider font-mono">
-            // Production Deployments
-          </span>
-          <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mt-4 mb-6">
-            The <span className="text-gradient">Blueprint</span> Portfolio
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            {projects.length} production-grade systems. Zero templates. Pure architecture.
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="text-center mb-16">
+            <span className="text-primary text-sm font-medium uppercase tracking-wider font-mono">
+              // Production Deployments
+            </span>
+            <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mt-4 mb-6">
+              The <span className="text-gradient">Blueprint</span> Portfolio
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              {projects.length} production-grade systems. Zero templates. Pure architecture.
+            </p>
+          </div>
+        </ScrollReveal>
 
         {/* 3D Flip Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {projects.map((project) => (
-            <ProjectCard3D
-              key={project.id}
-              title={project.title}
-              category={project.category}
-              imageUrl={project.image_url || undefined}
-              projectLink={project.project_link || undefined}
-              techStack={project.tech_stack || []}
-              description={project.description || undefined}
-            />
+          {projects.map((project, index) => (
+            <ScrollReveal key={project.id} delay={index * 0.1}>
+              <ProjectCard3D
+                title={project.title}
+                category={project.category}
+                imageUrl={project.image_url || undefined}
+                projectLink={project.project_link || undefined}
+                techStack={project.tech_stack || []}
+                description={project.description || undefined}
+              />
+            </ScrollReveal>
           ))}
         </div>
       </div>
