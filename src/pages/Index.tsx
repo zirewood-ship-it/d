@@ -29,10 +29,10 @@ const Index = () => {
 
   const handlePreloaderComplete = () => {
     setShowPreloader(false);
-    // Small delay to ensure preloader is unmounted before hero animates
-    setTimeout(() => {
+    // Trigger hero animations after preloader fades
+    requestAnimationFrame(() => {
       setIsLoaded(true);
-    }, 50);
+    });
   };
 
   return (
@@ -45,7 +45,10 @@ const Index = () => {
       <div className="min-h-screen bg-background transition-colors duration-500">
         <Navbar />
         <main className="bg-background transition-colors duration-500">
-          <Hero3D skipCardAnimation={!showPreloader} isLoaded={isLoaded || !showPreloader} />
+          <Hero3D 
+            skipCardAnimation={!showPreloader && isLoaded} 
+            isLoaded={!showPreloader || isLoaded} 
+          />
           <ServicesBento />
           <TechRadar />
           <Portfolio3D />
