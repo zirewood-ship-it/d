@@ -48,16 +48,16 @@ const Navbar = () => {
       }`}
     >
       <div className="container mx-auto px-6 flex items-center justify-between">
-        <Link to="/" className="flex items-center h-14 overflow-hidden">
+        <Link to="/" className="flex items-center h-20 overflow-hidden">
           {/* Dark theme logo - shown in dark mode */}
           <img 
             src={logoDark}
             alt="Codaptive"
-            className="h-14 w-auto dark:block hidden"
+            className="h-20 w-auto dark:block hidden"
           />
           {/* Light theme logo (bottom half of image) - shown in light mode */}
           <div 
-            className="h-14 w-56 dark:hidden block bg-background"
+            className="h-20 w-64 dark:hidden block bg-background"
             style={{
               backgroundImage: `url(${codaptiveLogos})`,
               backgroundSize: "100% 200%",
