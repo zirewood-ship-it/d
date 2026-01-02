@@ -27,7 +27,30 @@ interface ContactEmailRequest {
   project_type?: string;
   budget?: string;
   message?: string;
+  captchaToken?: string;
 }
+
+// Simple in-memory rate limiting (resets on function cold start)
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
+const MAX_REQUESTS_PER_WINDOW = 3;
+
+const checkRateLimit = (identifier: string): boolean => {
+  const now = Date.now();
+  const record = rateLimitMap.get(identifier);
+
+  if (!record || now > record.resetTime) {
+    rateLimitMap.set(identifier, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+
+  if (record.count >= MAX_REQUESTS_PER_WINDOW) {
+    return false;
+  }
+
+  record.count++;
+  return true;
+};
 
 // Simple input sanitization to prevent HTML injection in emails
 const sanitizeInput = (input: string | undefined): string => {
@@ -44,6 +67,31 @@ const sanitizeInput = (input: string | undefined): string => {
 const isValidEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email) && email.length <= 255;
+};
+
+// Verify reCAPTCHA token
+const verifyCaptcha = async (token: string): Promise<boolean> => {
+  const secretKey = Deno.env.get("RECAPTCHA_SECRET_KEY");
+  
+  if (!secretKey) {
+    console.log("RECAPTCHA_SECRET_KEY not configured - skipping verification");
+    return true; // Allow if not configured (for development)
+  }
+
+  try {
+    const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `secret=${secretKey}&response=${token}`,
+    });
+
+    const data = await response.json();
+    console.log("reCAPTCHA verification result:", data.success);
+    return data.success === true;
+  } catch (error) {
+    console.error("reCAPTCHA verification error:", error);
+    return false;
+  }
 };
 
 const handler = async (req: Request): Promise<Response> => {
@@ -81,7 +129,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const body = await req.json();
-    const { name, email, phone_number, project_type, budget, message }: ContactEmailRequest = body;
+    const { name, email, phone_number, project_type, budget, message, captchaToken }: ContactEmailRequest = body;
 
     // Validate required fields
     if (!name || !email) {
@@ -97,6 +145,28 @@ const handler = async (req: Request): Promise<Response> => {
         JSON.stringify({ success: false, error: "Invalid email format" }),
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
+    }
+
+    // Rate limiting by email
+    if (!checkRateLimit(email)) {
+      console.log("Rate limit exceeded for:", email);
+      return new Response(
+        JSON.stringify({ success: false, error: "Too many submissions. Please wait a few minutes and try again." }),
+        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Verify CAPTCHA
+    if (captchaToken) {
+      const isCaptchaValid = await verifyCaptcha(captchaToken);
+      if (!isCaptchaValid) {
+        return new Response(
+          JSON.stringify({ success: false, error: "CAPTCHA verification failed. Please try again." }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+    } else {
+      console.log("No CAPTCHA token provided - proceeding without verification");
     }
 
     // Sanitize all inputs
