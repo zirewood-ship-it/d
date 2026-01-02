@@ -73,9 +73,10 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
     <AnimatePresence mode="wait">
       <motion.div
         className="fixed inset-0 z-50 bg-background flex items-center justify-center"
+        style={{ pointerEvents: phase === "splitting" ? "none" : "auto" }}
         initial={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
+        exit={{ opacity: 0, display: "none" }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
       >
         {/* Background effects matching hero */}
         <motion.div
@@ -106,11 +107,12 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
           {/* Loading Phase - Single Stacked Card */}
           {phase === "loading" && (
             <motion.div
-              className="relative w-40 h-52 rounded-2xl glassmorphism flex flex-col items-center justify-center gap-4"
+              className="relative w-40 h-52 rounded-2xl glassmorphism flex flex-col items-center justify-center gap-4 transform-gpu"
               style={{
                 border: "1px solid hsl(217 91% 60% / 0.3)",
                 boxShadow: "0 0 60px hsl(217 91% 60% / 0.4), 0 25px 80px rgba(0,0,0,0.5)",
-                willChange: "transform",
+                willChange: "transform, opacity",
+                backfaceVisibility: "hidden",
               }}
               initial={{ scale: 0.6, opacity: 0, rotateX: 15 }}
               animate={{ 
@@ -205,11 +207,12 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
           {/* Expanding Phase - Card pulses before splitting */}
           {phase === "expanding" && (
             <motion.div
-              className="relative w-40 h-52 rounded-2xl glassmorphism flex flex-col items-center justify-center gap-4"
+              className="relative w-40 h-52 rounded-2xl glassmorphism flex flex-col items-center justify-center gap-4 transform-gpu"
               style={{
                 border: "1px solid hsl(217 91% 60% / 0.5)",
                 boxShadow: "0 0 80px hsl(217 91% 60% / 0.5), 0 30px 100px rgba(0,0,0,0.6)",
-                willChange: "transform",
+                willChange: "transform, opacity",
+                backfaceVisibility: "hidden",
               }}
               initial={{ scale: 1 }}
               animate={{ 
@@ -277,10 +280,11 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
                 return (
                   <motion.div
                     key={card.label}
-                    className="absolute left-1/2 top-1/2 w-32 md:w-40 h-44 md:h-52 -ml-16 md:-ml-20 -mt-22 md:-mt-26 rounded-2xl glassmorphism flex flex-col items-center justify-center gap-4"
+                    className="absolute left-1/2 top-1/2 w-32 md:w-40 h-44 md:h-52 -ml-16 md:-ml-20 -mt-22 md:-mt-26 rounded-2xl glassmorphism flex flex-col items-center justify-center gap-4 transform-gpu"
                     style={{
                       transformStyle: "preserve-3d",
-                      willChange: "transform",
+                      willChange: "transform, opacity",
+                      backfaceVisibility: "hidden",
                       border: `1px solid ${card.color}50`,
                       boxShadow: `0 0 40px ${card.color}40, 0 25px 50px rgba(0,0,0,0.4)`,
                     }}

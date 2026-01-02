@@ -22,7 +22,7 @@ const Hero3D = ({ skipCardAnimation = false }: Hero3DProps) => {
   const getDelay = (index: number) => skipCardAnimation ? 0 : 0.15 + index * 0.12;
 
   return (
-    <section className="min-h-screen flex items-center justify-center pt-32 pb-12 relative overflow-hidden">
+    <section className="min-h-screen flex items-center justify-center pt-32 pb-12 relative overflow-hidden overflow-x-hidden">
       {/* Background effects */}
       <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/5 transition-colors duration-500" />
       <motion.div 
@@ -41,7 +41,7 @@ const Hero3D = ({ skipCardAnimation = false }: Hero3DProps) => {
       <div className="container mx-auto px-6 relative z-10">
         <div className="flex flex-col items-center text-center">
           {/* 3D Card Deck */}
-          <div className="relative h-48 md:h-56 w-full max-w-2xl mb-8" style={{ perspective: "1200px" }}>
+          <div className="relative h-48 md:h-56 w-full max-w-2xl mb-8 overflow-hidden" style={{ perspective: "1200px" }}>
             {cards.map((card, index) => {
               const Icon = card.icon;
               const pos = positions[index];
@@ -49,10 +49,11 @@ const Hero3D = ({ skipCardAnimation = false }: Hero3DProps) => {
               return (
                 <motion.div
                   key={card.label}
-                  className="absolute left-1/2 top-1/2 w-32 md:w-40 h-44 md:h-52 -ml-16 md:-ml-20 -mt-22 md:-mt-26 rounded-2xl glassmorphism flex flex-col items-center justify-center gap-4"
+                  className="absolute left-1/2 top-1/2 w-32 md:w-40 h-44 md:h-52 -ml-16 md:-ml-20 -mt-22 md:-mt-26 rounded-2xl glassmorphism flex flex-col items-center justify-center gap-4 transform-gpu"
                   style={{
                     transformStyle: "preserve-3d",
-                    willChange: "transform",
+                    willChange: "transform, opacity",
+                    backfaceVisibility: "hidden",
                     border: `1px solid ${card.color}50`,
                     boxShadow: `0 0 40px ${card.color}40, 0 25px 50px rgba(0,0,0,0.4)`,
                   }}

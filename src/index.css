@@ -164,6 +164,43 @@
   .light .project-card-hover:hover * {
     @apply text-foreground;
   }
+
+  /* Light mode typography enforcement */
+  .light h1,
+  .light h2,
+  .light h3 {
+    @apply text-foreground;
+  }
+
+  .light p:not(.text-gradient):not([class*="text-"]) {
+    @apply text-muted-foreground;
+  }
+
+  /* Light mode card backgrounds */
+  .light .glassmorphism {
+    @apply bg-card/90 border-border;
+  }
+
+  /* Ensure project card flip back face stays dark with white text */
+  .project-card-back {
+    @apply bg-card text-foreground;
+  }
+
+  .project-card-back * {
+    @apply text-foreground;
+  }
+
+  .light .project-card-back {
+    @apply bg-slate-900 text-white;
+  }
+
+  .light .project-card-back * {
+    @apply text-white;
+  }
+
+  .light .project-card-back .muted-text {
+    color: hsl(215 20% 75%);
+  }
 }
 
 @layer utilities {
