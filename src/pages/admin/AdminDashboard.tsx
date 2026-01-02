@@ -1,96 +1,112 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { FolderOpen, Wrench, Mail, Zap } from "lucide-react";
+import { FolderOpen, Wrench, Mail, Zap, AlertTriangle, RotateCcw } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
-const seedData = {
-  projects: [
-    {
-      title: "Woodzire",
-      category: "B2C Woodcraft Platform",
-      tech_stack: ["React", "Node.js", "MongoDB"],
-      description: "Automated order logic with inventory sync and transactional mailer system.",
-      is_featured: true,
-    },
-    {
-      title: "Indian Delhi Darbar",
-      category: "Restaurant OS",
-      tech_stack: ["Next.js", "Shopify", "Firebase"],
-      description: "Hybrid architecture with gamification engine and live order tracking.",
-      is_featured: true,
-    },
-    {
-      title: "Clouds Trail",
-      category: "EdTech Ecosystem",
-      tech_stack: ["React", "Salesforce", "Python"],
-      description: "Salesforce training pipeline with skill-gap analysis engine.",
-      is_featured: true,
-    },
-    {
-      title: "DehraMoon Connect",
-      category: "Social Discovery PWA",
-      tech_stack: ["React", "Supabase", "WebRTC"],
-      description: "Safety-first social platform with live selfie verification and geo-fencing.",
-      is_featured: true,
-    },
-    {
-      title: "C Drive Locker",
-      category: "Windows Kernel Utility",
-      tech_stack: ["C++", "Windows API"],
-      description: "Registry automation with partition locking for system security.",
-      is_featured: false,
-    },
-    {
-      title: "JP Jewellers",
-      category: "Hyper-Local E-Commerce",
-      tech_stack: ["React", "Node.js", "PostgreSQL"],
-      description: "Digital catalog with cart logic and showroom synchronization.",
-      is_featured: true,
-    },
-    {
-      title: "Swadheen Darpan News",
-      category: "Digital News Aggregator",
-      tech_stack: ["Next.js", "Headless CMS", "CDN"],
-      description: "E-Paper CMS with regional localization and high-volume delivery.",
-      is_featured: true,
-    },
-    {
-      title: "MDS Solutions",
-      category: "Enterprise EOD Reporting",
-      tech_stack: ["React", "Python", "PostgreSQL"],
-      description: "Automated slip validation with QR verification and real-time analytics.",
-      is_featured: true,
-    },
-  ],
-  services: [
-    {
-      title: "Brand Identity",
-      description: "No Canva. Pure custom design systems built for scale.",
-      icon_name: "Palette",
-    },
-    {
-      title: "Web Engineering",
-      description: "React/Next.js architecture that performs at scale.",
-      icon_name: "Code2",
-    },
-    {
-      title: "App Development",
-      description: "Scalable mobile-first applications from day one.",
-      icon_name: "Smartphone",
-    },
-    {
-      title: "Retainers",
-      description: "Continuous growth partner for your digital ecosystem.",
-      icon_name: "Repeat",
-    },
-  ],
-};
+const portfolioData = [
+  {
+    title: "Woodzire",
+    category: "B2C E-Commerce & Admin Suite",
+    project_link: "#",
+    image_url: "https://images.unsplash.com/photo-1617104424032-b9bd6972d0e4?auto=format&fit=crop&q=80",
+    tech_stack: ["React", "Node.js", "Mailer", "Inventory Logic"],
+    description: "Full-stack woodcraft platform with automated order checking, inventory management, and transactional email automations.",
+    is_featured: true,
+  },
+  {
+    title: "Indian Delhi Darbar",
+    category: "Restaurant Operating System",
+    project_link: "#",
+    image_url: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80",
+    tech_stack: ["Shopify API", "Gamification", "Real-time Tracking"],
+    description: "Tier-1 Restaurant OS combining UberEats utility with Shopify backend power and gamified engagement mechanics.",
+    is_featured: true,
+  },
+  {
+    title: "Clouds Trail",
+    category: "EdTech Career Ecosystem",
+    project_link: "#",
+    image_url: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80",
+    tech_stack: ["Salesforce", "LMS", "Career Logic"],
+    description: "Specialized training institute bridging the skills gap in the Salesforce ecosystem with end-to-end placement support.",
+    is_featured: true,
+  },
+  {
+    title: "DehraMoon Connect",
+    category: "Safety-First Social Discovery PWA",
+    project_link: "#",
+    image_url: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80",
+    tech_stack: ["PWA", "Geo-Fencing", "God Mode", "Identity Verification"],
+    description: "Hyper-local dating PWA merging gamified mechanics with high-security surveillance and mandatory verification.",
+    is_featured: true,
+  },
+  {
+    title: "C Drive Locker",
+    category: "Windows Kernel Utility",
+    project_link: "#",
+    image_url: "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&q=80",
+    tech_stack: ["C++", "WinAPI", "Registry Automation"],
+    description: "Lightweight security tool to lock system partitions and restrict unauthorized access via registry policy automation.",
+    is_featured: false,
+  },
+  {
+    title: "JP Jewellers",
+    category: "Hyper-Local E-Commerce",
+    project_link: "#",
+    image_url: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&q=80",
+    tech_stack: ["React", "Cart Logic", "Showroom Sync"],
+    description: "Digital brochureware and e-commerce gallery for a physical jewelry showroom with cart functionality.",
+    is_featured: false,
+  },
+  {
+    title: "Swadheen Darpan News",
+    category: "Regional Digital News Portal",
+    project_link: "#",
+    image_url: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&q=80",
+    tech_stack: ["CMS", "High-Volume CDN", "Localization"],
+    description: "Digital extension of a regional weekly newspaper serving the Hindi heartland diaspora.",
+    is_featured: false,
+  },
+  {
+    title: "MDS Solutions",
+    category: "Enterprise EOD Reporting System",
+    project_link: "#",
+    image_url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80",
+    tech_stack: ["RBAC", "Data Validation", "Automated Analytics"],
+    description: "Enterprise web app automating end-of-day operational reporting with QR verification and role-based access control.",
+    is_featured: true,
+  },
+];
+
+const servicesData = [
+  {
+    title: "Brand Identity",
+    description: "No Canva. Pure custom design systems built for scale.",
+    icon_name: "Palette",
+  },
+  {
+    title: "Web Engineering",
+    description: "React/Next.js architecture that performs at scale.",
+    icon_name: "Code2",
+  },
+  {
+    title: "App Development",
+    description: "Scalable mobile-first applications from day one.",
+    icon_name: "Smartphone",
+  },
+  {
+    title: "Retainers",
+    description: "Continuous growth partner for your digital ecosystem.",
+    icon_name: "Repeat",
+  },
+];
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({ projects: 0, services: 0, inquiries: 0 });
   const [seeding, setSeeding] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const { isAdmin } = useAuth();
   const { toast } = useToast();
 
@@ -128,14 +144,14 @@ const AdminDashboard = () => {
       // Insert projects
       const { error: projectsError } = await supabase
         .from("projects")
-        .insert(seedData.projects);
+        .insert(portfolioData);
 
       if (projectsError) throw projectsError;
 
       // Insert services
       const { error: servicesError } = await supabase
         .from("services")
-        .insert(seedData.services);
+        .insert(servicesData);
 
       if (servicesError) throw servicesError;
 
@@ -156,6 +172,72 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleResetAndSeed = async () => {
+    if (!isAdmin) {
+      toast({
+        title: "Access Denied",
+        description: "Only admins can reset data.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!confirm("⚠️ WARNING: This will DELETE all existing projects and services, then inject fresh data. Continue?")) {
+      return;
+    }
+
+    setResetting(true);
+
+    try {
+      // Clear existing projects
+      const { error: deleteProjectsError } = await supabase
+        .from("projects")
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000"); // Delete all
+
+      if (deleteProjectsError) throw deleteProjectsError;
+
+      // Clear existing services
+      const { error: deleteServicesError } = await supabase
+        .from("services")
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000"); // Delete all
+
+      if (deleteServicesError) throw deleteServicesError;
+
+      // Insert fresh projects
+      const { error: projectsError } = await supabase
+        .from("projects")
+        .insert(portfolioData);
+
+      if (projectsError) throw projectsError;
+
+      // Insert fresh services
+      const { error: servicesError } = await supabase
+        .from("services")
+        .insert(servicesData);
+
+      if (servicesError) throw servicesError;
+
+      toast({
+        title: "Database Seeded: 8 Projects Injected",
+        description: "All data has been reset and fresh portfolio data has been loaded.",
+      });
+
+      // Reload page to show fresh data
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    } catch (error: any) {
+      toast({
+        title: "Reset Error",
+        description: error.message,
+        variant: "destructive",
+      });
+      setResetting(false);
+    }
+  };
+
   const statCards = [
     { label: "Projects", value: stats.projects, icon: FolderOpen, color: "text-primary" },
     { label: "Services", value: stats.services, icon: Wrench, color: "text-accent" },
@@ -163,7 +245,7 @@ const AdminDashboard = () => {
   ];
 
   return (
-    <div className="p-8">
+    <div className="p-8 bg-background min-h-full">
       <div className="mb-8">
         <h1 className="font-heading text-3xl font-bold text-foreground">Dashboard</h1>
         <p className="text-muted-foreground mt-1">Overview of your CMS content</p>
@@ -185,7 +267,7 @@ const AdminDashboard = () => {
         ))}
       </div>
 
-      {/* Seed Data Section */}
+      {/* Seed Data Section - Show when empty */}
       {stats.projects === 0 && stats.services === 0 && (
         <div className="p-6 rounded-xl bg-card border border-primary/20 mb-8">
           <div className="flex items-start gap-4">
@@ -217,7 +299,7 @@ const AdminDashboard = () => {
       )}
 
       {/* Quick Actions */}
-      <div className="p-6 rounded-xl bg-card border border-border">
+      <div className="p-6 rounded-xl bg-card border border-border mb-8">
         <h3 className="font-heading text-lg font-semibold text-foreground mb-4">
           Quick Actions
         </h3>
@@ -240,6 +322,46 @@ const AdminDashboard = () => {
           >
             View Inquiries
           </a>
+        </div>
+      </div>
+
+      {/* System Maintenance Section */}
+      <div className="p-6 rounded-xl bg-card border border-destructive/30">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-lg bg-destructive/10 flex items-center justify-center flex-shrink-0">
+            <AlertTriangle className="w-6 h-6 text-destructive" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-heading text-lg font-semibold text-foreground mb-2">
+              System Maintenance
+            </h3>
+            <p className="text-muted-foreground text-sm mb-4">
+              Danger zone. Use these tools to reset and reinitialize your database with fresh portfolio data.
+            </p>
+            <Button
+              onClick={handleResetAndSeed}
+              disabled={resetting || !isAdmin}
+              variant="destructive"
+              className="bg-destructive hover:bg-destructive/90"
+            >
+              {resetting ? (
+                <>
+                  <RotateCcw className="w-4 h-4 mr-2 animate-spin" />
+                  Resetting...
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="w-4 h-4 mr-2" />
+                  ⚠️ Reset & Seed Database
+                </>
+              )}
+            </Button>
+            {!isAdmin && (
+              <p className="text-yellow-500 text-xs mt-2">
+                You need admin privileges to perform this action.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>
