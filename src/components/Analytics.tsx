@@ -32,9 +32,9 @@ const Analytics = () => {
     }
 
     // Microsoft Clarity
-    const CLARITY_ID = "YOUR_CLARITY_ID";
+    const CLARITY_ID = "uvdab6ht25";
     
-    if (CLARITY_ID !== "YOUR_CLARITY_ID") {
+    if (CLARITY_ID) {
       const clarityScript = document.createElement("script");
       clarityScript.innerHTML = `
         (function(c,l,a,r,i,t,y){
