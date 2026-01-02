@@ -1,28 +1,20 @@
-import { Github, Twitter, Linkedin, Mail } from "lucide-react";
+import { Github, Twitter, Linkedin } from "lucide-react";
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
-
   const socialLinks = [
-    { icon: Twitter, href: "#", label: "Twitter" },
     { icon: Github, href: "#", label: "GitHub" },
     { icon: Linkedin, href: "#", label: "LinkedIn" },
-    { icon: Mail, href: "#contact", label: "Email" },
+    { icon: Twitter, href: "#", label: "Twitter" },
   ];
 
   return (
-    <footer id="contact" className="py-12 border-t border-border">
+    <footer className="py-8 bg-background border-t border-white/5">
       <div className="container mx-auto px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Logo */}
-          <div>
-            <a href="#" className="font-heading text-xl font-bold text-gradient">
-              Codaptive
-            </a>
-            <p className="text-muted-foreground text-sm mt-1">
-              Architecting digital futures.
-            </p>
-          </div>
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          {/* Copyright */}
+          <p className="text-muted-foreground text-sm font-mono">
+            © 2026 Codaptive. All Systems Nominal.
+          </p>
 
           {/* Social links */}
           <div className="flex items-center gap-4">
@@ -31,17 +23,12 @@ const Footer = () => {
                 key={social.label}
                 href={social.href}
                 aria-label={social.label}
-                className="w-10 h-10 rounded-lg bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 transition-all duration-200"
+                className="text-muted-foreground hover:text-primary transition-colors duration-200"
               >
                 <social.icon className="w-5 h-5" />
               </a>
             ))}
           </div>
-
-          {/* Copyright */}
-          <p className="text-muted-foreground text-sm">
-            © {currentYear} Codaptive. All rights reserved.
-          </p>
         </div>
       </div>
     </footer>
