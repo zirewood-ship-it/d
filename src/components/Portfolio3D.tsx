@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import ProjectCard3D from "./ProjectCard3D";
+import ProjectCardSkeleton from "./ProjectCardSkeleton";
 import ScrollReveal from "./ScrollReveal";
 
 interface Project {
@@ -59,7 +60,7 @@ const fallbackProjects: Project[] = [
 ];
 
 const Portfolio3D = () => {
-  const [projects, setProjects] = useState<Project[]>(fallbackProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -71,6 +72,8 @@ const Portfolio3D = () => {
 
       if (!error && data && data.length > 0) {
         setProjects(data);
+      } else {
+        setProjects(fallbackProjects);
       }
       setLoading(false);
     };
@@ -91,25 +94,31 @@ const Portfolio3D = () => {
               The <span className="text-gradient">Blueprint</span> Portfolio
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              {projects.length} production-grade systems. Zero templates. Pure architecture.
+              {loading ? "Loading projects..." : `${projects.length} production-grade systems. Zero templates. Pure architecture.`}
             </p>
           </div>
         </ScrollReveal>
 
         {/* 3D Flip Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {projects.map((project, index) => (
-            <ScrollReveal key={project.id} delay={index * 0.1}>
-              <ProjectCard3D
-                title={project.title}
-                category={project.category}
-                imageUrl={project.image_url || undefined}
-                projectLink={project.project_link || undefined}
-                techStack={project.tech_stack || []}
-                description={project.description || undefined}
-              />
-            </ScrollReveal>
-          ))}
+          {loading
+            ? Array.from({ length: 8 }).map((_, index) => (
+                <ScrollReveal key={`skeleton-${index}`} delay={index * 0.05}>
+                  <ProjectCardSkeleton />
+                </ScrollReveal>
+              ))
+            : projects.map((project, index) => (
+                <ScrollReveal key={project.id} delay={index * 0.1}>
+                  <ProjectCard3D
+                    title={project.title}
+                    category={project.category}
+                    imageUrl={project.image_url || undefined}
+                    projectLink={project.project_link || undefined}
+                    techStack={project.tech_stack || []}
+                    description={project.description || undefined}
+                  />
+                </ScrollReveal>
+              ))}
         </div>
       </div>
     </section>
