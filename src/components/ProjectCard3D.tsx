@@ -103,7 +103,7 @@ const ProjectCard3D = ({
           {projectLink && (
             <Button
               variant="outline"
-              className="w-full mt-4 border-primary/50 hover:bg-primary/10"
+              className="w-full mt-4 bg-white/10 border-white/30 text-white hover:bg-white hover:text-slate-900 hover:border-white transition-all duration-300"
               asChild
             >
               <a href={projectLink} target="_blank" rel="noopener noreferrer">
