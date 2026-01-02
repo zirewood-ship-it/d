@@ -104,6 +104,17 @@ const servicesData = [
     ]
   },
   {
+    title: "Etsy Shop & Listing Optimization",
+    icon_name: "Tag",
+    focus_text: "Dominating search algorithms for maximum sales.",
+    features: [
+      "SEO-Driven Titles & Tags (Rank #1 Strategy)",
+      "High-Conversion Copywriting",
+      "Competitor Pricing Analysis",
+      "Shop Branding & Policy Architecture"
+    ]
+  },
+  {
     title: "Digital Growth & Marketing",
     icon_name: "TrendingUp",
     focus_text: "ROI-driven traffic and lead generation.",
@@ -119,8 +130,8 @@ const servicesData = [
     focus_text: "Building trust through professional design.",
     features: [
       "Brand Systems (Logo, Typography, Brand Books)",
-      "Marketing Collateral (Menus, Brochures)",
-      "Social Media Creative (High-CTR Banners)",
+      "Marketing Collateral & Menus",
+      "Social Media Creative",
       "UI/UX Prototyping (Figma)"
     ]
   },
@@ -129,8 +140,8 @@ const servicesData = [
     icon_name: "Bot",
     focus_text: "Operational efficiency and modern tech.",
     features: [
-      "Workflow Automation (Zapier/Make/n8n)",
-      "Custom AI Agents (Support/Cybersecurity Bots)",
+      "Workflow Automation (Zapier/Make)",
+      "Custom AI Agents (Support/Cybersecurity)",
       "Business Logic Integration"
     ]
   },
@@ -144,6 +155,19 @@ const servicesData = [
       "Linux VPS Security & Hosting Migration"
     ]
   }
+];
+
+const aboutData = {
+  headline: "We Are The Architects of The Digital Future.",
+  story_text: "Codaptive is not a freelancer. We are a collective of engineering logic and creative chaos. Born from the belief that templates kill ambition, we build bespoke digital ecosystems that scale with your vision.",
+  mission_statement: "To delete the gap between 'Idea' and 'Execution' for the world's most ambitious brands.",
+  image_url: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80"
+};
+
+const socialsData = [
+  { platform_name: "LinkedIn", url: "#", icon_name: "Linkedin", is_active: true },
+  { platform_name: "GitHub", url: "#", icon_name: "Github", is_active: true },
+  { platform_name: "Twitter", url: "#", icon_name: "Twitter", is_active: true }
 ];
 
 const AdminDashboard = () => {
@@ -232,38 +256,34 @@ const AdminDashboard = () => {
     setResetting(true);
 
     try {
-      // Clear existing projects
-      const { error: deleteProjectsError } = await supabase
-        .from("projects")
-        .delete()
-        .neq("id", "00000000-0000-0000-0000-000000000000"); // Delete all
+      // Clear existing data
+      const [deleteProjects, deleteServices, deleteAbout, deleteSocials] = await Promise.all([
+        supabase.from("projects").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+        supabase.from("services").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+        supabase.from("about_page").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+        supabase.from("social_links").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+      ]);
 
-      if (deleteProjectsError) throw deleteProjectsError;
+      if (deleteProjects.error) throw deleteProjects.error;
+      if (deleteServices.error) throw deleteServices.error;
+      if (deleteAbout.error) throw deleteAbout.error;
+      if (deleteSocials.error) throw deleteSocials.error;
 
-      // Clear existing services
-      const { error: deleteServicesError } = await supabase
-        .from("services")
-        .delete()
-        .neq("id", "00000000-0000-0000-0000-000000000000"); // Delete all
+      // Insert fresh data
+      const [insertProjects, insertServices, insertAbout, insertSocials] = await Promise.all([
+        supabase.from("projects").insert(portfolioData),
+        supabase.from("services").insert(servicesData),
+        supabase.from("about_page").insert(aboutData),
+        supabase.from("social_links").insert(socialsData),
+      ]);
 
-      if (deleteServicesError) throw deleteServicesError;
-
-      // Insert fresh projects
-      const { error: projectsError } = await supabase
-        .from("projects")
-        .insert(portfolioData);
-
-      if (projectsError) throw projectsError;
-
-      // Insert fresh services
-      const { error: servicesError } = await supabase
-        .from("services")
-        .insert(servicesData);
-
-      if (servicesError) throw servicesError;
+      if (insertProjects.error) throw insertProjects.error;
+      if (insertServices.error) throw insertServices.error;
+      if (insertAbout.error) throw insertAbout.error;
+      if (insertSocials.error) throw insertSocials.error;
 
       toast({
-        title: "Database Seeded: 8 Projects + 6 Services Injected",
+        title: "Database Seeded: 8 Projects + 7 Services + Agency Profile Injected",
         description: "All data has been reset and fresh portfolio data has been loaded.",
       });
 

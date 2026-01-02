@@ -136,7 +136,7 @@ const Contact = () => {
               </h2>
 
               <p className="text-lg text-muted-foreground leading-relaxed max-w-md">
-                I don't sell hours. I sell outcomes. If you are ready to build a 
+                We don't sell hours. We sell outcomes. If you are ready to build a 
                 future-proof ecosystem, initialize the request below.
               </p>
 

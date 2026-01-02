@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Hero3D from "@/components/Hero3D";
 import ServicesBento from "@/components/ServicesBento";
@@ -12,6 +13,16 @@ import MouseFollower from "@/components/MouseFollower";
 
 const Index = () => {
   const [showPreloader, setShowPreloader] = useState(true);
+  const location = useLocation();
+
+  useEffect(() => {
+    // Handle scroll to section when navigating from another page
+    if (location.state?.scrollTo) {
+      setTimeout(() => {
+        document.getElementById(location.state.scrollTo)?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    }
+  }, [location.state]);
 
   return (
     <>

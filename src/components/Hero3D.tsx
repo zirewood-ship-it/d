@@ -117,7 +117,7 @@ const Hero3D = ({ skipCardAnimation = false }: Hero3DProps) => {
             transition={{ delay: skipCardAnimation ? 0.3 : 1 }}
             className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-8 font-body"
           >
-            I don't use templates. I architect systems that scale with your ambition and evolve with your business.
+            We don't use templates. We architect systems that scale with your ambition and evolve with your business.
           </motion.p>
 
           <motion.div
