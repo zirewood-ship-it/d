@@ -3,7 +3,7 @@ import { Menu, X, Phone, Mail } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import logoDark from "@/assets/logo-dark.png";
-import codaptiveLogos from "@/assets/codaptive-logos.png";
+import logoLight from "@/assets/logo-light.png";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -48,23 +48,18 @@ const Navbar = () => {
       }`}
     >
       <div className="container mx-auto px-6 flex items-center justify-between">
-        <Link to="/" className="flex items-center h-20 overflow-hidden">
-          {/* Dark theme logo - shown in dark mode */}
+        <Link to="/" className="flex items-center">
+          {/* Dark theme logo */}
           <img 
             src={logoDark}
             alt="Codaptive"
-            className="h-20 w-auto dark:block hidden"
+            className="h-12 w-auto dark:block hidden object-contain"
           />
-          {/* Light theme logo (bottom half of image) - shown in light mode */}
-          <div 
-            className="h-20 w-64 dark:hidden block bg-background"
-            style={{
-              backgroundImage: `url(${codaptiveLogos})`,
-              backgroundSize: "100% 200%",
-              backgroundPosition: "center bottom",
-              backgroundRepeat: "no-repeat",
-            }}
-            aria-label="Codaptive"
+          {/* Light theme logo */}
+          <img 
+            src={logoLight}
+            alt="Codaptive"
+            className="h-12 w-auto dark:hidden block object-contain"
           />
         </Link>
 
