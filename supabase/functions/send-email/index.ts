@@ -27,7 +27,6 @@ interface ContactEmailRequest {
   project_type?: string;
   budget?: string;
   message?: string;
-  captchaToken?: string;
 }
 
 // Simple in-memory rate limiting (resets on function cold start)
@@ -69,30 +68,6 @@ const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email) && email.length <= 255;
 };
 
-// Verify reCAPTCHA token
-const verifyCaptcha = async (token: string): Promise<boolean> => {
-  const secretKey = Deno.env.get("RECAPTCHA_SECRET_KEY");
-  
-  if (!secretKey) {
-    console.log("RECAPTCHA_SECRET_KEY not configured - skipping verification");
-    return true; // Allow if not configured (for development)
-  }
-
-  try {
-    const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: `secret=${secretKey}&response=${token}`,
-    });
-
-    const data = await response.json();
-    console.log("reCAPTCHA verification result:", data.success);
-    return data.success === true;
-  } catch (error) {
-    console.error("reCAPTCHA verification error:", error);
-    return false;
-  }
-};
 
 const handler = async (req: Request): Promise<Response> => {
   const origin = req.headers.get("origin");
@@ -129,7 +104,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const body = await req.json();
-    const { name, email, phone_number, project_type, budget, message, captchaToken }: ContactEmailRequest = body;
+    const { name, email, phone_number, project_type, budget, message }: ContactEmailRequest = body;
 
     // Validate required fields
     if (!name || !email) {
@@ -154,19 +129,6 @@ const handler = async (req: Request): Promise<Response> => {
         JSON.stringify({ success: false, error: "Too many submissions. Please wait a few minutes and try again." }),
         { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
-    }
-
-    // Verify CAPTCHA
-    if (captchaToken) {
-      const isCaptchaValid = await verifyCaptcha(captchaToken);
-      if (!isCaptchaValid) {
-        return new Response(
-          JSON.stringify({ success: false, error: "CAPTCHA verification failed. Please try again." }),
-          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-        );
-      }
-    } else {
-      console.log("No CAPTCHA token provided - proceeding without verification");
     }
 
     // Sanitize all inputs
