@@ -87,6 +87,8 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
+          features: string[] | null
+          focus_text: string | null
           icon_name: string
           id: string
           title: string
@@ -95,6 +97,8 @@ export type Database = {
         Insert: {
           created_at?: string
           description?: string | null
+          features?: string[] | null
+          focus_text?: string | null
           icon_name?: string
           id?: string
           title: string
@@ -103,6 +107,8 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string | null
+          features?: string[] | null
+          focus_text?: string | null
           icon_name?: string
           id?: string
           title?: string
