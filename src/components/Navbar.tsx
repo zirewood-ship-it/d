@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Menu, X, Phone, Mail } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
+import codaptiveLogos from "@/assets/codaptive-logos.png";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -46,8 +47,29 @@ const Navbar = () => {
       }`}
     >
       <div className="container mx-auto px-6 flex items-center justify-between">
-        <Link to="/" className="font-heading text-2xl font-bold text-gradient">
-          Codaptive
+        <Link to="/" className="flex items-center h-10 overflow-hidden">
+          {/* Dark theme logo (top half of image) - shown in dark mode */}
+          <div 
+            className="h-10 w-40 dark:block hidden"
+            style={{
+              backgroundImage: `url(${codaptiveLogos})`,
+              backgroundSize: "100% 200%",
+              backgroundPosition: "center top",
+              backgroundRepeat: "no-repeat",
+            }}
+            aria-label="Codaptive"
+          />
+          {/* Light theme logo (bottom half of image) - shown in light mode */}
+          <div 
+            className="h-10 w-40 dark:hidden block"
+            style={{
+              backgroundImage: `url(${codaptiveLogos})`,
+              backgroundSize: "100% 200%",
+              backgroundPosition: "center bottom",
+              backgroundRepeat: "no-repeat",
+            }}
+            aria-label="Codaptive"
+          />
         </Link>
 
         {/* Desktop Navigation */}
