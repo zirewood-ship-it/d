@@ -15,6 +15,7 @@ import MouseFollower from "@/components/MouseFollower";
 
 const Index = () => {
   const [showPreloader, setShowPreloader] = useState(true);
+  const [isLoaded, setIsLoaded] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
@@ -26,17 +27,25 @@ const Index = () => {
     }
   }, [location.state]);
 
+  const handlePreloaderComplete = () => {
+    setShowPreloader(false);
+    // Small delay to ensure preloader is unmounted before hero animates
+    setTimeout(() => {
+      setIsLoaded(true);
+    }, 50);
+  };
+
   return (
     <>
       {showPreloader && (
-        <Preloader onComplete={() => setShowPreloader(false)} />
+        <Preloader onComplete={handlePreloaderComplete} />
       )}
       <MouseFollower />
       <NoiseOverlay />
       <div className="min-h-screen bg-background transition-colors duration-500">
         <Navbar />
         <main className="bg-background transition-colors duration-500">
-          <Hero3D skipCardAnimation={!showPreloader} />
+          <Hero3D skipCardAnimation={!showPreloader} isLoaded={isLoaded || !showPreloader} />
           <ServicesBento />
           <TechRadar />
           <Portfolio3D />
