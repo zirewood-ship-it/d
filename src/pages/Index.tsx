@@ -23,7 +23,7 @@ const Index = () => {
       <div className="min-h-screen bg-background">
         <Navbar />
         <main className="bg-background">
-          <Hero3D />
+          <Hero3D skipCardAnimation={!showPreloader} />
           <ServicesBento />
           <Portfolio3D />
           <TechStackMarquee />
