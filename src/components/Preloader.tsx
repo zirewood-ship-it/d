@@ -34,22 +34,22 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
       });
     }, 60);
 
-    // Ready phase at 1500ms
+    // Ready phase at 900ms
     readyTimer = setTimeout(() => {
       setProgress(100);
       setPhase("ready");
-    }, 1500);
+    }, 900);
 
-    // Split phase at 2000ms
+    // Split phase at 1200ms
     splitTimer = setTimeout(() => {
       setPhase("splitting");
-    }, 2000);
+    }, 1200);
 
-    // Complete at 3000ms
+    // Complete at 1800ms
     completeTimer = setTimeout(() => {
       setPhase("done");
       handleComplete();
-    }, 3000);
+    }, 1800);
 
     return () => {
       clearInterval(progressInterval);
@@ -82,10 +82,12 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
         zIndex: 9999,
         backgroundColor: "#020617", // slate-950
       }}
+      initial={{ opacity: 1 }}
       animate={{ 
         opacity: phase === "splitting" ? 0 : 1,
       }}
-      transition={{ duration: 0.8, delay: phase === "splitting" ? 0.5 : 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.5, delay: phase === "splitting" ? 0.3 : 0 }}
     >
       {/* Background glow effects */}
       <div 
