@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import { Palette, Code2, Smartphone, Repeat, Zap, Database, Shield, Cloud } from "lucide-react";
+import { Palette, Code2, Smartphone, TrendingUp, Bot, Server, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 const iconMap: Record<string, React.ElementType> = {
   Palette,
   Code2,
   Smartphone,
-  Repeat,
-  Zap,
-  Database,
-  Shield,
-  Cloud,
+  TrendingUp,
+  Bot,
+  Server,
 };
 
 interface Service {
@@ -18,33 +16,86 @@ interface Service {
   title: string;
   description: string | null;
   icon_name: string;
+  focus_text: string | null;
+  features: string[] | null;
 }
 
 const defaultServices: Service[] = [
   {
     id: "1",
-    title: "Brand Identity",
-    description: "No Canva. Pure custom design systems built for scale.",
-    icon_name: "Palette",
+    title: "Web Engineering (The Core)",
+    description: null,
+    icon_name: "Code2",
+    focus_text: "High-performance platforms, not just 'websites'.",
+    features: [
+      "Custom React.js / Next.js Development",
+      "Enterprise CMS (Advanced WordPress/Bricks)",
+      "E-Commerce (WooCommerce/Shopify/Stripe)",
+      "High-Conversion Landing Pages"
+    ]
   },
   {
     id: "2",
-    title: "Web Engineering",
-    description: "React/Next.js architecture that performs at scale.",
-    icon_name: "Code2",
+    title: "App & SaaS Development",
+    description: null,
+    icon_name: "Smartphone",
+    focus_text: "Functional software for mobile and web.",
+    features: [
+      "Native iOS/Android Apps (Flutter/React Native)",
+      "SaaS Admin Dashboards (Supabase)",
+      "MVP Rapid Prototyping",
+      "PWA (Offline-First Web Apps)"
+    ]
   },
   {
     id: "3",
-    title: "App Development",
-    description: "Scalable mobile-first applications from day one.",
-    icon_name: "Smartphone",
+    title: "Digital Growth & Marketing",
+    description: null,
+    icon_name: "TrendingUp",
+    focus_text: "ROI-driven traffic and lead generation.",
+    features: [
+      "Performance Marketing (Google/Meta Ads)",
+      "Technical & Local SEO (Map Pack)",
+      "Content Strategy & Traffic Growth"
+    ]
   },
   {
     id: "4",
-    title: "Retainers",
-    description: "Continuous growth partner for your digital ecosystem.",
-    icon_name: "Repeat",
+    title: "Creative & Brand Identity",
+    description: null,
+    icon_name: "Palette",
+    focus_text: "Building trust through professional design.",
+    features: [
+      "Brand Systems (Logo, Typography, Brand Books)",
+      "Marketing Collateral (Menus, Brochures)",
+      "Social Media Creative (High-CTR Banners)",
+      "UI/UX Prototyping (Figma)"
+    ]
   },
+  {
+    id: "5",
+    title: "Automation & AI",
+    description: null,
+    icon_name: "Bot",
+    focus_text: "Operational efficiency and modern tech.",
+    features: [
+      "Workflow Automation (Zapier/Make/n8n)",
+      "Custom AI Agents (Support/Cybersecurity Bots)",
+      "Business Logic Integration"
+    ]
+  },
+  {
+    id: "6",
+    title: "Backend & Infrastructure",
+    description: null,
+    icon_name: "Server",
+    focus_text: "Stability and security.",
+    features: [
+      "API Integration (Shipping, SMS, CRM)",
+      "Database Design (SQL/NoSQL)",
+      "Linux VPS Security & Hosting Migration"
+    ]
+  }
 ];
 
 const ServicesBento = () => {
@@ -82,57 +133,78 @@ const ServicesBento = () => {
           </p>
         </div>
 
-        {/* Bento grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Service Grid - Tech Spec Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service, index) => {
             const Icon = iconMap[service.icon_name] || Code2;
             const isHovered = hoveredIndex === index;
+            const features = service.features || [];
 
             return (
               <div
                 key={service.id}
-                className="group relative p-6 rounded-xl bg-card border border-border transition-all duration-500"
+                className="group relative p-6 rounded-xl bg-card border border-border transition-all duration-300 cursor-default"
                 onMouseEnter={() => setHoveredIndex(index)}
                 onMouseLeave={() => setHoveredIndex(null)}
                 style={{
-                  transform: isHovered ? "scale(1.02)" : "scale(1)",
+                  transform: isHovered ? "translateY(-8px)" : "translateY(0)",
                   boxShadow: isHovered
-                    ? "0 0 40px rgba(59, 130, 246, 0.3)"
+                    ? "0 0 30px hsl(var(--primary) / 0.3), 0 20px 40px -20px hsl(var(--primary) / 0.2)"
                     : "none",
+                  borderColor: isHovered ? "hsl(var(--primary) / 0.5)" : undefined,
+                  background: isHovered ? "hsl(var(--card) / 0.9)" : undefined,
                 }}
               >
-                <div className="relative z-10">
-                  {/* Icon with neon glow on hover */}
+                {/* Header: Icon + Title */}
+                <div className="flex items-center gap-4 mb-3">
                   <div
-                    className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4 transition-all duration-500"
+                    className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 transition-all duration-300"
                     style={{
                       filter: isHovered
-                        ? "drop-shadow(0 0 10px rgba(59, 130, 246, 0.7))"
+                        ? "drop-shadow(0 0 8px hsl(var(--primary) / 0.6))"
                         : "none",
                     }}
                   >
                     <Icon
-                      className={`w-6 h-6 transition-all duration-500 ${
+                      className={`w-5 h-5 transition-all duration-300 ${
                         isHovered ? "text-primary scale-110" : "text-primary/80"
                       }`}
                     />
                   </div>
-
-                  {/* Content */}
-                  <h3 className="font-heading text-xl font-semibold mb-2 text-foreground">
+                  <h3 className="font-heading text-lg font-semibold text-foreground leading-tight">
                     {service.title}
                   </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {service.description}
-                  </p>
                 </div>
+
+                {/* Focus Text */}
+                {service.focus_text && (
+                  <p className="text-primary/80 text-sm mb-4 pl-14">
+                    {service.focus_text}
+                  </p>
+                )}
+
+                {/* Divider */}
+                <div className="border-t border-border/50 my-4" />
+
+                {/* Features Checklist */}
+                <ul className="space-y-2">
+                  {features.map((feature, featureIndex) => (
+                    <li
+                      key={featureIndex}
+                      className="flex items-start gap-2 text-sm text-muted-foreground"
+                    >
+                      <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
 
                 {/* Glow overlay */}
                 <div
-                  className="absolute inset-0 rounded-xl transition-opacity duration-500 pointer-events-none"
+                  className="absolute inset-0 rounded-xl transition-opacity duration-300 pointer-events-none"
                   style={{
                     background: isHovered
-                      ? "radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15) 0%, transparent 70%)"
+                      ? "radial-gradient(circle at 50% 0%, hsl(var(--primary) / 0.1) 0%, transparent 60%)"
                       : "transparent",
                     opacity: isHovered ? 1 : 0,
                   }}

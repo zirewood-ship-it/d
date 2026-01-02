@@ -82,25 +82,68 @@ const portfolioData = [
 
 const servicesData = [
   {
-    title: "Brand Identity",
-    description: "No Canva. Pure custom design systems built for scale.",
-    icon_name: "Palette",
-  },
-  {
-    title: "Web Engineering",
-    description: "React/Next.js architecture that performs at scale.",
+    title: "Web Engineering (The Core)",
     icon_name: "Code2",
+    focus_text: "High-performance platforms, not just 'websites'.",
+    features: [
+      "Custom React.js / Next.js Development",
+      "Enterprise CMS (Advanced WordPress/Bricks)",
+      "E-Commerce (WooCommerce/Shopify/Stripe)",
+      "High-Conversion Landing Pages"
+    ]
   },
   {
-    title: "App Development",
-    description: "Scalable mobile-first applications from day one.",
+    title: "App & SaaS Development",
     icon_name: "Smartphone",
+    focus_text: "Functional software for mobile and web.",
+    features: [
+      "Native iOS/Android Apps (Flutter/React Native)",
+      "SaaS Admin Dashboards (Supabase)",
+      "MVP Rapid Prototyping",
+      "PWA (Offline-First Web Apps)"
+    ]
   },
   {
-    title: "Retainers",
-    description: "Continuous growth partner for your digital ecosystem.",
-    icon_name: "Repeat",
+    title: "Digital Growth & Marketing",
+    icon_name: "TrendingUp",
+    focus_text: "ROI-driven traffic and lead generation.",
+    features: [
+      "Performance Marketing (Google/Meta Ads)",
+      "Technical & Local SEO (Map Pack)",
+      "Content Strategy & Traffic Growth"
+    ]
   },
+  {
+    title: "Creative & Brand Identity",
+    icon_name: "Palette",
+    focus_text: "Building trust through professional design.",
+    features: [
+      "Brand Systems (Logo, Typography, Brand Books)",
+      "Marketing Collateral (Menus, Brochures)",
+      "Social Media Creative (High-CTR Banners)",
+      "UI/UX Prototyping (Figma)"
+    ]
+  },
+  {
+    title: "Automation & AI",
+    icon_name: "Bot",
+    focus_text: "Operational efficiency and modern tech.",
+    features: [
+      "Workflow Automation (Zapier/Make/n8n)",
+      "Custom AI Agents (Support/Cybersecurity Bots)",
+      "Business Logic Integration"
+    ]
+  },
+  {
+    title: "Backend & Infrastructure",
+    icon_name: "Server",
+    focus_text: "Stability and security.",
+    features: [
+      "API Integration (Shipping, SMS, CRM)",
+      "Database Design (SQL/NoSQL)",
+      "Linux VPS Security & Hosting Migration"
+    ]
+  }
 ];
 
 const AdminDashboard = () => {
@@ -220,7 +263,7 @@ const AdminDashboard = () => {
       if (servicesError) throw servicesError;
 
       toast({
-        title: "Database Seeded: 8 Projects Injected",
+        title: "Database Seeded: 8 Projects + 6 Services Injected",
         description: "All data has been reset and fresh portfolio data has been loaded.",
       });
 
