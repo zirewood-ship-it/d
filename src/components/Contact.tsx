@@ -145,7 +145,7 @@ const Contact = () => {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-semibold py-6 text-lg transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.4)]"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-semibold py-4 md:py-6 text-lg transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.4)]"
               >
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">
