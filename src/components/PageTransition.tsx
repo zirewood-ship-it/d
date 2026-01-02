@@ -37,7 +37,11 @@ const PageTransition = ({ children }: PageTransitionProps) => {
       exit="exit"
       variants={pageVariants}
       transition={pageTransition}
-      style={{ transformStyle: "preserve-3d", perspective: 1200 }}
+      style={{ 
+        transformStyle: "preserve-3d", 
+        perspective: 1200,
+        willChange: "transform, opacity",
+      }}
     >
       {children}
     </motion.div>

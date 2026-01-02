@@ -52,6 +52,7 @@ export type Database = {
           id: string
           message: string | null
           name: string
+          phone_number: string | null
           project_type: string | null
         }
         Insert: {
@@ -61,6 +62,7 @@ export type Database = {
           id?: string
           message?: string | null
           name: string
+          phone_number?: string | null
           project_type?: string | null
         }
         Update: {
@@ -70,6 +72,7 @@ export type Database = {
           id?: string
           message?: string | null
           name?: string
+          phone_number?: string | null
           project_type?: string | null
         }
         Relationships: []
@@ -176,6 +179,72 @@ export type Database = {
         }
         Relationships: []
       }
+      team_members: {
+        Row: {
+          bio: string | null
+          created_at: string
+          id: string
+          image_url: string | null
+          is_visible: boolean
+          name: string
+          role: string
+          updated_at: string
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_visible?: boolean
+          name: string
+          role: string
+          updated_at?: string
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_visible?: boolean
+          name?: string
+          role?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      testimonials: {
+        Row: {
+          client_name: string
+          company_name: string | null
+          created_at: string
+          id: string
+          logo_url: string | null
+          quote: string
+          status: Database["public"]["Enums"]["testimonial_status"]
+          updated_at: string
+        }
+        Insert: {
+          client_name: string
+          company_name?: string | null
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          quote: string
+          status?: Database["public"]["Enums"]["testimonial_status"]
+          updated_at?: string
+        }
+        Update: {
+          client_name?: string
+          company_name?: string | null
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          quote?: string
+          status?: Database["public"]["Enums"]["testimonial_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -212,6 +281,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user"
+      testimonial_status: "pending" | "approved"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -340,6 +410,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      testimonial_status: ["pending", "approved"],
     },
   },
 } as const

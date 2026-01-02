@@ -18,7 +18,9 @@ import ScrollReveal from "./ScrollReveal";
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
   email: z.string().trim().email("Invalid email address").max(255),
+  phone: z.string().optional(),
   projectType: z.string().min(1, "Select a project type"),
+  customProjectType: z.string().optional(),
   budget: z.string().optional(),
   message: z.string().trim().min(1, "Message is required").max(1000),
 });
@@ -30,7 +32,9 @@ const Contact = () => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
     projectType: "",
+    customProjectType: "",
     budget: "",
     message: "",
   });
@@ -38,6 +42,16 @@ const Contact = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Validate custom project type if "Other" is selected
+    if (formData.projectType === "Other" && !formData.customProjectType.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "Please specify your project type",
+        variant: "destructive",
+      });
+      return;
+    }
 
     const validation = contactSchema.safeParse(formData);
     if (!validation.success) {
@@ -52,10 +66,15 @@ const Contact = () => {
     setSubmitState("processing");
 
     try {
+      const projectTypeValue = formData.projectType === "Other" 
+        ? formData.customProjectType.trim()
+        : formData.projectType;
+
       const { error } = await supabase.from("contacts").insert({
         name: formData.name.trim(),
         email: formData.email.trim(),
-        project_type: formData.projectType,
+        phone_number: formData.phone.trim() || null,
+        project_type: projectTypeValue,
         budget: formData.budget || null,
         message: formData.message.trim(),
       });
@@ -74,7 +93,9 @@ const Contact = () => {
         setFormData({
           name: "",
           email: "",
+          phone: "",
           projectType: "",
+          customProjectType: "",
           budget: "",
           message: "",
         });
@@ -182,23 +203,51 @@ const Contact = () => {
                 </div>
 
                 <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground">Phone Number</label>
+                  <Input
+                    type="tel"
+                    placeholder="+91 XXXXX XXXXX"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    disabled={submitState !== "idle"}
+                    className="bg-surface border-border focus:border-primary"
+                  />
+                </div>
+
+                <div className="space-y-2">
                   <label className="text-sm font-medium text-foreground">Project Type</label>
                   <Select
                     value={formData.projectType}
-                    onValueChange={(value) => setFormData({ ...formData, projectType: value })}
+                    onValueChange={(value) => setFormData({ ...formData, projectType: value, customProjectType: "" })}
                     disabled={submitState !== "idle"}
                   >
                     <SelectTrigger className="bg-surface border-border">
                       <SelectValue placeholder="Select project type" />
                     </SelectTrigger>
-                    <SelectContent className="bg-surface border-border">
+                    <SelectContent className="bg-card border-border">
                       <SelectItem value="E-Commerce">E-Commerce</SelectItem>
                       <SelectItem value="SaaS / Web App">SaaS / Web App</SelectItem>
                       <SelectItem value="Corporate System">Corporate System</SelectItem>
                       <SelectItem value="Legacy Modernization">Legacy Modernization</SelectItem>
+                      <SelectItem value="Etsy Shop">Etsy Shop Optimization</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
+
+                {formData.projectType === "Other" && (
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Please specify project type *</label>
+                    <Input
+                      placeholder="Describe your project type"
+                      value={formData.customProjectType}
+                      onChange={(e) => setFormData({ ...formData, customProjectType: e.target.value })}
+                      required
+                      disabled={submitState !== "idle"}
+                      className="bg-surface border-border focus:border-primary"
+                    />
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-foreground">Budget Range (INR)</label>

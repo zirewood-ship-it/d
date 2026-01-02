@@ -3,6 +3,8 @@ import { motion, useScroll, useTransform, useMotionValue, useSpring } from "fram
 import { Target, Sparkles, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import TeamSection from "@/components/TeamSection";
+import NoiseOverlay from "@/components/NoiseOverlay";
 import { supabase } from "@/integrations/supabase/client";
 
 interface AboutData {
@@ -19,10 +21,10 @@ const FloatingShape = ({ delay, className }: { delay: number; className: string 
   
   return (
     <motion.div
-      style={{ y }}
+      style={{ y, willChange: "transform" }}
       className={`absolute pointer-events-none ${className}`}
     >
-      <div className="w-24 h-24 border border-primary/20 rounded-lg rotate-45 backdrop-blur-sm" />
+      <div className="w-24 h-24 border border-primary/20 rounded-lg rotate-45" />
     </motion.div>
   );
 };
@@ -64,6 +66,7 @@ const TiltCard = ({ children, className }: { children: React.ReactNode; classNam
         rotateY: springRotateY,
         transformStyle: "preserve-3d",
         perspective: 1000,
+        willChange: "transform",
       }}
       className={className}
     >
@@ -103,8 +106,9 @@ const About = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen bg-background relative overflow-hidden transition-colors duration-500">
       <Navbar />
+      <NoiseOverlay />
       
       {/* Floating geometric shapes */}
       <FloatingShape delay={0.5} className="top-32 left-[10%]" />
@@ -115,7 +119,7 @@ const About = () => {
 
       {/* Hero Section */}
       <motion.section 
-        style={{ opacity, scale }}
+        style={{ opacity, scale, willChange: "transform, opacity" }}
         className="pt-32 pb-20 px-6 relative z-10"
       >
         <div className="container mx-auto text-center">
@@ -213,6 +217,9 @@ const About = () => {
           </TiltCard>
         </div>
       </section>
+
+      {/* Team Section */}
+      <TeamSection />
 
       {/* CTA Section */}
       <section className="py-20 px-6 relative z-10">
