@@ -67,7 +67,7 @@ const ProjectCard3D = ({
 
         {/* Back - Solid Color Surface with Details (No backdrop-blur for performance) */}
         <div
-          className="absolute inset-0 rounded-xl bg-card border border-primary/30 p-6 flex flex-col justify-between"
+          className="absolute inset-0 rounded-xl bg-slate-900 border border-primary/30 p-6 flex flex-col justify-between project-card-back"
           style={{
             backfaceVisibility: "hidden",
             transform: "rotateY(180deg)",
@@ -81,7 +81,7 @@ const ProjectCard3D = ({
               {techStack.map((tech, index) => (
                 <span
                   key={index}
-                  className="px-2 py-1 text-xs font-mono bg-primary/10 text-primary rounded border border-primary/20"
+                  className="px-2 py-1 text-xs font-mono bg-primary/20 text-primary rounded border border-primary/30"
                 >
                   {tech}
                 </span>
@@ -93,7 +93,7 @@ const ProjectCard3D = ({
                 <span className="text-xs font-mono text-accent uppercase tracking-wider mb-2 block">
                   {">"} Key Mechanics
                 </span>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+                <p className="text-sm text-slate-300 muted-text leading-relaxed">
                   {description}
                 </p>
               </>
