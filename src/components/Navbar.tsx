@@ -53,13 +53,13 @@ const Navbar = () => {
           <img 
             src={logoDark}
             alt="Codaptive - Go to homepage"
-            className="h-[4.5rem] w-auto dark:block hidden object-contain"
+            className="h-20 w-auto dark:block hidden object-contain"
           />
           {/* Light theme logo */}
           <img 
             src={logoLight}
             alt="Codaptive - Go to homepage"
-            className="h-[4.5rem] w-auto dark:hidden block object-contain"
+            className="h-20 w-auto dark:hidden block object-contain"
           />
         </Link>
 
