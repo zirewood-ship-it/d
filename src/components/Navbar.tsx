@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Phone, Mail } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import ThemeToggle from "./ThemeToggle";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -17,6 +18,7 @@ const Navbar = () => {
   }, []);
 
   const navLinks = [
+    { name: "Home", href: "/", isRoute: true },
     { name: "About", href: "/about", isRoute: true },
     { name: "Services", href: "/#services", isRoute: false },
     { name: "Work", href: "/#portfolio", isRoute: false },
@@ -59,9 +61,30 @@ const Navbar = () => {
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
             </button>
           ))}
+          
+          {/* Contact Links */}
+          <a
+            href="https://wa.me/917409200341"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-accent transition-colors"
+            aria-label="WhatsApp"
+          >
+            <Phone className="w-4 h-4" />
+          </a>
+          <a
+            href="mailto:codaptive@zohomail.in"
+            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors"
+            aria-label="Email"
+          >
+            <Mail className="w-4 h-4" />
+          </a>
+          
+          <ThemeToggle />
+          
           <button
             onClick={() => handleNavClick({ name: "Contact", href: "/#contact", isRoute: false })}
-            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-all duration-200 glow-card"
+            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-all duration-500 glow-card"
           >
             Let's Talk
           </button>

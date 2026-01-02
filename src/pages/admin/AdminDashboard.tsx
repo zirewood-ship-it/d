@@ -170,6 +170,44 @@ const socialsData = [
   { platform_name: "Twitter", url: "#", icon_name: "Twitter", is_active: true }
 ];
 
+const teamData = [
+  {
+    name: "Aryan Sharma",
+    role: "Founder & Architect",
+    bio: "Full-stack engineer obsessed with performance and scalability. Leads the technical vision and ensures every pixel has purpose.",
+    image_url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80",
+    is_visible: true,
+  },
+  {
+    name: "Priya Verma",
+    role: "Creative Lead",
+    bio: "Brand strategist and UI/UX specialist. Transforms complex ideas into intuitive, beautiful experiences.",
+    image_url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80",
+    is_visible: true,
+  }
+];
+
+const testimonialsData: { client_name: string; company_name: string; quote: string; status: "approved" | "pending" }[] = [
+  {
+    client_name: "Rajesh Gupta",
+    company_name: "Woodzire",
+    quote: "Codaptive transformed our entire e-commerce operation. The inventory automation alone saved us 20+ hours weekly. Absolutely phenomenal work.",
+    status: "approved",
+  },
+  {
+    client_name: "Sarah Mitchell",
+    company_name: "Clouds Trail",
+    quote: "Working with Codaptive was unlike any agency experience. They didn't just build our platform—they engineered our future.",
+    status: "approved",
+  },
+  {
+    client_name: "Amit Patel",
+    company_name: "JP Jewellers",
+    quote: "From concept to launch in 3 weeks. The attention to detail and understanding of our local market was impressive.",
+    status: "approved",
+  }
+];
+
 const AdminDashboard = () => {
   const [stats, setStats] = useState({ projects: 0, services: 0, inquiries: 0 });
   const [seeding, setSeeding] = useState(false);
@@ -257,34 +295,42 @@ const AdminDashboard = () => {
 
     try {
       // Clear existing data
-      const [deleteProjects, deleteServices, deleteAbout, deleteSocials] = await Promise.all([
+      const [deleteProjects, deleteServices, deleteAbout, deleteSocials, deleteTeam, deleteTestimonials] = await Promise.all([
         supabase.from("projects").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
         supabase.from("services").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
         supabase.from("about_page").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
         supabase.from("social_links").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+        supabase.from("team_members").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+        supabase.from("testimonials").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
       ]);
 
       if (deleteProjects.error) throw deleteProjects.error;
       if (deleteServices.error) throw deleteServices.error;
       if (deleteAbout.error) throw deleteAbout.error;
       if (deleteSocials.error) throw deleteSocials.error;
+      if (deleteTeam.error) throw deleteTeam.error;
+      if (deleteTestimonials.error) throw deleteTestimonials.error;
 
       // Insert fresh data
-      const [insertProjects, insertServices, insertAbout, insertSocials] = await Promise.all([
+      const [insertProjects, insertServices, insertAbout, insertSocials, insertTeam, insertTestimonials] = await Promise.all([
         supabase.from("projects").insert(portfolioData),
         supabase.from("services").insert(servicesData),
         supabase.from("about_page").insert(aboutData),
         supabase.from("social_links").insert(socialsData),
+        supabase.from("team_members").insert(teamData),
+        supabase.from("testimonials").insert(testimonialsData),
       ]);
 
       if (insertProjects.error) throw insertProjects.error;
       if (insertServices.error) throw insertServices.error;
       if (insertAbout.error) throw insertAbout.error;
       if (insertSocials.error) throw insertSocials.error;
+      if (insertTeam.error) throw insertTeam.error;
+      if (insertTestimonials.error) throw insertTestimonials.error;
 
       toast({
-        title: "Database Seeded: 8 Projects + 7 Services + Agency Profile Injected",
-        description: "All data has been reset and fresh portfolio data has been loaded.",
+        title: "Database Seeded: Full Agency Data Injected",
+        description: "8 projects, 7 services, agency profile, 2 team members, 3 testimonials loaded.",
       });
 
       // Reload page to show fresh data

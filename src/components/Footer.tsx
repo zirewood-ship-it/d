@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Github, Twitter, Linkedin, Instagram, Facebook, Youtube, Dribbble, Globe } from "lucide-react";
+import { Github, Twitter, Linkedin, Instagram, Facebook, Youtube, Dribbble, Globe, Phone, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface SocialLink {
@@ -50,16 +50,37 @@ const Footer = () => {
       ];
 
   return (
-    <footer className="py-8 bg-background border-t border-border/20">
+    <footer className="py-12 bg-background border-t border-border/20">
       <div className="container mx-auto px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          {/* Contact Info */}
+          <div className="flex flex-col sm:flex-row items-center gap-4 text-sm">
+            <a
+              href="https://wa.me/917409200341"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-muted-foreground hover:text-accent transition-colors"
+            >
+              <Phone className="w-4 h-4" />
+              <span>+91 7409200341</span>
+            </a>
+            <span className="hidden sm:inline text-border">|</span>
+            <a
+              href="mailto:codaptive@zohomail.in"
+              className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+            >
+              <Mail className="w-4 h-4" />
+              <span>codaptive@zohomail.in</span>
+            </a>
+          </div>
+
           {/* Copyright */}
-          <p className="text-muted-foreground text-sm font-mono">
+          <p className="text-muted-foreground text-sm font-mono order-3 md:order-2">
             © 2026 Codaptive. All Systems Nominal.
           </p>
 
           {/* Social links */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 order-2 md:order-3">
             {displayLinks.map((social) => {
               const Icon = iconMap[social.icon_name] || Globe;
               return (

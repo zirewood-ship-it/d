@@ -5,6 +5,7 @@ import Hero3D from "@/components/Hero3D";
 import ServicesBento from "@/components/ServicesBento";
 import Portfolio3D from "@/components/Portfolio3D";
 import TechStackMarquee from "@/components/TechStackMarquee";
+import TestimonialsCarousel from "@/components/TestimonialsCarousel";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Preloader from "@/components/Preloader";
@@ -31,13 +32,14 @@ const Index = () => {
       )}
       <MouseFollower />
       <NoiseOverlay />
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background transition-colors duration-500">
         <Navbar />
-        <main className="bg-background">
+        <main className="bg-background transition-colors duration-500">
           <Hero3D skipCardAnimation={!showPreloader} />
           <ServicesBento />
           <Portfolio3D />
           <TechStackMarquee />
+          <TestimonialsCarousel />
           <Contact />
         </main>
         <Footer />

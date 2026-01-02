@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
+import { ThemeProvider } from "next-themes";
 import PageTransition from "./components/PageTransition";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
@@ -15,6 +16,8 @@ import ProjectsManager from "./pages/admin/ProjectsManager";
 import ServicesManager from "./pages/admin/ServicesManager";
 import AgencyProfile from "./pages/admin/AgencyProfile";
 import InquiriesManager from "./pages/admin/InquiriesManager";
+import TeamManager from "./pages/admin/TeamManager";
+import TestimonialsManager from "./pages/admin/TestimonialsManager";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +39,8 @@ const AnimatedRoutes = () => {
           <Route path="projects" element={<ProjectsManager />} />
           <Route path="services" element={<ServicesManager />} />
           <Route path="agency" element={<AgencyProfile />} />
+          <Route path="team" element={<TeamManager />} />
+          <Route path="testimonials" element={<TestimonialsManager />} />
           <Route path="inquiries" element={<InquiriesManager />} />
         </Route>
         
@@ -48,13 +53,15 @@ const AnimatedRoutes = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AnimatedRoutes />
-      </BrowserRouter>
-    </TooltipProvider>
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AnimatedRoutes />
+        </BrowserRouter>
+      </TooltipProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 
