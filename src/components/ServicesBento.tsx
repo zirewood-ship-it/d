@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Palette, Code2, Smartphone, TrendingUp, Bot, Server, Check } from "lucide-react";
+import { Palette, Code2, Smartphone, TrendingUp, Bot, Server, Check, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import ScrollReveal from "./ScrollReveal";
 
@@ -11,6 +11,7 @@ const iconMap: Record<string, React.ElementType> = {
   TrendingUp,
   Bot,
   Server,
+  Tag,
 };
 
 interface Service {
@@ -134,7 +135,7 @@ const ServicesBento = () => {
         <ScrollReveal>
           <div className="text-center mb-16">
             <span className="text-primary text-sm font-medium uppercase tracking-wider">
-              What I Build
+              What We Build
             </span>
             <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mt-4 mb-6">
               Services & <span className="text-gradient">Solutions</span>

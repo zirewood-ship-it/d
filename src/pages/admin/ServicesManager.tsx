@@ -20,12 +20,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Palette, Code2, Smartphone, Repeat, Zap, Database, Shield, Cloud } from "lucide-react";
+import { Palette, Code2, Smartphone, Repeat, Zap, Database, Shield, Cloud, TrendingUp, Bot, Server, Tag } from "lucide-react";
 
 const iconOptions = [
-  { value: "Palette", icon: Palette },
   { value: "Code2", icon: Code2 },
   { value: "Smartphone", icon: Smartphone },
+  { value: "Tag", icon: Tag },
+  { value: "TrendingUp", icon: TrendingUp },
+  { value: "Palette", icon: Palette },
+  { value: "Bot", icon: Bot },
+  { value: "Server", icon: Server },
   { value: "Repeat", icon: Repeat },
   { value: "Zap", icon: Zap },
   { value: "Database", icon: Database },
@@ -38,6 +42,8 @@ interface Service {
   title: string;
   description: string | null;
   icon_name: string;
+  focus_text: string | null;
+  features: string[] | null;
 }
 
 const ServicesManager = () => {
@@ -45,7 +51,13 @@ const ServicesManager = () => {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
-  const [formData, setFormData] = useState({ title: "", description: "", icon_name: "Code2" });
+  const [formData, setFormData] = useState({ 
+    title: "", 
+    description: "", 
+    icon_name: "Code2",
+    focus_text: "",
+    features: ""
+  });
   const { isAdmin } = useAuth();
   const { toast } = useToast();
 
@@ -71,6 +83,8 @@ const ServicesManager = () => {
       title: service.title,
       description: service.description || "",
       icon_name: service.icon_name,
+      focus_text: service.focus_text || "",
+      features: (service.features || []).join("\n"),
     });
     setDialogOpen(true);
   };
@@ -81,6 +95,11 @@ const ServicesManager = () => {
       return;
     }
 
+    const featuresArray = formData.features
+      .split("\n")
+      .map((f) => f.trim())
+      .filter((f) => f.length > 0);
+
     try {
       const { error } = await supabase
         .from("services")
@@ -88,6 +107,8 @@ const ServicesManager = () => {
           title: formData.title,
           description: formData.description || null,
           icon_name: formData.icon_name,
+          focus_text: formData.focus_text || null,
+          features: featuresArray,
         })
         .eq("id", editingService.id);
 
@@ -136,9 +157,14 @@ const ServicesManager = () => {
                     <h3 className="font-heading text-lg font-semibold text-foreground">
                       {service.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {service.description || "No description"}
+                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                      {service.focus_text || service.description || "No description"}
                     </p>
+                    {service.features && service.features.length > 0 && (
+                      <p className="text-xs text-primary/70 mt-2">
+                        {service.features.length} features
+                      </p>
+                    )}
                   </div>
                   <Button
                     size="icon"
@@ -186,6 +212,31 @@ const ServicesManager = () => {
             </div>
 
             <div>
+              <Label>Focus Text</Label>
+              <Input
+                value={formData.focus_text}
+                onChange={(e) =>
+                  setFormData({ ...formData, focus_text: e.target.value })
+                }
+                placeholder="Short tagline for the service"
+                className="mt-2"
+              />
+            </div>
+
+            <div>
+              <Label>Features (one per line)</Label>
+              <Textarea
+                value={formData.features}
+                onChange={(e) =>
+                  setFormData({ ...formData, features: e.target.value })
+                }
+                rows={6}
+                placeholder="Custom React.js Development&#10;Enterprise CMS&#10;E-Commerce Integration"
+                className="mt-2 font-mono text-sm"
+              />
+            </div>
+
+            <div>
               <Label>Icon</Label>
               <Select
                 value={formData.icon_name}
@@ -193,7 +244,7 @@ const ServicesManager = () => {
                   setFormData({ ...formData, icon_name: value })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger className="mt-2">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, CheckCircle, ArrowRight, Palette, Code2, Smartphone, TrendingUp, Bot, Server } from "lucide-react";
+import { ArrowLeft, CheckCircle, ArrowRight, Palette, Code2, Smartphone, TrendingUp, Bot, Server, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -13,6 +13,7 @@ const iconMap: Record<string, React.ElementType> = {
   TrendingUp,
   Bot,
   Server,
+  Tag,
 };
 
 interface Service {

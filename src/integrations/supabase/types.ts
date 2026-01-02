@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      about_page: {
+        Row: {
+          created_at: string
+          headline: string
+          id: string
+          image_url: string | null
+          mission_statement: string | null
+          story_text: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          headline: string
+          id?: string
+          image_url?: string | null
+          mission_statement?: string | null
+          story_text?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          headline?: string
+          id?: string
+          image_url?: string | null
+          mission_statement?: string | null
+          story_text?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contacts: {
         Row: {
           budget: string | null
@@ -113,6 +143,36 @@ export type Database = {
           id?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      social_links: {
+        Row: {
+          created_at: string
+          icon_name: string
+          id: string
+          is_active: boolean
+          platform_name: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          icon_name?: string
+          id?: string
+          is_active?: boolean
+          platform_name: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          icon_name?: string
+          id?: string
+          is_active?: boolean
+          platform_name?: string
+          updated_at?: string
+          url?: string
         }
         Relationships: []
       }

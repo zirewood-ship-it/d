@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -14,10 +17,24 @@ const Navbar = () => {
   }, []);
 
   const navLinks = [
-    { name: "Services", href: "#services" },
-    { name: "Work", href: "#portfolio" },
-    { name: "Contact", href: "#contact" },
+    { name: "About", href: "/about", isRoute: true },
+    { name: "Services", href: "/#services", isRoute: false },
+    { name: "Work", href: "/#portfolio", isRoute: false },
+    { name: "Contact", href: "/#contact", isRoute: false },
   ];
+
+  const handleNavClick = (link: typeof navLinks[0]) => {
+    if (link.isRoute) {
+      navigate(link.href);
+    } else {
+      const [path, hash] = link.href.split("#");
+      if (location.pathname !== "/") {
+        navigate("/", { state: { scrollTo: hash } });
+      } else {
+        document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
 
   return (
     <nav
@@ -26,28 +43,28 @@ const Navbar = () => {
       }`}
     >
       <div className="container mx-auto px-6 flex items-center justify-between">
-        <a href="#" className="font-heading text-2xl font-bold text-gradient">
+        <Link to="/" className="font-heading text-2xl font-bold text-gradient">
           Codaptive
-        </a>
+        </Link>
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-6">
           {navLinks.map((link) => (
-            <a
+            <button
               key={link.name}
-              href={link.href}
+              onClick={() => handleNavClick(link)}
               className="font-body text-muted-foreground hover:text-foreground transition-colors duration-200 relative group"
             >
               {link.name}
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
-            </a>
+            </button>
           ))}
-          <a
-            href="#contact"
+          <button
+            onClick={() => handleNavClick({ name: "Contact", href: "/#contact", isRoute: false })}
             className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-all duration-200 glow-card"
           >
             Let's Talk
-          </a>
+          </button>
         </div>
 
         {/* Mobile Menu Button */}
@@ -88,22 +105,26 @@ const Navbar = () => {
 
           <nav className="space-y-2">
             {navLinks.map((link) => (
-              <a
+              <button
                 key={link.name}
-                href={link.href}
-                className="block py-4 px-4 text-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 rounded-lg transition-colors"
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={() => {
+                  handleNavClick(link);
+                  setIsMobileMenuOpen(false);
+                }}
+                className="block w-full text-left py-4 px-4 text-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 rounded-lg transition-colors"
               >
                 {link.name}
-              </a>
+              </button>
             ))}
-            <a
-              href="#contact"
-              className="block mt-6 px-4 py-4 bg-primary text-primary-foreground rounded-lg font-medium text-center text-lg"
-              onClick={() => setIsMobileMenuOpen(false)}
+            <button
+              onClick={() => {
+                handleNavClick({ name: "Contact", href: "/#contact", isRoute: false });
+                setIsMobileMenuOpen(false);
+              }}
+              className="block w-full mt-6 px-4 py-4 bg-primary text-primary-foreground rounded-lg font-medium text-center text-lg"
             >
               Let's Talk
-            </a>
+            </button>
           </nav>
         </div>
       </div>
