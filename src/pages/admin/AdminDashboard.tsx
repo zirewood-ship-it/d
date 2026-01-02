@@ -208,6 +208,74 @@ const testimonialsData: { client_name: string; company_name: string; quote: stri
   }
 ];
 
+const blogsData = [
+  {
+    title: "Why Templates Are Killing Your Conversion Rate",
+    slug: "why-templates-are-killing-your-conversion-rate",
+    excerpt: "Generic templates might seem cost-effective, but they're silently destroying your brand's unique value proposition and costing you conversions.",
+    content: `<p>In the race to launch quickly, many businesses reach for pre-built templates. The logic seems sound: why reinvent the wheel when you can get a "professional" design for $49?</p>
+    <p>But here's the uncomfortable truth: <strong>templates are conversion killers</strong>.</p>
+    <h2>The Template Trap</h2>
+    <p>When everyone uses the same templates, everyone looks the same. Your potential customers have seen that hero section before. They've scrolled past that exact grid layout on three other sites today. There's no pattern interrupt, no memorable moment, no reason to remember you.</p>
+    <h2>The Data Speaks</h2>
+    <p>Our analysis of 50+ client projects shows that custom-designed landing pages outperform template-based pages by an average of 2.3x in conversion rate. The investment in custom design pays for itself within the first quarter.</p>
+    <h2>The Solution</h2>
+    <p>Custom doesn't mean expensive or slow. With modern tools and AI-augmented workflows, we can deliver unique, high-converting designs in the same timeframe as template customization.</p>`,
+    cover_image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80",
+    author: "Codaptive Team",
+    is_published: true,
+    published_at: new Date().toISOString(),
+  },
+  {
+    title: "The Future of Agentic Coding: How We Build Faster",
+    slug: "future-of-agentic-coding-how-we-build-faster",
+    excerpt: "AI isn't replacing developers—it's supercharging them. Here's how we leverage agentic workflows to deliver 10x faster without sacrificing quality.",
+    content: `<p>The development landscape has fundamentally shifted. AI agents aren't just autocomplete tools anymore—they're collaborative partners in the creative process.</p>
+    <h2>What is Agentic Coding?</h2>
+    <p>Agentic coding refers to AI systems that can take high-level instructions and autonomously execute multi-step development tasks. Unlike simple code completion, these agents understand context, make decisions, and iterate on their own work.</p>
+    <h2>Our Workflow</h2>
+    <p>At Codaptive, we've integrated AI agents into every phase of development:</p>
+    <ul>
+    <li><strong>Planning:</strong> AI helps analyze requirements and suggest architectures</li>
+    <li><strong>Development:</strong> Pair programming with AI accelerates feature delivery</li>
+    <li><strong>Testing:</strong> Automated test generation catches edge cases humans miss</li>
+    <li><strong>Deployment:</strong> AI-assisted infrastructure management reduces ops overhead</li>
+    </ul>
+    <h2>The Results</h2>
+    <p>Projects that once took 3 months now ship in 3 weeks. Not because we're cutting corners, but because AI handles the repetitive work while we focus on architecture and innovation.</p>`,
+    cover_image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80",
+    author: "Codaptive Team",
+    is_published: true,
+    published_at: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    title: "E-Commerce SEO: The 'Indian Delhi Darbar' Case Study",
+    slug: "ecommerce-seo-indian-delhi-darbar-case-study",
+    excerpt: "How we helped a local restaurant chain achieve 340% organic traffic growth through technical SEO and local optimization strategies.",
+    content: `<p>When Indian Delhi Darbar approached us, they were invisible online. Despite having 4 locations and excellent reviews, they weren't appearing in local search results.</p>
+    <h2>The Challenge</h2>
+    <p>The restaurant had a basic website with no SEO foundation. No structured data, no local optimization, and loading times that would make Google weep.</p>
+    <h2>Our Approach</h2>
+    <p><strong>1. Technical Foundation</strong></p>
+    <p>We rebuilt the site with performance-first architecture. Core Web Vitals went from failing to exceptional.</p>
+    <p><strong>2. Local SEO Domination</strong></p>
+    <p>Implemented comprehensive local schema, optimized Google Business Profiles, and built a review generation system.</p>
+    <p><strong>3. Content Strategy</strong></p>
+    <p>Created location-specific landing pages targeting neighborhood-level search intent.</p>
+    <h2>The Results</h2>
+    <ul>
+    <li>340% increase in organic traffic</li>
+    <li>Top 3 rankings for 47 local keywords</li>
+    <li>58% increase in online orders</li>
+    <li>4.8 average rating with 2x more reviews</li>
+    </ul>`,
+    cover_image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80",
+    author: "Codaptive Team",
+    is_published: true,
+    published_at: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
+  }
+];
+
 const AdminDashboard = () => {
   const [stats, setStats] = useState({ projects: 0, services: 0, inquiries: 0 });
   const [seeding, setSeeding] = useState(false);
@@ -295,13 +363,14 @@ const AdminDashboard = () => {
 
     try {
       // Clear existing data
-      const [deleteProjects, deleteServices, deleteAbout, deleteSocials, deleteTeam, deleteTestimonials] = await Promise.all([
+      const [deleteProjects, deleteServices, deleteAbout, deleteSocials, deleteTeam, deleteTestimonials, deleteBlogs] = await Promise.all([
         supabase.from("projects").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
         supabase.from("services").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
         supabase.from("about_page").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
         supabase.from("social_links").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
         supabase.from("team_members").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
         supabase.from("testimonials").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+        supabase.from("blogs").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
       ]);
 
       if (deleteProjects.error) throw deleteProjects.error;
@@ -310,15 +379,17 @@ const AdminDashboard = () => {
       if (deleteSocials.error) throw deleteSocials.error;
       if (deleteTeam.error) throw deleteTeam.error;
       if (deleteTestimonials.error) throw deleteTestimonials.error;
+      if (deleteBlogs.error) throw deleteBlogs.error;
 
       // Insert fresh data
-      const [insertProjects, insertServices, insertAbout, insertSocials, insertTeam, insertTestimonials] = await Promise.all([
+      const [insertProjects, insertServices, insertAbout, insertSocials, insertTeam, insertTestimonials, insertBlogs] = await Promise.all([
         supabase.from("projects").insert(portfolioData),
         supabase.from("services").insert(servicesData),
         supabase.from("about_page").insert(aboutData),
         supabase.from("social_links").insert(socialsData),
         supabase.from("team_members").insert(teamData),
         supabase.from("testimonials").insert(testimonialsData),
+        supabase.from("blogs").insert(blogsData),
       ]);
 
       if (insertProjects.error) throw insertProjects.error;
@@ -327,10 +398,11 @@ const AdminDashboard = () => {
       if (insertSocials.error) throw insertSocials.error;
       if (insertTeam.error) throw insertTeam.error;
       if (insertTestimonials.error) throw insertTestimonials.error;
+      if (insertBlogs.error) throw insertBlogs.error;
 
       toast({
         title: "Database Seeded: Full Agency Data Injected",
-        description: "8 projects, 7 services, agency profile, 2 team members, 3 testimonials loaded.",
+        description: "8 projects, 7 services, agency profile, 2 team members, 3 testimonials, 3 blog posts loaded.",
       });
 
       // Reload page to show fresh data

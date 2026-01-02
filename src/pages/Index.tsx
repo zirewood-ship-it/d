@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Hero3D from "@/components/Hero3D";
 import ServicesBento from "@/components/ServicesBento";
+import TechRadar from "@/components/TechRadar";
 import Portfolio3D from "@/components/Portfolio3D";
 import TechStackMarquee from "@/components/TechStackMarquee";
 import TestimonialsCarousel from "@/components/TestimonialsCarousel";
@@ -37,6 +38,7 @@ const Index = () => {
         <main className="bg-background transition-colors duration-500">
           <Hero3D skipCardAnimation={!showPreloader} />
           <ServicesBento />
+          <TechRadar />
           <Portfolio3D />
           <TechStackMarquee />
           <TestimonialsCarousel />

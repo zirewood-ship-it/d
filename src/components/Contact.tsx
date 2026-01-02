@@ -70,16 +70,23 @@ const Contact = () => {
         ? formData.customProjectType.trim()
         : formData.projectType;
 
-      const { error } = await supabase.from("contacts").insert({
+      const contactData = {
         name: formData.name.trim(),
         email: formData.email.trim(),
         phone_number: formData.phone.trim() || null,
         project_type: projectTypeValue,
         budget: formData.budget || null,
         message: formData.message.trim(),
-      });
+      };
+
+      const { error } = await supabase.from("contacts").insert(contactData);
 
       if (error) throw error;
+
+      // Trigger email notification (non-blocking)
+      supabase.functions.invoke("send-email", {
+        body: contactData,
+      }).catch(console.error);
 
       setSubmitState("success");
 

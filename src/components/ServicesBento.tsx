@@ -156,7 +156,7 @@ const ServicesBento = () => {
             return (
               <ScrollReveal key={service.id} delay={index * 0.1}>
                 <div
-                  className="group relative p-6 rounded-xl bg-card border border-border transition-all duration-300 cursor-pointer overflow-hidden"
+                  className="group relative p-6 rounded-xl bg-card border border-border transition-all duration-300 cursor-pointer overflow-hidden hover:border-primary/50 dark:hover:bg-[hsl(222,47%,10%)] light:hover:bg-secondary"
                   onMouseEnter={() => setHoveredIndex(index)}
                   onMouseLeave={() => setHoveredIndex(null)}
                   onClick={() => navigate(`/services/${getSlug(service.title)}`)}
@@ -165,8 +165,6 @@ const ServicesBento = () => {
                     boxShadow: isHovered
                       ? "0 0 30px hsl(var(--primary) / 0.3), 0 20px 40px -20px hsl(var(--primary) / 0.2)"
                       : "none",
-                    borderColor: isHovered ? "hsl(var(--accent) / 0.5)" : undefined,
-                    background: isHovered ? "hsl(222 47% 10%)" : undefined,
                   }}
                 >
                   {/* Spotlight border effect */}

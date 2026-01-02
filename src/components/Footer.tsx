@@ -52,7 +52,7 @@ const Footer = () => {
   return (
     <footer className="py-12 bg-background border-t border-border/20">
       <div className="container mx-auto px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
           {/* Contact Info */}
           <div className="flex flex-col sm:flex-row items-center gap-4 text-sm">
             <a
@@ -97,6 +97,21 @@ const Footer = () => {
               );
             })}
           </div>
+        </div>
+
+        {/* Legal Links */}
+        <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
+          <a href="/privacy" className="hover:text-primary transition-colors">
+            Privacy Policy
+          </a>
+          <span>|</span>
+          <a href="/terms" className="hover:text-primary transition-colors">
+            Terms of Service
+          </a>
+          <span>|</span>
+          <a href="/blog" className="hover:text-primary transition-colors">
+            Blog
+          </a>
         </div>
       </div>
     </footer>

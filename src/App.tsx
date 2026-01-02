@@ -6,9 +6,14 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { ThemeProvider } from "next-themes";
 import PageTransition from "./components/PageTransition";
+import Analytics from "./components/Analytics";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import About from "./pages/About";
+import Blog from "./pages/Blog";
+import BlogDetail from "./pages/BlogDetail";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
 import ServiceDetail from "./pages/ServiceDetail";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -18,6 +23,7 @@ import AgencyProfile from "./pages/admin/AgencyProfile";
 import InquiriesManager from "./pages/admin/InquiriesManager";
 import TeamManager from "./pages/admin/TeamManager";
 import TestimonialsManager from "./pages/admin/TestimonialsManager";
+import BlogManager from "./pages/admin/BlogManager";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,6 +37,10 @@ const AnimatedRoutes = () => {
         <Route path="/" element={<PageTransition><Index /></PageTransition>} />
         <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
         <Route path="/about" element={<PageTransition><About /></PageTransition>} />
+        <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
+        <Route path="/blog/:slug" element={<PageTransition><BlogDetail /></PageTransition>} />
+        <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
+        <Route path="/terms" element={<PageTransition><Terms /></PageTransition>} />
         <Route path="/services/:slug" element={<PageTransition><ServiceDetail /></PageTransition>} />
         
         {/* Admin Routes */}
@@ -41,6 +51,7 @@ const AnimatedRoutes = () => {
           <Route path="agency" element={<AgencyProfile />} />
           <Route path="team" element={<TeamManager />} />
           <Route path="testimonials" element={<TestimonialsManager />} />
+          <Route path="blog" element={<BlogManager />} />
           <Route path="inquiries" element={<InquiriesManager />} />
         </Route>
         
@@ -55,6 +66,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
       <TooltipProvider>
+        <Analytics />
         <Toaster />
         <Sonner />
         <BrowserRouter>
