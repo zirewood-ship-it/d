@@ -1,11 +1,21 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Code2, Palette, Target } from "lucide-react";
 
-const Hero3D = () => {
+interface Hero3DProps {
+  skipCardAnimation?: boolean;
+}
+
+const Hero3D = ({ skipCardAnimation = false }: Hero3DProps) => {
   const cards = [
     { icon: Code2, label: "Engineering", color: "hsl(var(--primary))" },
     { icon: Palette, label: "Design", color: "hsl(var(--accent))" },
     { icon: Target, label: "Strategy", color: "hsl(217, 91%, 70%)" },
+  ];
+
+  const positions = [
+    { x: -120, rotate: -12 },
+    { x: 0, rotate: 0 },
+    { x: 120, rotate: 12 },
   ];
 
   return (
@@ -21,11 +31,6 @@ const Hero3D = () => {
           <div className="relative h-48 md:h-56 w-full max-w-2xl mb-8" style={{ perspective: "1000px" }}>
             {cards.map((card, index) => {
               const Icon = card.icon;
-              const positions = [
-                { x: -120, rotate: -12 },
-                { x: 0, rotate: 0 },
-                { x: 120, rotate: 12 },
-              ];
               const pos = positions[index];
 
               return (
@@ -38,7 +43,14 @@ const Hero3D = () => {
                     border: `1px solid ${card.color}50`,
                     boxShadow: `0 0 30px ${card.color}30, 0 20px 40px rgba(0,0,0,0.3)`,
                   }}
-                  initial={{
+                  initial={skipCardAnimation ? {
+                    x: pos.x,
+                    y: 0,
+                    rotateZ: pos.rotate,
+                    rotateY: index === 1 ? 0 : index === 0 ? -10 : 10,
+                    scale: 1,
+                    opacity: 1,
+                  } : {
                     x: 0,
                     y: 0,
                     rotateZ: 0,
@@ -54,7 +66,7 @@ const Hero3D = () => {
                     scale: 1,
                     opacity: 1,
                   }}
-                  transition={{
+                  transition={skipCardAnimation ? { duration: 0 } : {
                     delay: 0.2 + index * 0.15,
                     duration: 0.8,
                     ease: [0.23, 1, 0.32, 1],
@@ -81,7 +93,7 @@ const Hero3D = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8 }}
+            transition={{ delay: skipCardAnimation ? 0.1 : 0.8 }}
             className="inline-block px-4 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-sm font-medium mb-6 shadow-[0_0_15px_hsl(var(--primary)/0.5)]"
           >
             Digital Ecosystem Architects
@@ -91,7 +103,7 @@ const Hero3D = () => {
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9 }}
+            transition={{ delay: skipCardAnimation ? 0.2 : 0.9 }}
             className="font-heading text-5xl md:text-7xl lg:text-8xl font-black leading-tight mb-6"
           >
             <span className="text-foreground">ARCHITECTING</span>
@@ -102,7 +114,7 @@ const Hero3D = () => {
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1 }}
+            transition={{ delay: skipCardAnimation ? 0.3 : 1 }}
             className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-8 font-body"
           >
             I don't use templates. I architect systems that scale with your ambition and evolve with your business.
@@ -111,7 +123,7 @@ const Hero3D = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.1 }}
+            transition={{ delay: skipCardAnimation ? 0.4 : 1.1 }}
             className="flex flex-col sm:flex-row gap-4"
           >
             <a
