@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +12,15 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Terminal, Zap, CheckCircle } from "lucide-react";
+import { z } from "zod";
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(100),
+  email: z.string().trim().email("Invalid email address").max(255),
+  projectType: z.string().min(1, "Select a project type"),
+  budget: z.string().optional(),
+  message: z.string().trim().min(1, "Message is required").max(1000),
+});
 
 type SubmitState = "idle" | "processing" | "success";
 
@@ -27,29 +37,56 @@ const Contact = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const validation = contactSchema.safeParse(formData);
+    if (!validation.success) {
+      toast({
+        title: "Validation Error",
+        description: validation.error.errors[0].message,
+        variant: "destructive",
+      });
+      return;
+    }
+
     setSubmitState("processing");
 
-    // Simulate processing
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      const { error } = await supabase.from("contacts").insert({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        project_type: formData.projectType,
+        budget: formData.budget || null,
+        message: formData.message.trim(),
+      });
 
-    setSubmitState("success");
+      if (error) throw error;
 
-    toast({
-      title: "Connection Established",
-      description: "We will contact you shortly.",
-    });
+      setSubmitState("success");
 
-    // Reset after 3 seconds
-    setTimeout(() => {
-      setFormData({
-        name: "",
-        email: "",
-        projectType: "",
-        budget: "",
-        message: "",
+      toast({
+        title: "Connection Established",
+        description: "We will contact you shortly.",
+      });
+
+      // Reset after 3 seconds
+      setTimeout(() => {
+        setFormData({
+          name: "",
+          email: "",
+          projectType: "",
+          budget: "",
+          message: "",
+        });
+        setSubmitState("idle");
+      }, 3000);
+    } catch (error: any) {
+      toast({
+        title: "Submission Error",
+        description: error.message || "Failed to submit. Please try again.",
+        variant: "destructive",
       });
       setSubmitState("idle");
-    }, 3000);
+    }
   };
 
   const getButtonContent = () => {
@@ -75,7 +112,7 @@ const Contact = () => {
 
   const getButtonClass = () => {
     if (submitState === "success") {
-      return "w-full bg-green-500 hover:bg-green-500 text-white font-heading font-semibold py-4 md:py-6 text-lg transition-all duration-300";
+      return "w-full bg-accent hover:bg-accent text-accent-foreground font-heading font-semibold py-4 md:py-6 text-lg transition-all duration-300";
     }
     return "w-full bg-primary hover:bg-primary/90 text-primary-foreground font-heading font-semibold py-4 md:py-6 text-lg transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.4)]";
   };
@@ -120,6 +157,7 @@ const Contact = () => {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
+                    maxLength={100}
                     disabled={submitState !== "idle"}
                     className="bg-surface border-border focus:border-primary"
                   />
@@ -132,6 +170,7 @@ const Contact = () => {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     required
+                    maxLength={255}
                     disabled={submitState !== "idle"}
                     className="bg-surface border-border focus:border-primary"
                   />
@@ -149,10 +188,10 @@ const Contact = () => {
                     <SelectValue placeholder="Select project type" />
                   </SelectTrigger>
                   <SelectContent className="bg-surface border-border">
-                    <SelectItem value="ecommerce">E-Commerce</SelectItem>
-                    <SelectItem value="saas">SaaS / Web App</SelectItem>
-                    <SelectItem value="corporate">Corporate System</SelectItem>
-                    <SelectItem value="legacy">Legacy Modernization</SelectItem>
+                    <SelectItem value="E-Commerce">E-Commerce</SelectItem>
+                    <SelectItem value="SaaS / Web App">SaaS / Web App</SelectItem>
+                    <SelectItem value="Corporate System">Corporate System</SelectItem>
+                    <SelectItem value="Legacy Modernization">Legacy Modernization</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -163,7 +202,6 @@ const Contact = () => {
                   placeholder="e.g., ₹50,000 - ₹2,00,000"
                   value={formData.budget}
                   onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                  required
                   disabled={submitState !== "idle"}
                   className="bg-surface border-border focus:border-primary"
                 />
@@ -176,6 +214,7 @@ const Contact = () => {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   required
+                  maxLength={1000}
                   disabled={submitState !== "idle"}
                   rows={4}
                   className="bg-surface border-border focus:border-primary resize-none"
