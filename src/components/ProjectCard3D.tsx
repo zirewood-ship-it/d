@@ -29,11 +29,12 @@ const ProjectCard3D = ({
       onMouseLeave={() => setIsFlipped(false)}
     >
       <div
-        className="relative w-full h-full transition-transform duration-600 ease-out"
+        className="relative w-full h-full"
         style={{
           transformStyle: "preserve-3d",
           transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
           transition: "transform 0.6s ease-out",
+          willChange: "transform",
         }}
       >
         {/* Front - Project Image */}
@@ -46,6 +47,7 @@ const ProjectCard3D = ({
               src={imageUrl}
               alt={title}
               className="w-full h-full object-cover"
+              loading="lazy"
             />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
@@ -63,9 +65,9 @@ const ProjectCard3D = ({
           </div>
         </div>
 
-        {/* Back - Dark Blue Surface with Details */}
+        {/* Back - Solid Color Surface with Details (No backdrop-blur for performance) */}
         <div
-          className="absolute inset-0 rounded-xl bg-slate-900 border border-primary/30 p-6 flex flex-col justify-between"
+          className="absolute inset-0 rounded-xl bg-card border border-primary/30 p-6 flex flex-col justify-between"
           style={{
             backfaceVisibility: "hidden",
             transform: "rotateY(180deg)",

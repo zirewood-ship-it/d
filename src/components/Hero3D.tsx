@@ -1,29 +1,12 @@
-import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import { useRef } from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, Code2, Palette, Target } from "lucide-react";
 
 const Hero3D = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  
-  const rotateX = useSpring(useTransform(y, [-300, 300], [15, -15]), { stiffness: 150, damping: 20 });
-  const rotateY = useSpring(useTransform(x, [-300, 300], [-15, 15]), { stiffness: 150, damping: 20 });
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    x.set(e.clientX - centerX);
-    y.set(e.clientY - centerY);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
+  const cards = [
+    { icon: Code2, label: "Engineering", color: "hsl(var(--primary))" },
+    { icon: Palette, label: "Design", color: "hsl(var(--accent))" },
+    { icon: Target, label: "Strategy", color: "hsl(217, 91%, 70%)" },
+  ];
 
   return (
     <section className="min-h-screen flex items-center justify-center pt-32 pb-12 relative overflow-hidden">
@@ -34,54 +17,72 @@ const Hero3D = () => {
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="flex flex-col items-center text-center">
-          {/* 3D Tilt Card */}
-          <motion.div
-            ref={ref}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            style={{
-              rotateX,
-              rotateY,
-              transformStyle: "preserve-3d",
-            }}
-            className="perspective-1000 mb-12"
-          >
-            <motion.div
-              className="relative p-8 md:p-12 rounded-2xl glassmorphism border border-primary/30"
-              style={{
-                transformStyle: "preserve-3d",
-                boxShadow: "0 25px 80px rgba(59, 130, 246, 0.3)",
-              }}
-            >
-              {/* Holographic Code Block */}
-              <motion.div
-                style={{ transform: "translateZ(50px)" }}
-                className="font-mono text-sm md:text-base text-left"
-              >
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-3 h-3 rounded-full bg-destructive/80" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                  <div className="w-3 h-3 rounded-full bg-accent/80" />
-                </div>
-                <pre className="text-muted-foreground leading-relaxed">
-                  <code>
-                    <span className="text-primary">const</span> <span className="text-accent">architect</span> = {`{`}
-                    {"\n"}  <span className="text-primary">name</span>: <span className="text-yellow-400">"Codaptive"</span>,
-                    {"\n"}  <span className="text-primary">mission</span>: <span className="text-yellow-400">"Future-proof systems"</span>,
-                    {"\n"}  <span className="text-primary">status</span>: <span className="text-accent">"OPERATIONAL"</span>
-                    {"\n"}{`}`};
-                  </code>
-                </pre>
-              </motion.div>
-            </motion.div>
-          </motion.div>
+          {/* 3D Card Deck */}
+          <div className="relative h-48 md:h-56 w-full max-w-2xl mb-8" style={{ perspective: "1000px" }}>
+            {cards.map((card, index) => {
+              const Icon = card.icon;
+              const positions = [
+                { x: -120, rotate: -12 },
+                { x: 0, rotate: 0 },
+                { x: 120, rotate: 12 },
+              ];
+              const pos = positions[index];
+
+              return (
+                <motion.div
+                  key={card.label}
+                  className="absolute left-1/2 top-1/2 w-32 md:w-40 h-44 md:h-52 -ml-16 md:-ml-20 -mt-22 md:-mt-26 rounded-2xl glassmorphism flex flex-col items-center justify-center gap-4"
+                  style={{
+                    transformStyle: "preserve-3d",
+                    willChange: "transform",
+                    border: `1px solid ${card.color}50`,
+                    boxShadow: `0 0 30px ${card.color}30, 0 20px 40px rgba(0,0,0,0.3)`,
+                  }}
+                  initial={{
+                    x: 0,
+                    y: 0,
+                    rotateZ: 0,
+                    rotateY: 0,
+                    scale: 0.8,
+                    opacity: 0,
+                  }}
+                  animate={{
+                    x: pos.x,
+                    y: 0,
+                    rotateZ: pos.rotate,
+                    rotateY: index === 1 ? 0 : index === 0 ? -10 : 10,
+                    scale: 1,
+                    opacity: 1,
+                  }}
+                  transition={{
+                    delay: 0.2 + index * 0.15,
+                    duration: 0.8,
+                    ease: [0.23, 1, 0.32, 1],
+                  }}
+                  whileHover={{
+                    y: -10,
+                    scale: 1.05,
+                    transition: { duration: 0.3 },
+                  }}
+                >
+                  <Icon
+                    className="w-10 h-10 md:w-12 md:h-12"
+                    style={{ color: card.color }}
+                  />
+                  <span className="font-heading font-semibold text-sm md:text-base text-foreground">
+                    {card.label}
+                  </span>
+                </motion.div>
+              );
+            })}
+          </div>
 
           {/* Badge */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="inline-block px-4 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-sm font-medium mb-6 shadow-[0_0_15px_rgba(59,130,246,0.5)]"
+            transition={{ delay: 0.8 }}
+            className="inline-block px-4 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-sm font-medium mb-6 shadow-[0_0_15px_hsl(var(--primary)/0.5)]"
           >
             Digital Ecosystem Architects
           </motion.div>
@@ -90,18 +91,18 @@ const Hero3D = () => {
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="font-heading text-6xl md:text-8xl font-black leading-tight mb-6"
+            transition={{ delay: 0.9 }}
+            className="font-heading text-5xl md:text-7xl lg:text-8xl font-black leading-tight mb-6"
           >
-            <span className="text-foreground">Future-Proof</span>
+            <span className="text-foreground">ARCHITECTING</span>
             <br />
-            <span className="text-gradient">Digital Ecosystems</span>
+            <span className="text-gradient">DIGITAL REALITIES</span>
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
+            transition={{ delay: 1 }}
             className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-8 font-body"
           >
             I don't use templates. I architect systems that scale with your ambition and evolve with your business.
@@ -110,7 +111,7 @@ const Hero3D = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
+            transition={{ delay: 1.1 }}
             className="flex flex-col sm:flex-row gap-4"
           >
             <a
