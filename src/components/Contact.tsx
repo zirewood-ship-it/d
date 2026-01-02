@@ -17,7 +17,7 @@ import { z } from "zod";
 import ScrollReveal from "./ScrollReveal";
 
 // reCAPTCHA site key (publishable)
-const RECAPTCHA_SITE_KEY = "6Lf9VD4sAAAAAPf4LvkGa2hqe9-bS0JN96wV05LE";
+const RECAPTCHA_SITE_KEY = "6LfEXz4sAAAAAJpRxkJS-XdqYFkgOL3qyH6ERVDV";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
