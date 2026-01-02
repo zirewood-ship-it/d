@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,9 @@ import { Terminal, Zap, CheckCircle } from "lucide-react";
 import { z } from "zod";
 import ScrollReveal from "./ScrollReveal";
 
+// reCAPTCHA site key (publishable)
+const RECAPTCHA_SITE_KEY = "6LcSUscqAAAAAPl8rHCe3ZzVPGPv4kANYjCU4hMK";
+
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
   email: z.string().trim().email("Invalid email address").max(255),
@@ -29,6 +33,7 @@ type SubmitState = "idle" | "processing" | "success";
 
 const Contact = () => {
   const { toast } = useToast();
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -39,9 +44,24 @@ const Contact = () => {
     message: "",
   });
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+
+  const handleCaptchaChange = (token: string | null) => {
+    setCaptchaToken(token);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Validate CAPTCHA
+    if (!captchaToken) {
+      toast({
+        title: "Verification Required",
+        description: "Please complete the CAPTCHA verification",
+        variant: "destructive",
+      });
+      return;
+    }
 
     // Validate custom project type if "Other" is selected
     if (formData.projectType === "Other" && !formData.customProjectType.trim()) {
@@ -83,10 +103,18 @@ const Contact = () => {
 
       if (error) throw error;
 
-      // Trigger email notification (non-blocking)
-      supabase.functions.invoke("send-email", {
-        body: contactData,
-      }).catch(console.error);
+      // Trigger email notification with CAPTCHA token for verification
+      const { error: emailError } = await supabase.functions.invoke("send-email", {
+        body: { ...contactData, captchaToken },
+      });
+
+      if (emailError) {
+        // Check for rate limit error
+        if (emailError.message?.includes("rate limit") || emailError.message?.includes("Too many")) {
+          throw new Error("Too many submissions. Please wait a few minutes and try again.");
+        }
+        console.error("Email notification failed:", emailError);
+      }
 
       setSubmitState("success");
 
@@ -106,6 +134,8 @@ const Contact = () => {
           budget: "",
           message: "",
         });
+        setCaptchaToken(null);
+        recaptchaRef.current?.reset();
         setSubmitState("idle");
       }, 3000);
     } catch (error: any) {
@@ -114,6 +144,8 @@ const Contact = () => {
         description: error.message || "Failed to submit. Please try again.",
         variant: "destructive",
       });
+      recaptchaRef.current?.reset();
+      setCaptchaToken(null);
       setSubmitState("idle");
     }
   };
@@ -281,9 +313,19 @@ const Contact = () => {
                   />
                 </div>
 
+                {/* reCAPTCHA */}
+                <div className="flex justify-center">
+                  <ReCAPTCHA
+                    ref={recaptchaRef}
+                    sitekey={RECAPTCHA_SITE_KEY}
+                    onChange={handleCaptchaChange}
+                    theme="dark"
+                  />
+                </div>
+
                 <Button
                   type="submit"
-                  disabled={submitState !== "idle"}
+                  disabled={submitState !== "idle" || !captchaToken}
                   className={getButtonClass()}
                 >
                   {getButtonContent()}
