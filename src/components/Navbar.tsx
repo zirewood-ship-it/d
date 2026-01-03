@@ -102,8 +102,11 @@ const Navbar = () => {
         isScrolled ? "glassmorphism py-4" : "bg-transparent py-6"
       }`}
     >
-      <div className="container mx-auto px-6 flex items-center justify-between">
-        <Link to="/" className="flex items-center" aria-label="Go to homepage">
+      <div className="container mx-auto px-6 flex items-center justify-between relative">
+        {/* Mobile: Empty spacer for centering */}
+        <div className="md:hidden w-10" />
+        
+        <Link to="/" className="flex items-center md:mr-auto" aria-label="Go to homepage">
           {/* Dark theme logo */}
           <img 
             src={logoDark}
@@ -218,14 +221,17 @@ const Navbar = () => {
               {/* Drawer Header */}
               <div className="flex items-center justify-between p-6 border-b border-border/50">
                 <span className="font-heading font-semibold text-foreground">Menu</span>
-                <motion.button
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-2 rounded-lg hover:bg-primary/10 transition-colors text-foreground"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <X size={20} />
-                </motion.button>
+                <div className="flex items-center gap-2">
+                  <ThemeToggle />
+                  <motion.button
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="p-2 rounded-lg hover:bg-primary/10 transition-colors text-foreground"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <X size={20} />
+                  </motion.button>
+                </div>
               </div>
 
               {/* Navigation Links */}
@@ -253,26 +259,23 @@ const Navbar = () => {
                 variants={menuItemVariants}
                 className="absolute bottom-0 left-0 right-0 p-6 border-t border-border/50 bg-card/50 backdrop-blur-sm"
               >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-4">
-                    <a
-                      href="https://wa.me/917409200341"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors"
-                    >
-                      <Phone className="w-4 h-4" />
-                      <span>WhatsApp</span>
-                    </a>
-                    <a
-                      href="mailto:codaptive@zohomail.in"
-                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-                    >
-                      <Mail className="w-4 h-4" />
-                      <span>Email</span>
-                    </a>
-                  </div>
-                  <ThemeToggle />
+                <div className="flex items-center gap-4 mb-4">
+                  <a
+                    href="https://wa.me/917409200341"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors"
+                  >
+                    <Phone className="w-4 h-4" />
+                    <span>WhatsApp</span>
+                  </a>
+                  <a
+                    href="mailto:codaptive@zohomail.in"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <Mail className="w-4 h-4" />
+                    <span>Email</span>
+                  </a>
                 </div>
                 <motion.button
                   onClick={() => {
