@@ -63,7 +63,7 @@ const Footer = () => {
               className="flex items-center gap-2 text-muted-foreground hover:text-accent transition-colors"
             >
               <Phone className="w-4 h-4" />
-              <span>+91 7409200341, 9412361007</span>
+              <span>+91 7409200341, +91 9412361007</span>
             </a>
             <span className="hidden sm:inline text-border">|</span>
             <a
