@@ -5,6 +5,44 @@ interface PreloaderProps {
   onComplete: () => void;
 }
 
+// Particle component for floating effects
+const Particle = ({ delay, duration, startX, startY, endY }: { 
+  delay: number; 
+  duration: number; 
+  startX: number; 
+  startY: number;
+  endY: number;
+}) => (
+  <motion.div
+    className="absolute rounded-full pointer-events-none"
+    style={{
+      width: Math.random() * 4 + 2,
+      height: Math.random() * 4 + 2,
+      left: `${startX}%`,
+      top: `${startY}%`,
+      background: Math.random() > 0.5 
+        ? "rgba(6, 182, 212, 0.6)" 
+        : "rgba(59, 130, 246, 0.6)",
+      boxShadow: Math.random() > 0.5 
+        ? "0 0 6px rgba(6, 182, 212, 0.8)" 
+        : "0 0 6px rgba(59, 130, 246, 0.8)",
+      willChange: "transform, opacity",
+    }}
+    initial={{ opacity: 0, y: 0 }}
+    animate={{ 
+      opacity: [0, 1, 1, 0],
+      y: endY,
+      x: [0, Math.random() * 40 - 20, Math.random() * 60 - 30],
+    }}
+    transition={{
+      duration,
+      delay,
+      repeat: Infinity,
+      ease: "easeOut",
+    }}
+  />
+);
+
 const Preloader = ({ onComplete }: PreloaderProps) => {
   const [phase, setPhase] = useState<"glitch" | "loading" | "splitting" | "done">("glitch");
   const [displayText, setDisplayText] = useState("CODAPTIVE");
@@ -16,11 +54,23 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
   // Memoized scramble characters
   const scrambleChars = useMemo(() => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&", []);
 
+  // Generate particles
+  const particles = useMemo(() => {
+    return Array.from({ length: 20 }, (_, i) => ({
+      id: i,
+      delay: Math.random() * 2,
+      duration: 2 + Math.random() * 2,
+      startX: Math.random() * 100,
+      startY: 40 + Math.random() * 20,
+      endY: -(100 + Math.random() * 100),
+    }));
+  }, []);
+
   // Optimized glitch effect - reduced iterations
   useEffect(() => {
     const targetText = "CODAPTIVE";
     let count = 0;
-    const maxCount = 10; // Increased for longer glitch effect
+    const maxCount = 10;
 
     const interval = setInterval(() => {
       if (count < maxCount) {
@@ -35,7 +85,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
         setDisplayText(targetText);
         clearInterval(interval);
       }
-    }, 80); // Slower intervals for more dramatic effect
+    }, 80);
 
     return () => clearInterval(interval);
   }, [scrambleChars]);
@@ -62,6 +112,15 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
 
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ zIndex: 9999 }}>
+      {/* Floating Particles */}
+      {phase === "loading" && (
+        <div className="absolute inset-0 z-5 overflow-hidden">
+          {particles.map((p) => (
+            <Particle key={p.id} {...p} />
+          ))}
+        </div>
+      )}
+
       {/* Panels - GPU accelerated */}
       <motion.div
         className="absolute inset-x-0 top-0 h-1/2 z-10 bg-slate-950"
@@ -108,60 +167,149 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
       >
         {/* Glow Ring Container */}
         <div className="relative">
-          {/* Pulsing Glow Rings */}
+          {/* Intense Multi-Layer Glow Rings */}
           {phase === "loading" && (
             <>
+              {/* Outer glow ring - Cyan */}
               <motion.div
-                className="absolute inset-0 -inset-x-8 -inset-y-4 rounded-full pointer-events-none"
+                className="absolute -inset-12 rounded-full pointer-events-none"
                 style={{
-                  background: "radial-gradient(ellipse at center, transparent 40%, rgba(6, 182, 212, 0.15) 60%, transparent 80%)",
+                  background: "radial-gradient(ellipse at center, transparent 30%, rgba(6, 182, 212, 0.25) 50%, transparent 70%)",
                   willChange: "transform, opacity",
                 }}
                 animate={{
-                  scale: [1, 1.5, 2],
-                  opacity: [0.8, 0.4, 0],
+                  scale: [1, 2, 2.5],
+                  opacity: [1, 0.5, 0],
+                }}
+                transition={{
+                  duration: 2.5,
+                  repeat: Infinity,
+                  ease: "easeOut",
+                }}
+              />
+              {/* Outer glow ring - Blue */}
+              <motion.div
+                className="absolute -inset-12 rounded-full pointer-events-none"
+                style={{
+                  background: "radial-gradient(ellipse at center, transparent 30%, rgba(59, 130, 246, 0.25) 50%, transparent 70%)",
+                  willChange: "transform, opacity",
+                }}
+                animate={{
+                  scale: [1, 2, 2.5],
+                  opacity: [1, 0.5, 0],
+                }}
+                transition={{
+                  duration: 2.5,
+                  repeat: Infinity,
+                  ease: "easeOut",
+                  delay: 0.8,
+                }}
+              />
+              {/* Mid glow ring - Cyan intense */}
+              <motion.div
+                className="absolute -inset-8 rounded-full pointer-events-none"
+                style={{
+                  background: "radial-gradient(ellipse at center, transparent 40%, rgba(6, 182, 212, 0.35) 60%, transparent 80%)",
+                  willChange: "transform, opacity",
+                }}
+                animate={{
+                  scale: [1, 1.8, 2.2],
+                  opacity: [0.9, 0.4, 0],
                 }}
                 transition={{
                   duration: 2,
                   repeat: Infinity,
                   ease: "easeOut",
+                  delay: 0.3,
                 }}
               />
+              {/* Mid glow ring - Blue intense */}
               <motion.div
-                className="absolute inset-0 -inset-x-8 -inset-y-4 rounded-full pointer-events-none"
+                className="absolute -inset-8 rounded-full pointer-events-none"
                 style={{
-                  background: "radial-gradient(ellipse at center, transparent 40%, rgba(59, 130, 246, 0.15) 60%, transparent 80%)",
+                  background: "radial-gradient(ellipse at center, transparent 40%, rgba(59, 130, 246, 0.35) 60%, transparent 80%)",
                   willChange: "transform, opacity",
                 }}
                 animate={{
-                  scale: [1, 1.5, 2],
-                  opacity: [0.8, 0.4, 0],
+                  scale: [1, 1.8, 2.2],
+                  opacity: [0.9, 0.4, 0],
                 }}
                 transition={{
                   duration: 2,
                   repeat: Infinity,
                   ease: "easeOut",
-                  delay: 0.7,
+                  delay: 1.1,
                 }}
               />
-              {/* Inner glow border */}
+              {/* Inner glow ring - fast pulse */}
               <motion.div
-                className="absolute -inset-4 rounded-lg pointer-events-none"
+                className="absolute -inset-4 rounded-full pointer-events-none"
                 style={{
-                  border: "1px solid transparent",
-                  background: "linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.3), rgba(59, 130, 246, 0.3), transparent) border-box",
-                  WebkitMask: "linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)",
-                  WebkitMaskComposite: "xor",
-                  maskComposite: "exclude",
-                  willChange: "opacity",
+                  background: "radial-gradient(ellipse at center, transparent 50%, rgba(6, 182, 212, 0.4) 70%, transparent 90%)",
+                  willChange: "transform, opacity",
                 }}
                 animate={{
-                  opacity: [0.3, 0.8, 0.3],
+                  scale: [1, 1.4, 1.6],
+                  opacity: [1, 0.6, 0],
                 }}
                 transition={{
                   duration: 1.5,
                   repeat: Infinity,
+                  ease: "easeOut",
+                }}
+              />
+              {/* Inner glow ring - fast pulse blue */}
+              <motion.div
+                className="absolute -inset-4 rounded-full pointer-events-none"
+                style={{
+                  background: "radial-gradient(ellipse at center, transparent 50%, rgba(59, 130, 246, 0.4) 70%, transparent 90%)",
+                  willChange: "transform, opacity",
+                }}
+                animate={{
+                  scale: [1, 1.4, 1.6],
+                  opacity: [1, 0.6, 0],
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: Infinity,
+                  ease: "easeOut",
+                  delay: 0.5,
+                }}
+              />
+              {/* Static glow backdrop */}
+              <motion.div
+                className="absolute -inset-6 rounded-lg pointer-events-none"
+                style={{
+                  background: "radial-gradient(ellipse at center, rgba(6, 182, 212, 0.15) 0%, transparent 70%)",
+                  willChange: "opacity",
+                }}
+                animate={{
+                  opacity: [0.5, 1, 0.5],
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
                   ease: "easeInOut",
+                }}
+              />
+              {/* Rotating gradient border */}
+              <motion.div
+                className="absolute -inset-5 rounded-lg pointer-events-none"
+                style={{
+                  border: "2px solid transparent",
+                  background: "conic-gradient(from 0deg, transparent, rgba(6, 182, 212, 0.5), rgba(59, 130, 246, 0.5), transparent) border-box",
+                  WebkitMask: "linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)",
+                  WebkitMaskComposite: "xor",
+                  maskComposite: "exclude",
+                  willChange: "transform",
+                }}
+                animate={{
+                  rotate: [0, 360],
+                }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "linear",
                 }}
               />
             </>
@@ -170,14 +318,16 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
           <motion.h1
             className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.2em] text-slate-50 relative z-10"
             style={{
-              textShadow: phase !== "glitch" ? "0 0 15px rgba(6, 182, 212, 0.5), 0 0 30px rgba(59, 130, 246, 0.3)" : "none",
+              textShadow: phase !== "glitch" 
+                ? "0 0 20px rgba(6, 182, 212, 0.7), 0 0 40px rgba(59, 130, 246, 0.5), 0 0 60px rgba(6, 182, 212, 0.3)" 
+                : "none",
             }}
             initial={{ opacity: 0 }}
             animate={{ 
               opacity: 1,
               scale: phase === "loading" ? [1, 1.02, 1] : 1,
               filter: phase === "loading" 
-                ? ["brightness(1)", "brightness(1.2)", "brightness(1)"]
+                ? ["brightness(1)", "brightness(1.3)", "brightness(1)"]
                 : "brightness(1)"
             }}
             transition={{ 
@@ -196,7 +346,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
             className="h-full origin-left"
             style={{
               background: "linear-gradient(90deg, #3B82F6, #06b6d4)",
-              boxShadow: "0 0 12px #06b6d4",
+              boxShadow: "0 0 12px #06b6d4, 0 0 24px rgba(59, 130, 246, 0.5)",
               willChange: "transform",
             }}
             initial={{ scaleX: 0 }}
