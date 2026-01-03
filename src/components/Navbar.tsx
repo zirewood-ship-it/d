@@ -253,23 +253,26 @@ const Navbar = () => {
                 variants={menuItemVariants}
                 className="absolute bottom-0 left-0 right-0 p-6 border-t border-border/50 bg-card/50 backdrop-blur-sm"
               >
-                <div className="flex items-center gap-4 mb-4">
-                  <a
-                    href="https://wa.me/917409200341"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors"
-                  >
-                    <Phone className="w-4 h-4" />
-                    <span>WhatsApp</span>
-                  </a>
-                  <a
-                    href="mailto:codaptive@zohomail.in"
-                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-                  >
-                    <Mail className="w-4 h-4" />
-                    <span>Email</span>
-                  </a>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-4">
+                    <a
+                      href="https://wa.me/917409200341"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors"
+                    >
+                      <Phone className="w-4 h-4" />
+                      <span>WhatsApp</span>
+                    </a>
+                    <a
+                      href="mailto:codaptive@zohomail.in"
+                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <Mail className="w-4 h-4" />
+                      <span>Email</span>
+                    </a>
+                  </div>
+                  <ThemeToggle />
                 </div>
                 <motion.button
                   onClick={() => {
