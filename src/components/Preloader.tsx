@@ -20,7 +20,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
   useEffect(() => {
     const targetText = "CODAPTIVE";
     let count = 0;
-    const maxCount = 5; // Reduced from 8
+    const maxCount = 10; // Increased for longer glitch effect
 
     const interval = setInterval(() => {
       if (count < maxCount) {
@@ -35,19 +35,19 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
         setDisplayText(targetText);
         clearInterval(interval);
       }
-    }, 40); // Faster intervals
+    }, 80); // Slower intervals for more dramatic effect
 
     return () => clearInterval(interval);
   }, [scrambleChars]);
 
-  // Optimized animation sequence - faster timings
+  // Animation sequence - extended timings for dramatic effect
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase("loading"), 300);
-    const t2 = setTimeout(() => setPhase("splitting"), 900);
+    const t1 = setTimeout(() => setPhase("loading"), 600);
+    const t2 = setTimeout(() => setPhase("splitting"), 1800);
     const t3 = setTimeout(() => {
       setPhase("done");
       handleComplete();
-    }, 1150);
+    }, 2300);
 
     return () => {
       clearTimeout(t1);
@@ -67,13 +67,13 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
         className="absolute inset-x-0 top-0 h-1/2 z-10 bg-slate-950"
         style={{ willChange: "transform" }}
         animate={{ y: isSplitting ? "-100%" : 0 }}
-        transition={{ duration: 0.25, ease: [0.65, 0, 0.35, 1] }}
+        transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
       />
       <motion.div
         className="absolute inset-x-0 bottom-0 h-1/2 z-10 bg-slate-950"
         style={{ willChange: "transform" }}
         animate={{ y: isSplitting ? "100%" : 0 }}
-        transition={{ duration: 0.25, ease: [0.65, 0, 0.35, 1] }}
+        transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
       />
 
       {/* Glowing Seam Line */}
@@ -88,7 +88,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
           opacity: isSplitting ? 1 : phase === "loading" ? 0.5 : 0,
           scaleX: isSplitting ? 1 : phase === "loading" ? 0.4 : 0,
         }}
-        transition={{ duration: 0.15 }}
+        transition={{ duration: 0.3 }}
       />
 
       {/* Scanlines - CSS only, no animation for performance */}
@@ -129,7 +129,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
             }}
             initial={{ scaleX: 0 }}
             animate={{ scaleX: phase === "glitch" ? 0 : 1 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           />
         </div>
       </motion.div>
