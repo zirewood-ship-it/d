@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Menu, X, Phone, Mail } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "./ThemeToggle";
 import NetworkStatusIndicator from "./NetworkStatusIndicator";
 import logoDark from "@/assets/logo-dark.png";
@@ -19,6 +20,18 @@ const Navbar = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
 
   const navLinks = [
     { name: "Home", href: "/", isRoute: true },
@@ -40,6 +53,47 @@ const Navbar = () => {
         document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
       }
     }
+  };
+
+  // Animation variants for mobile menu
+  const backdropVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1 },
+  };
+
+  const drawerVariants = {
+    hidden: { x: "100%" },
+    visible: { 
+      x: 0,
+      transition: {
+        type: "spring" as const,
+        stiffness: 300,
+        damping: 30,
+        staggerChildren: 0.05,
+        delayChildren: 0.1,
+      }
+    },
+    exit: { 
+      x: "100%",
+      transition: {
+        type: "spring" as const,
+        stiffness: 400,
+        damping: 40,
+      }
+    },
+  };
+
+  const menuItemVariants = {
+    hidden: { opacity: 0, x: 20 },
+    visible: { 
+      opacity: 1, 
+      x: 0,
+      transition: {
+        type: "spring" as const,
+        stiffness: 300,
+        damping: 24,
+      }
+    },
   };
 
   return (
@@ -108,65 +162,131 @@ const Navbar = () => {
 
         {/* Mobile Menu Button */}
         <button
-          className="md:hidden text-foreground"
+          className="md:hidden text-foreground p-2 rounded-lg hover:bg-primary/10 transition-colors"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
         >
-          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          <AnimatePresence mode="wait">
+            {isMobileMenuOpen ? (
+              <motion.div
+                key="close"
+                initial={{ rotate: -90, opacity: 0 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                exit={{ rotate: 90, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <X size={24} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="menu"
+                initial={{ rotate: 90, opacity: 0 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                exit={{ rotate: -90, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Menu size={24} />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </button>
       </div>
 
-      {/* Mobile Menu - Slide-in Drawer */}
-      <div
-        className={`fixed inset-0 z-40 md:hidden transition-opacity duration-300 ${
-          isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
-      >
-        {/* Backdrop */}
-        <div
-          className="absolute inset-0 bg-background/80 backdrop-blur-sm"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-
-        {/* Drawer */}
-        <div
-          className={`absolute right-0 top-0 h-full w-72 glassmorphism border-l border-border p-6 transition-transform duration-300 ${
-            isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
-          }`}
-        >
-          <div className="flex justify-end mb-8">
-            <button
+      {/* Mobile Menu - Slide-in Drawer with Backdrop Blur */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              variants={backdropVariants}
+              initial="hidden"
+              animate="visible"
+              exit="hidden"
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 z-40 bg-background/60 backdrop-blur-md"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="text-foreground p-2"
-            >
-              <X size={24} />
-            </button>
-          </div>
+            />
 
-          <nav className="space-y-2">
-            {navLinks.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => {
-                  handleNavClick(link);
-                  setIsMobileMenuOpen(false);
-                }}
-                className="block w-full text-left py-4 px-4 text-lg text-muted-foreground hover:text-foreground hover:bg-primary/10 rounded-lg transition-colors"
-              >
-                {link.name}
-              </button>
-            ))}
-            <button
-              onClick={() => {
-                handleNavClick({ name: "Contact", href: "/#contact", isRoute: false });
-                setIsMobileMenuOpen(false);
-              }}
-              className="block w-full mt-6 px-4 py-4 bg-primary text-primary-foreground rounded-lg font-medium text-center text-lg"
+            {/* Drawer */}
+            <motion.div
+              variants={drawerVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="fixed right-0 top-0 h-full w-80 max-w-[85vw] z-50 bg-card/95 backdrop-blur-xl border-l border-border shadow-2xl"
             >
-              Let's Talk
-            </button>
-          </nav>
-        </div>
-      </div>
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between p-6 border-b border-border/50">
+                <span className="font-heading font-semibold text-foreground">Menu</span>
+                <motion.button
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="p-2 rounded-lg hover:bg-primary/10 transition-colors text-foreground"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <X size={20} />
+                </motion.button>
+              </div>
+
+              {/* Navigation Links */}
+              <nav className="p-4 space-y-1">
+                {navLinks.map((link, index) => (
+                  <motion.button
+                    key={link.name}
+                    variants={menuItemVariants}
+                    onClick={() => {
+                      handleNavClick(link);
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="w-full text-left py-4 px-4 text-lg text-foreground hover:text-primary hover:bg-primary/5 rounded-xl transition-all duration-200 flex items-center gap-3 group"
+                    whileHover={{ x: 4 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary/40 group-hover:bg-primary group-hover:scale-150 transition-all duration-200" />
+                    {link.name}
+                  </motion.button>
+                ))}
+              </nav>
+
+              {/* Contact Section */}
+              <motion.div 
+                variants={menuItemVariants}
+                className="absolute bottom-0 left-0 right-0 p-6 border-t border-border/50 bg-card/50 backdrop-blur-sm"
+              >
+                <div className="flex items-center gap-4 mb-4">
+                  <a
+                    href="https://wa.me/917409200341"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors"
+                  >
+                    <Phone className="w-4 h-4" />
+                    <span>WhatsApp</span>
+                  </a>
+                  <a
+                    href="mailto:codaptive@zohomail.in"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <Mail className="w-4 h-4" />
+                    <span>Email</span>
+                  </a>
+                </div>
+                <motion.button
+                  onClick={() => {
+                    handleNavClick({ name: "Contact", href: "/#contact", isRoute: false });
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="w-full px-4 py-4 bg-primary text-primary-foreground rounded-xl font-medium text-center text-lg hover:bg-primary/90 transition-all"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  Let's Talk
+                </motion.button>
+              </motion.div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </nav>
   );
 };
