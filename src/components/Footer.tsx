@@ -41,13 +41,14 @@ const Footer = () => {
   }, []);
 
   // Fallback if no social links in DB
-  const displayLinks = socialLinks.length > 0 
-    ? socialLinks 
-    : [
-        { id: "1", platform_name: "GitHub", url: "#", icon_name: "Github", is_active: true },
-        { id: "2", platform_name: "LinkedIn", url: "#", icon_name: "Linkedin", is_active: true },
-        { id: "3", platform_name: "Twitter", url: "#", icon_name: "Twitter", is_active: true },
-      ];
+  const displayLinks =
+    socialLinks.length > 0
+      ? socialLinks
+      : [
+          { id: "1", platform_name: "GitHub", url: "#", icon_name: "Github", is_active: true },
+          { id: "2", platform_name: "LinkedIn", url: "#", icon_name: "Linkedin", is_active: true },
+          { id: "3", platform_name: "Twitter", url: "#", icon_name: "Twitter", is_active: true },
+        ];
 
   return (
     <footer className="py-12 bg-background border-t border-border/20">
@@ -62,7 +63,7 @@ const Footer = () => {
               className="flex items-center gap-2 text-muted-foreground hover:text-accent transition-colors"
             >
               <Phone className="w-4 h-4" />
-              <span>+91 7409200341</span>
+              <span>+91 7409200341, 9412361007</span>
             </a>
             <span className="hidden sm:inline text-border">|</span>
             <a
