@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
 
 interface PreloaderProps {
@@ -13,178 +13,124 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
     onComplete();
   }, [onComplete]);
 
-  // Glitch/scramble effect for text
-  useEffect(() => {
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&";
-    const targetText = "CODAPTIVE";
-    let flickerCount = 0;
-    const maxFlickers = 8;
+  // Memoized scramble characters
+  const scrambleChars = useMemo(() => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&", []);
 
-    const flickerInterval = setInterval(() => {
-      if (flickerCount < maxFlickers) {
-        const scrambled = targetText
-          .split("")
-          .map((char) => {
-            if (Math.random() > 0.6) {
-              return chars[Math.floor(Math.random() * chars.length)];
-            }
-            return char;
-          })
-          .join("");
-        setDisplayText(scrambled);
-        flickerCount++;
+  // Optimized glitch effect - reduced iterations
+  useEffect(() => {
+    const targetText = "CODAPTIVE";
+    let count = 0;
+    const maxCount = 5; // Reduced from 8
+
+    const interval = setInterval(() => {
+      if (count < maxCount) {
+        setDisplayText(
+          targetText
+            .split("")
+            .map((char) => (Math.random() > 0.7 ? scrambleChars[Math.floor(Math.random() * scrambleChars.length)] : char))
+            .join("")
+        );
+        count++;
       } else {
         setDisplayText(targetText);
-        clearInterval(flickerInterval);
+        clearInterval(interval);
       }
-    }, 60);
+    }, 40); // Faster intervals
 
-    return () => clearInterval(flickerInterval);
-  }, []);
+    return () => clearInterval(interval);
+  }, [scrambleChars]);
 
-  // Animation sequence
+  // Optimized animation sequence - faster timings
   useEffect(() => {
-    const timers: NodeJS.Timeout[] = [];
-
-    // Start loading phase at 0.5s (after glitch)
-    timers.push(setTimeout(() => setPhase("loading"), 500));
-
-    // Split phase at 1.2s
-    timers.push(setTimeout(() => setPhase("splitting"), 1200));
-
-    // Complete at 1.5s
-    timers.push(setTimeout(() => {
+    const t1 = setTimeout(() => setPhase("loading"), 300);
+    const t2 = setTimeout(() => setPhase("splitting"), 900);
+    const t3 = setTimeout(() => {
       setPhase("done");
       handleComplete();
-    }, 1500));
+    }, 1150);
 
-    return () => timers.forEach(clearTimeout);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
   }, [handleComplete]);
 
-  if (phase === "done") {
-    return null;
-  }
+  if (phase === "done") return null;
+
+  const isSplitting = phase === "splitting";
 
   return (
-    <div
-      className="fixed inset-0 overflow-hidden"
-      style={{ zIndex: 9999 }}
-    >
-      {/* Top Panel */}
+    <div className="fixed inset-0 overflow-hidden" style={{ zIndex: 9999 }}>
+      {/* Panels - GPU accelerated */}
       <motion.div
-        className="absolute inset-x-0 top-0 h-1/2 z-10"
-        style={{ backgroundColor: "#020617" }}
-        initial={{ y: 0 }}
-        animate={{ y: phase === "splitting" ? "-100%" : 0 }}
-        transition={{ duration: 0.3, ease: [0.7, 0, 0.3, 1] }}
+        className="absolute inset-x-0 top-0 h-1/2 z-10 bg-slate-950"
+        style={{ willChange: "transform" }}
+        animate={{ y: isSplitting ? "-100%" : 0 }}
+        transition={{ duration: 0.25, ease: [0.65, 0, 0.35, 1] }}
+      />
+      <motion.div
+        className="absolute inset-x-0 bottom-0 h-1/2 z-10 bg-slate-950"
+        style={{ willChange: "transform" }}
+        animate={{ y: isSplitting ? "100%" : 0 }}
+        transition={{ duration: 0.25, ease: [0.65, 0, 0.35, 1] }}
       />
 
-      {/* Bottom Panel */}
-      <motion.div
-        className="absolute inset-x-0 bottom-0 h-1/2 z-10"
-        style={{ backgroundColor: "#020617" }}
-        initial={{ y: 0 }}
-        animate={{ y: phase === "splitting" ? "100%" : 0 }}
-        transition={{ duration: 0.3, ease: [0.7, 0, 0.3, 1] }}
-      />
-
-      {/* Glowing Seam Line - at the center where panels meet */}
+      {/* Glowing Seam Line */}
       <motion.div
         className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] z-15"
         style={{
-          background: "linear-gradient(90deg, transparent, #06b6d4, #3B82F6, #06b6d4, transparent)",
-          boxShadow: "0 0 20px #06b6d4, 0 0 40px rgba(6, 182, 212, 0.8), 0 0 60px rgba(59, 130, 246, 0.5)",
+          background: "linear-gradient(90deg, transparent 5%, #06b6d4 30%, #3B82F6 50%, #06b6d4 70%, transparent 95%)",
+          boxShadow: "0 0 15px #06b6d4, 0 0 30px rgba(6, 182, 212, 0.6)",
+          willChange: "opacity, transform",
         }}
-        initial={{ opacity: 0, scaleX: 0 }}
-        animate={{ 
-          opacity: phase === "splitting" ? 1 : phase === "loading" ? 0.6 : 0,
-          scaleX: phase === "splitting" ? 1 : phase === "loading" ? 0.3 : 0,
+        animate={{
+          opacity: isSplitting ? 1 : phase === "loading" ? 0.5 : 0,
+          scaleX: isSplitting ? 1 : phase === "loading" ? 0.4 : 0,
         }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
+        transition={{ duration: 0.15 }}
       />
 
-      {/* Scanline Overlay with CRT Flicker */}
-      <motion.div
-        className="absolute inset-0 z-20 pointer-events-none"
-        style={{
-          background: `repeating-linear-gradient(
-            0deg,
-            transparent,
-            transparent 2px,
-            rgba(0, 0, 0, 0.15) 2px,
-            rgba(0, 0, 0, 0.15) 4px
-          )`,
-        }}
-        initial={{ opacity: 0.5 }}
-        animate={{ 
-          opacity: phase === "splitting" ? 0 : [0.4, 0.6, 0.45, 0.55, 0.5],
-        }}
-        transition={{ 
-          opacity: phase === "splitting" 
-            ? { duration: 0.15, ease: "easeOut" }
-            : { duration: 0.8, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
-        }}
-      />
-
-      {/* CRT Vignette Effect */}
+      {/* Scanlines - CSS only, no animation for performance */}
       <div
-        className="absolute inset-0 z-21 pointer-events-none"
+        className="absolute inset-0 z-20 pointer-events-none transition-opacity duration-150"
         style={{
-          background: "radial-gradient(ellipse at center, transparent 0%, transparent 60%, rgba(0, 0, 0, 0.4) 100%)",
-          opacity: phase === "splitting" ? 0 : 1,
-          transition: "opacity 0.15s ease-out",
+          background: "repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.1) 3px, rgba(0,0,0,0.1) 4px)",
+          opacity: isSplitting ? 0 : 0.4,
         }}
       />
 
-      {/* Content Layer */}
+      {/* Content */}
       <motion.div
         className="absolute inset-0 z-30 flex flex-col items-center justify-center"
-        initial={{ opacity: 1 }}
-        animate={{ opacity: phase === "splitting" ? 0 : 1 }}
+        animate={{ opacity: isSplitting ? 0 : 1 }}
         transition={{ duration: 0.1 }}
       >
-        {/* Glitching Text */}
         <motion.h1
-          className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.2em] text-slate-50 relative"
+          className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.2em] text-slate-50"
           style={{
-            textShadow: phase !== "glitch" 
-              ? "0 0 20px rgba(6, 182, 212, 0.6), 0 0 40px rgba(59, 130, 246, 0.4)"
-              : "none",
+            textShadow: phase !== "glitch" ? "0 0 15px rgba(6, 182, 212, 0.5), 0 0 30px rgba(59, 130, 246, 0.3)" : "none",
           }}
           initial={{ opacity: 0 }}
-          animate={{ 
-            opacity: 1,
-            x: phase === "glitch" ? [0, -2, 2, -1, 1, 0] : 0,
-          }}
-          transition={{ 
-            opacity: { duration: 0.1 },
-            x: { duration: 0.4, ease: "easeInOut" },
-          }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
         >
           {displayText}
         </motion.h1>
 
-        {/* The Central Line - positioned at vertical center */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-48 sm:w-64 md:w-80">
-          <div className="relative h-[1px] bg-slate-800/50 mt-16">
-            {/* Animated Progress Line */}
-            <motion.div
-              className="absolute inset-y-0 left-0 h-full"
-              style={{
-                background: "linear-gradient(90deg, #3B82F6, #06b6d4)",
-                boxShadow: "0 0 20px #06b6d4, 0 0 40px rgba(6, 182, 212, 0.6)",
-              }}
-              initial={{ width: "0%" }}
-              animate={{
-                width: phase === "glitch" ? "0%" : "100%",
-              }}
-              transition={{
-                duration: 0.7,
-                ease: [0.16, 1, 0.3, 1],
-                delay: phase === "loading" ? 0 : 0,
-              }}
-            />
-          </div>
+        {/* Progress bar */}
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 translate-y-8 w-40 sm:w-56 h-[1px] bg-slate-800/40">
+          <motion.div
+            className="h-full origin-left"
+            style={{
+              background: "linear-gradient(90deg, #3B82F6, #06b6d4)",
+              boxShadow: "0 0 12px #06b6d4",
+              willChange: "transform",
+            }}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: phase === "glitch" ? 0 : 1 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          />
         </div>
       </motion.div>
     </div>

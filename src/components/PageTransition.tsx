@@ -1,109 +1,108 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { ReactNode, useState, useEffect } from "react";
+import { ReactNode, useState, useEffect, useCallback } from "react";
 
 interface PageTransitionProps {
   children: ReactNode;
 }
 
+// Screen shake keyframes
+const shakeKeyframes = {
+  x: [0, -3, 3, -2, 2, 0],
+  y: [0, 2, -2, 1, -1, 0],
+};
+
 const PageTransition = ({ children }: PageTransitionProps) => {
   const [isExiting, setIsExiting] = useState(false);
   const [showContent, setShowContent] = useState(false);
+  const [shake, setShake] = useState(false);
 
   useEffect(() => {
-    // Small delay before showing content to allow panels to close first
-    const timer = setTimeout(() => setShowContent(true), 50);
+    const timer = setTimeout(() => setShowContent(true), 30);
     return () => clearTimeout(timer);
+  }, []);
+
+  // Trigger shake when panels meet
+  const triggerShake = useCallback(() => {
+    setShake(true);
+    setTimeout(() => setShake(false), 150);
   }, []);
 
   return (
     <>
-      {/* Curtain Panels - appear on exit */}
+      {/* Curtain Panels */}
       <AnimatePresence>
         {isExiting && (
           <>
-            {/* Top Panel - slides down from top */}
+            {/* Top Panel */}
             <motion.div
-              className="fixed inset-x-0 top-0 h-1/2 z-[9998]"
-              style={{ backgroundColor: "#020617" }}
+              className="fixed inset-x-0 top-0 h-1/2 z-[9998] bg-slate-950"
+              style={{ willChange: "transform" }}
               initial={{ y: "-100%" }}
               animate={{ y: 0 }}
               exit={{ y: "-100%" }}
-              transition={{ duration: 0.25, ease: [0.7, 0, 0.3, 1] }}
+              transition={{ duration: 0.2, ease: [0.65, 0, 0.35, 1] }}
+              onAnimationComplete={() => triggerShake()}
             />
 
-            {/* Bottom Panel - slides up from bottom */}
+            {/* Bottom Panel */}
             <motion.div
-              className="fixed inset-x-0 bottom-0 h-1/2 z-[9998]"
-              style={{ backgroundColor: "#020617" }}
+              className="fixed inset-x-0 bottom-0 h-1/2 z-[9998] bg-slate-950"
+              style={{ willChange: "transform" }}
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
-              transition={{ duration: 0.25, ease: [0.7, 0, 0.3, 1] }}
+              transition={{ duration: 0.2, ease: [0.65, 0, 0.35, 1] }}
             />
 
-            {/* Glowing Seam Line */}
+            {/* Glowing Seam */}
             <motion.div
               className="fixed left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] z-[9999]"
               style={{
-                background: "linear-gradient(90deg, transparent, #06b6d4, #3B82F6, #06b6d4, transparent)",
-                boxShadow: "0 0 20px #06b6d4, 0 0 40px rgba(6, 182, 212, 0.8), 0 0 60px rgba(59, 130, 246, 0.5)",
+                background: "linear-gradient(90deg, transparent 5%, #06b6d4 30%, #3B82F6 50%, #06b6d4 70%, transparent 95%)",
+                boxShadow: "0 0 15px #06b6d4, 0 0 30px rgba(6, 182, 212, 0.6)",
+                willChange: "opacity, transform",
               }}
               initial={{ opacity: 0, scaleX: 0 }}
               animate={{ opacity: 1, scaleX: 1 }}
               exit={{ opacity: 0, scaleX: 0 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-            />
-
-            {/* Scanline overlay with CRT flicker */}
-            <motion.div
-              className="fixed inset-0 z-[9999] pointer-events-none"
-              style={{
-                background: `repeating-linear-gradient(
-                  0deg,
-                  transparent,
-                  transparent 2px,
-                  rgba(0, 0, 0, 0.15) 2px,
-                  rgba(0, 0, 0, 0.15) 4px
-                )`,
-              }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: [0.4, 0.6, 0.45, 0.55, 0.5] }}
-              exit={{ opacity: 0 }}
-              transition={{ 
-                opacity: { duration: 0.6, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
-              }}
-            />
-
-            {/* CRT Vignette Effect */}
-            <motion.div
-              className="fixed inset-0 z-[9999] pointer-events-none"
-              style={{
-                background: "radial-gradient(ellipse at center, transparent 0%, transparent 60%, rgba(0, 0, 0, 0.4) 100%)",
-              }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
+            />
+
+            {/* Scanlines - static for performance */}
+            <motion.div
+              className="fixed inset-0 z-[9999] pointer-events-none"
+              style={{
+                background: "repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.1) 3px, rgba(0,0,0,0.1) 4px)",
+              }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.4 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.1 }}
             />
           </>
         )}
       </AnimatePresence>
 
-      {/* Page Content */}
+      {/* Page Content with shake effect */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: showContent ? 1 : 0 }}
+        animate={{
+          opacity: showContent ? 1 : 0,
+          x: shake ? shakeKeyframes.x : 0,
+          y: shake ? shakeKeyframes.y : 0,
+        }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={{
+          opacity: { duration: 0.15 },
+          x: { duration: 0.15, ease: "easeOut" },
+          y: { duration: 0.15, ease: "easeOut" },
+        }}
         onAnimationComplete={(definition) => {
-          // When exit animation starts, trigger curtain
           if (definition === "exit") {
             setIsExiting(true);
           }
         }}
-        style={{ 
-          willChange: "opacity",
-        }}
+        style={{ willChange: "opacity, transform" }}
       >
         {children}
       </motion.div>
