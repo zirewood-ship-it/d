@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100, "Name must be less than 100 characters"),
   email: z.string().trim().email("Please enter a valid email").max(255, "Email is too long"),
-  phone: z.string().optional(),
+  phone: z.string().trim().min(10, "Phone number must be at least 10 digits").max(20, "Phone number is too long"),
   projectType: z.string().min(1, "Please select a project type"),
   customProjectType: z.string().optional(),
   budget: z.string().optional(),
@@ -136,6 +136,11 @@ const Contact = () => {
       if (!emailResult.success) result.email = emailResult.error.errors[0].message;
     }
 
+    if (touched.phone) {
+      const phoneResult = z.string().trim().min(10, "Phone number must be at least 10 digits").max(20).safeParse(formData.phone);
+      if (!phoneResult.success) result.phone = phoneResult.error.errors[0].message;
+    }
+
     if (touched.projectType && !formData.projectType) {
       result.projectType = "Please select a project type";
     }
@@ -162,6 +167,8 @@ const Contact = () => {
         return formData.name.trim().length > 0;
       case "email":
         return z.string().email().safeParse(formData.email).success;
+      case "phone":
+        return formData.phone.trim().length >= 10;
       case "projectType":
         return formData.projectType.length > 0;
       case "message":
@@ -199,6 +206,7 @@ const Contact = () => {
     setTouched({
       name: true,
       email: true,
+      phone: true,
       projectType: true,
       message: true,
       customProjectType: formData.projectType === "Other",
@@ -486,14 +494,25 @@ const Contact = () => {
                       </ValidatedInput>
                     </div>
 
-                    <ValidatedInput label="Phone Number" hint="Optional - We'll use email as primary contact">
+                    <ValidatedInput 
+                      label="Phone Number" 
+                      required
+                      error={errors.phone}
+                      touched={touched.phone}
+                      valid={isFieldValid("phone")}
+                    >
                       <Input
                         type="tel"
                         placeholder="+91 XXXXX XXXXX"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        onBlur={() => handleBlur("phone")}
                         disabled={isFormDisabled}
-                        className="bg-surface border-border focus:border-primary"
+                        className={cn(
+                          "bg-surface border-border focus:border-primary transition-all pr-10",
+                          touched.phone && errors.phone && "border-destructive focus:border-destructive",
+                          touched.phone && isFieldValid("phone") && "border-accent/50"
+                        )}
                       />
                     </ValidatedInput>
 
