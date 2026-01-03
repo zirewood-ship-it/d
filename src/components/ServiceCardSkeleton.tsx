@@ -6,7 +6,9 @@ const ServiceCardSkeleton = () => {
       {/* Header: Icon + Title */}
       <div className="flex items-center gap-4 mb-3">
         <Skeleton className="w-12 h-12 rounded-lg" />
-        <Skeleton className="h-5 w-40" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-5 w-40" />
+        </div>
       </div>
 
       {/* Focus Text */}
@@ -18,17 +20,14 @@ const ServiceCardSkeleton = () => {
       <div className="border-t border-border/50 my-4" />
 
       {/* Features Checklist */}
-      <div className="space-y-2">
-        {Array.from({ length: 4 }).map((_, index) => (
+      <div className="space-y-3">
+        {[85, 70, 90, 60].map((width, index) => (
           <div key={index} className="flex items-start gap-2">
             <Skeleton className="w-4 h-4 rounded-full flex-shrink-0 mt-0.5" />
-            <Skeleton className="h-4 w-full" style={{ width: `${70 + Math.random() * 30}%` }} />
+            <Skeleton className="h-4" style={{ width: `${width}%` }} />
           </div>
         ))}
       </div>
-
-      {/* Shimmer effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent animate-pulse" />
     </div>
   );
 };
