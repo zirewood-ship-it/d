@@ -11,6 +11,7 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import NoiseOverlay from "@/components/NoiseOverlay";
 import MouseFollower from "@/components/MouseFollower";
+import SEO from "@/components/SEO";
 
 const Index = () => {
   const location = useLocation();
@@ -26,6 +27,11 @@ const Index = () => {
 
   return (
     <>
+      <SEO
+        title="Elite Digital Product Agency & AI Architecture"
+        description="We build high-performance React systems, AI Agents, and 3D web experiences for ambitious brands. Based in India, serving the world."
+        canonical="/"
+      />
       <MouseFollower />
       <NoiseOverlay />
       <div className="min-h-screen bg-background transition-colors duration-500">

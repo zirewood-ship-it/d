@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle, ArrowRight, Palette, Code2, Smartphone, Trendin
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 
 const iconMap: Record<string, React.ElementType> = {
   Palette,
@@ -89,6 +90,11 @@ const ServiceDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title={`${service.title} | Our Services`}
+        description={service.description || `Learn about our ${service.title} services. ${service.focus_text || ""}`}
+        canonical={`/services/${slug}`}
+      />
       <Navbar />
 
       {/* Hero Section */}

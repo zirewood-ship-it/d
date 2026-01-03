@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import NoiseOverlay from "@/components/NoiseOverlay";
+import SEO from "@/components/SEO";
 
 interface Blog {
   id: string;
@@ -117,6 +118,15 @@ const BlogDetail = () => {
 
   return (
     <>
+      <SEO
+        title={blog.title}
+        description={blog.excerpt || `Read ${blog.title} on the Codaptive blog.`}
+        canonical={`/blog/${blog.slug}`}
+        image={blog.cover_image || undefined}
+        type="article"
+        publishedTime={blog.published_at || undefined}
+        author={blog.author || undefined}
+      />
       <NoiseOverlay />
       <div className="min-h-screen bg-background transition-colors duration-500">
         <Navbar />
