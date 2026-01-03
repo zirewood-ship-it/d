@@ -19,4 +19,4 @@ Allow: /
 Disallow: /admin
 Disallow: /login
 
-Sitemap: https://codaptive.online/sitemap.xml
+Sitemap: https://gkgcievefirsxfjfpgfi.supabase.co/functions/v1/generate-sitemap

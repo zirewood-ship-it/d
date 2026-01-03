@@ -18,6 +18,7 @@ import BlogDetail from "./pages/BlogDetail";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import ServiceDetail from "./pages/ServiceDetail";
+import SitemapRedirect from "./pages/SitemapRedirect";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ProjectsManager from "./pages/admin/ProjectsManager";
@@ -55,6 +56,7 @@ const AnimatedRoutes = () => {
           <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
           <Route path="/terms" element={<PageTransition><Terms /></PageTransition>} />
           <Route path="/services/:slug" element={<PageTransition><ServiceDetail /></PageTransition>} />
+          <Route path="/sitemap.xml" element={<SitemapRedirect />} />
           
           {/* Admin Routes */}
           <Route path="/admin" element={<AdminLayout />}>
