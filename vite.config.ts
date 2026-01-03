@@ -101,22 +101,16 @@ export default defineConfig(({ mode }) => ({
   },
   // Build optimizations
   build: {
-    // CSS minification
-    cssMinify: "lightningcss",
+    // CSS minification (use default esbuild)
+    cssMinify: true,
     // JS minification
-    minify: "terser",
-    terserOptions: {
-      compress: {
-        drop_console: mode === "production",
-        drop_debugger: true,
-      },
-    },
+    minify: "esbuild",
     // Chunk splitting for better caching
     rollupOptions: {
       output: {
         manualChunks: {
           vendor: ["react", "react-dom", "react-router-dom"],
-          ui: ["framer-motion", "@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu"],
+          ui: ["framer-motion"],
           supabase: ["@supabase/supabase-js"],
         },
       },
@@ -124,9 +118,5 @@ export default defineConfig(({ mode }) => ({
     // Asset optimization
     assetsInlineLimit: 4096, // Inline assets < 4kb
     chunkSizeWarningLimit: 1000,
-  },
-  // Image optimization via esbuild
-  esbuild: {
-    drop: mode === "production" ? ["console", "debugger"] : [],
   },
 }));
