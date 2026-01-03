@@ -72,7 +72,6 @@ const Footer = () => {
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-muted-foreground hover:text-accent transition-colors"
             >
-              <Phone className="w-4 h-4" />
               <span>+91 9412361007</span>
             </a>
             <span className="hidden sm:inline text-border">|</span>
@@ -82,7 +81,6 @@ const Footer = () => {
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-muted-foreground hover:text-accent transition-colors"
             >
-              <Phone className="w-4 h-4" />
               <span>+91 7017320729</span>
             </a>
             <span className="hidden sm:inline text-border">|</span>
