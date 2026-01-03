@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -10,6 +10,7 @@ import { HelmetProvider } from "react-helmet-async";
 import Preloader from "./components/Preloader";
 import PageTransition from "./components/PageTransition";
 import Analytics from "./components/Analytics";
+import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import About from "./pages/About";
@@ -88,6 +89,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <AnimatedRoutes />
+            <PWAInstallPrompt />
           </BrowserRouter>
         </TooltipProvider>
       </ThemeProvider>
