@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
+import { useTheme } from "next-themes";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -46,6 +47,9 @@ const Particle = ({ delay, duration, startX, startY, endY }: {
 const Preloader = ({ onComplete }: PreloaderProps) => {
   const [phase, setPhase] = useState<"glitch" | "loading" | "splitting" | "done">("glitch");
   const [displayText, setDisplayText] = useState("CODAPTIVE");
+  const { resolvedTheme } = useTheme();
+  
+  const isDark = resolvedTheme === "dark";
 
   const handleComplete = useCallback(() => {
     onComplete();
@@ -110,6 +114,12 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
 
   const isSplitting = phase === "splitting";
 
+  // Theme-aware colors
+  const bgColor = isDark ? "bg-slate-950" : "bg-slate-50";
+  const textColor = isDark ? "text-slate-50" : "text-slate-900";
+  const progressBgColor = isDark ? "bg-slate-800/40" : "bg-slate-300/60";
+  const scanlineColor = isDark ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.3)";
+
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ zIndex: 9999 }}>
       {/* Floating Particles */}
@@ -123,13 +133,13 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
 
       {/* Panels - GPU accelerated */}
       <motion.div
-        className="absolute inset-x-0 top-0 h-1/2 z-10 bg-slate-950"
+        className={`absolute inset-x-0 top-0 h-1/2 z-10 ${bgColor}`}
         style={{ willChange: "transform" }}
         animate={{ y: isSplitting ? "-100%" : 0 }}
         transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
       />
       <motion.div
-        className="absolute inset-x-0 bottom-0 h-1/2 z-10 bg-slate-950"
+        className={`absolute inset-x-0 bottom-0 h-1/2 z-10 ${bgColor}`}
         style={{ willChange: "transform" }}
         animate={{ y: isSplitting ? "100%" : 0 }}
         transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
@@ -154,7 +164,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
       <div
         className="absolute inset-0 z-20 pointer-events-none transition-opacity duration-150"
         style={{
-          background: "repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.1) 3px, rgba(0,0,0,0.1) 4px)",
+          background: `repeating-linear-gradient(0deg, transparent, transparent 3px, ${scanlineColor} 3px, ${scanlineColor} 4px)`,
           opacity: isSplitting ? 0 : 0.4,
         }}
       />
@@ -316,10 +326,12 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
           )}
           
           <motion.h1
-            className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.2em] text-slate-50 relative z-10"
+            className={`font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.2em] ${textColor} relative z-10`}
             style={{
               textShadow: phase !== "glitch" 
-                ? "0 0 20px rgba(6, 182, 212, 0.7), 0 0 40px rgba(59, 130, 246, 0.5), 0 0 60px rgba(6, 182, 212, 0.3)" 
+                ? isDark 
+                  ? "0 0 20px rgba(6, 182, 212, 0.7), 0 0 40px rgba(59, 130, 246, 0.5), 0 0 60px rgba(6, 182, 212, 0.3)"
+                  : "0 0 20px rgba(59, 130, 246, 0.4), 0 0 40px rgba(6, 182, 212, 0.3)"
                 : "none",
             }}
             initial={{ opacity: 0 }}
@@ -327,7 +339,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
               opacity: 1,
               scale: phase === "loading" ? [1, 1.02, 1] : 1,
               filter: phase === "loading" 
-                ? ["brightness(1)", "brightness(1.3)", "brightness(1)"]
+                ? ["brightness(1)", "brightness(1.15)", "brightness(1)"]
                 : "brightness(1)"
             }}
             transition={{ 
@@ -341,7 +353,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
         </div>
 
         {/* Progress bar */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 translate-y-8 w-40 sm:w-56 h-[1px] bg-slate-800/40">
+        <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 translate-y-8 w-40 sm:w-56 h-[1px] ${progressBgColor}`}>
           <motion.div
             className="h-full origin-left"
             style={{
