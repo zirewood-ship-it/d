@@ -88,8 +88,23 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
         transition={{ duration: 0.3, ease: [0.7, 0, 0.3, 1] }}
       />
 
-      {/* Scanline Overlay */}
-      <div
+      {/* Glowing Seam Line - at the center where panels meet */}
+      <motion.div
+        className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] z-15"
+        style={{
+          background: "linear-gradient(90deg, transparent, #06b6d4, #3B82F6, #06b6d4, transparent)",
+          boxShadow: "0 0 20px #06b6d4, 0 0 40px rgba(6, 182, 212, 0.8), 0 0 60px rgba(59, 130, 246, 0.5)",
+        }}
+        initial={{ opacity: 0, scaleX: 0 }}
+        animate={{ 
+          opacity: phase === "splitting" ? 1 : phase === "loading" ? 0.6 : 0,
+          scaleX: phase === "splitting" ? 1 : phase === "loading" ? 0.3 : 0,
+        }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+      />
+
+      {/* Scanline Overlay with CRT Flicker */}
+      <motion.div
         className="absolute inset-0 z-20 pointer-events-none"
         style={{
           background: `repeating-linear-gradient(
@@ -99,7 +114,24 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
             rgba(0, 0, 0, 0.15) 2px,
             rgba(0, 0, 0, 0.15) 4px
           )`,
-          opacity: phase === "splitting" ? 0 : 0.5,
+        }}
+        initial={{ opacity: 0.5 }}
+        animate={{ 
+          opacity: phase === "splitting" ? 0 : [0.4, 0.6, 0.45, 0.55, 0.5],
+        }}
+        transition={{ 
+          opacity: phase === "splitting" 
+            ? { duration: 0.15, ease: "easeOut" }
+            : { duration: 0.8, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
+        }}
+      />
+
+      {/* CRT Vignette Effect */}
+      <div
+        className="absolute inset-0 z-21 pointer-events-none"
+        style={{
+          background: "radial-gradient(ellipse at center, transparent 0%, transparent 60%, rgba(0, 0, 0, 0.4) 100%)",
+          opacity: phase === "splitting" ? 0 : 1,
           transition: "opacity 0.15s ease-out",
         }}
       />
