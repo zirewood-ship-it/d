@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TeamSection from "@/components/TeamSection";
 import NoiseOverlay from "@/components/NoiseOverlay";
+import SEO from "@/components/SEO";
 import { supabase } from "@/integrations/supabase/client";
 
 interface AboutData {
@@ -107,6 +108,11 @@ const About = () => {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden transition-colors duration-500">
+      <SEO
+        title="About Us | The Agentic Collective"
+        description="Codaptive is a collective of engineering logic and creative chaos. We build bespoke digital ecosystems that scale with your vision."
+        canonical="/about"
+      />
       <Navbar />
       <NoiseOverlay />
       
