@@ -17,7 +17,6 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -39,7 +38,7 @@ const Login = () => {
     return () => subscription.unsubscribe();
   }, [navigate]);
 
-  const handleAuth = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
@@ -55,31 +54,15 @@ const Login = () => {
     }
 
     try {
-      if (isSignUp) {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/admin`,
-          },
-        });
-        if (error) throw error;
-        toast({
-          title: "Account Created",
-          description: "You can now log in with your credentials.",
-        });
-        setIsSignUp(false);
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        if (error) throw error;
-      }
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) throw error;
     } catch (error: any) {
       toast({
         title: "Authentication Error",
-        description: error.message || "An error occurred during authentication",
+        description: error.message || "Invalid credentials. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -96,16 +79,14 @@ const Login = () => {
               <Lock className="w-8 h-8 text-primary" />
             </div>
             <h1 className="font-heading text-2xl font-bold text-foreground">
-              {isSignUp ? "Create Admin Account" : "Admin Access"}
+              Admin Access
             </h1>
             <p className="text-muted-foreground text-sm mt-2">
-              {isSignUp
-                ? "Register to manage the CMS"
-                : "Enter your credentials to access the dashboard"}
+              Enter your credentials to access the dashboard
             </p>
           </div>
 
-          <form onSubmit={handleAuth} className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <Label htmlFor="email" className="text-foreground">
                 Email
@@ -147,24 +128,15 @@ const Login = () => {
               className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
               disabled={loading}
             >
-              {loading
-                ? "Processing..."
-                : isSignUp
-                ? "Create Account"
-                : "Access Dashboard"}
+              {loading ? "Signing in..." : "Access Dashboard"}
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-sm text-primary hover:underline"
-            >
-              {isSignUp
-                ? "Already have an account? Sign in"
-                : "Need an account? Register"}
-            </button>
+          <div className="mt-6 p-4 rounded-lg bg-muted/30 border border-border">
+            <p className="text-xs text-muted-foreground text-center">
+              Admin accounts are created by system administrators only. 
+              Contact support if you need access.
+            </p>
           </div>
 
           <div className="mt-6 pt-6 border-t border-border">
