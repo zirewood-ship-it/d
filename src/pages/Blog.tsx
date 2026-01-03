@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import NoiseOverlay from "@/components/NoiseOverlay";
+import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 
 interface Blog {
@@ -160,6 +161,7 @@ const Blog = () => {
           </div>
         </main>
         <Footer />
+        <ScrollToTop />
       </div>
     </>
   );

@@ -11,6 +11,7 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import NoiseOverlay from "@/components/NoiseOverlay";
 import MouseFollower from "@/components/MouseFollower";
+import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 
 const Index = () => {
@@ -46,6 +47,7 @@ const Index = () => {
           <Contact />
         </main>
         <Footer />
+        <ScrollToTop />
       </div>
     </>
   );

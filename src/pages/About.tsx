@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TeamSection from "@/components/TeamSection";
 import NoiseOverlay from "@/components/NoiseOverlay";
+import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -253,6 +254,7 @@ const About = () => {
       </section>
 
       <Footer />
+      <ScrollToTop />
     </div>
   );
 };
