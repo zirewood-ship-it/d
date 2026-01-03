@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Menu, X, Phone, Mail } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
+import NetworkStatusIndicator from "./NetworkStatusIndicator";
 import logoDark from "@/assets/logo-dark.png";
 import logoLight from "@/assets/logo-light.png";
 
@@ -94,6 +95,7 @@ const Navbar = () => {
             <Mail className="w-4 h-4" />
           </a>
           
+          <NetworkStatusIndicator />
           <ThemeToggle />
           
           <button
