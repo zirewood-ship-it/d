@@ -34,9 +34,9 @@ const Index = () => {
       />
       <MouseFollower />
       <NoiseOverlay />
-      <div className="min-h-screen bg-background transition-colors duration-500">
+      <div className="min-h-screen bg-background transition-colors duration-500 overflow-x-hidden">
         <Navbar />
-        <main className="bg-background transition-colors duration-500">
+        <main className="bg-background transition-colors duration-500 overflow-hidden">
           <Hero3D isLoaded={true} />
           <ServicesBento />
           <TechRadar />

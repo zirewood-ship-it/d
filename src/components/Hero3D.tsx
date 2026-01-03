@@ -26,7 +26,7 @@ const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
 
   return (
     <section 
-      className={`min-h-screen flex items-center justify-center pt-32 pb-12 relative overflow-hidden overflow-x-hidden transition-opacity duration-500 ${
+      className={`min-h-screen flex items-center justify-center pt-32 pb-12 relative overflow-hidden transition-opacity duration-500 ${
         isLoaded ? "opacity-100" : "opacity-0"
       }`}
     >
