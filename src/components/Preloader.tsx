@@ -106,27 +106,89 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
         animate={{ opacity: isSplitting ? 0 : 1 }}
         transition={{ duration: 0.1 }}
       >
-        <motion.h1
-          className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.2em] text-slate-50"
-          style={{
-            textShadow: phase !== "glitch" ? "0 0 15px rgba(6, 182, 212, 0.5), 0 0 30px rgba(59, 130, 246, 0.3)" : "none",
-          }}
-          initial={{ opacity: 0 }}
-          animate={{ 
-            opacity: 1,
-            scale: phase === "loading" ? [1, 1.02, 1] : 1,
-            filter: phase === "loading" 
-              ? ["brightness(1)", "brightness(1.2)", "brightness(1)"]
-              : "brightness(1)"
-          }}
-          transition={{ 
-            opacity: { duration: 0.15 },
-            scale: { duration: 2, repeat: Infinity, ease: "easeInOut" },
-            filter: { duration: 2, repeat: Infinity, ease: "easeInOut" }
-          }}
-        >
-          {displayText}
-        </motion.h1>
+        {/* Glow Ring Container */}
+        <div className="relative">
+          {/* Pulsing Glow Rings */}
+          {phase === "loading" && (
+            <>
+              <motion.div
+                className="absolute inset-0 -inset-x-8 -inset-y-4 rounded-full pointer-events-none"
+                style={{
+                  background: "radial-gradient(ellipse at center, transparent 40%, rgba(6, 182, 212, 0.15) 60%, transparent 80%)",
+                  willChange: "transform, opacity",
+                }}
+                animate={{
+                  scale: [1, 1.5, 2],
+                  opacity: [0.8, 0.4, 0],
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeOut",
+                }}
+              />
+              <motion.div
+                className="absolute inset-0 -inset-x-8 -inset-y-4 rounded-full pointer-events-none"
+                style={{
+                  background: "radial-gradient(ellipse at center, transparent 40%, rgba(59, 130, 246, 0.15) 60%, transparent 80%)",
+                  willChange: "transform, opacity",
+                }}
+                animate={{
+                  scale: [1, 1.5, 2],
+                  opacity: [0.8, 0.4, 0],
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeOut",
+                  delay: 0.7,
+                }}
+              />
+              {/* Inner glow border */}
+              <motion.div
+                className="absolute -inset-4 rounded-lg pointer-events-none"
+                style={{
+                  border: "1px solid transparent",
+                  background: "linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.3), rgba(59, 130, 246, 0.3), transparent) border-box",
+                  WebkitMask: "linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)",
+                  WebkitMaskComposite: "xor",
+                  maskComposite: "exclude",
+                  willChange: "opacity",
+                }}
+                animate={{
+                  opacity: [0.3, 0.8, 0.3],
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
+            </>
+          )}
+          
+          <motion.h1
+            className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.2em] text-slate-50 relative z-10"
+            style={{
+              textShadow: phase !== "glitch" ? "0 0 15px rgba(6, 182, 212, 0.5), 0 0 30px rgba(59, 130, 246, 0.3)" : "none",
+            }}
+            initial={{ opacity: 0 }}
+            animate={{ 
+              opacity: 1,
+              scale: phase === "loading" ? [1, 1.02, 1] : 1,
+              filter: phase === "loading" 
+                ? ["brightness(1)", "brightness(1.2)", "brightness(1)"]
+                : "brightness(1)"
+            }}
+            transition={{ 
+              opacity: { duration: 0.15 },
+              scale: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+              filter: { duration: 2, repeat: Infinity, ease: "easeInOut" }
+            }}
+          >
+            {displayText}
+          </motion.h1>
+        </div>
 
         {/* Progress bar */}
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 translate-y-8 w-40 sm:w-56 h-[1px] bg-slate-800/40">
