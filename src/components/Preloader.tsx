@@ -112,8 +112,18 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
             textShadow: phase !== "glitch" ? "0 0 15px rgba(6, 182, 212, 0.5), 0 0 30px rgba(59, 130, 246, 0.3)" : "none",
           }}
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.15 }}
+          animate={{ 
+            opacity: 1,
+            scale: phase === "loading" ? [1, 1.02, 1] : 1,
+            filter: phase === "loading" 
+              ? ["brightness(1)", "brightness(1.2)", "brightness(1)"]
+              : "brightness(1)"
+          }}
+          transition={{ 
+            opacity: { duration: 0.15 },
+            scale: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+            filter: { duration: 2, repeat: Infinity, ease: "easeInOut" }
+          }}
         >
           {displayText}
         </motion.h1>
