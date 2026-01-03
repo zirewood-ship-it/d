@@ -77,6 +77,16 @@ const Footer = () => {
             </a>
             <span className="hidden sm:inline text-border">|</span>
             <a
+              href="https://wa.me/917017320729"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-muted-foreground hover:text-accent transition-colors"
+            >
+              <Phone className="w-4 h-4" />
+              <span>+91 7017320729</span>
+            </a>
+            <span className="hidden sm:inline text-border">|</span>
+            <a
               href="mailto:codaptive@zohomail.in"
               className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
             >
