@@ -1,4 +1,4 @@
-import { FolderOpen, Wrench, Mail, LogOut, Home, Database, Building2, Users, Quote, FileText } from "lucide-react";
+import { FolderOpen, Wrench, Mail, LogOut, Home, Database, Building2, Users, Quote, FileText, HardDrive } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ const AdminSidebar = () => {
     { to: "/admin/testimonials", icon: Quote, label: "Testimonials" },
     { to: "/admin/blog", icon: FileText, label: "Blog" },
     { to: "/admin/inquiries", icon: Mail, label: "Inquiries" },
+    { to: "/admin/cache", icon: HardDrive, label: "Cache Management" },
   ];
 
   return (
