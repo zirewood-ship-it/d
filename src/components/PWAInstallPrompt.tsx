@@ -84,7 +84,7 @@ const PWAInstallPrompt = () => {
         <div className="relative bg-card/95 backdrop-blur-xl border border-border/50 rounded-2xl p-4 shadow-2xl">
           {/* Glow effect */}
           <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/20 via-transparent to-cyan-500/20 opacity-50 blur-xl -z-10" />
-          
+
           {/* Close button */}
           <button
             onClick={handleDismiss}
@@ -103,7 +103,7 @@ const PWAInstallPrompt = () => {
             {/* Content */}
             <div className="flex-1 min-w-0">
               <h3 className="font-heading font-semibold text-foreground text-sm md:text-base">
-                Install Codaptive
+                Install Codaptive Solutions
               </h3>
               <p className="text-muted-foreground text-xs md:text-sm mt-1 leading-relaxed">
                 Add to your home screen for quick access and offline support.
