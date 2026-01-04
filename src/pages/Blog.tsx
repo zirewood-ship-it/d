@@ -53,7 +53,7 @@ const Blog = () => {
     <>
       <SEO
         title="Blog | Insights & Technical Updates"
-        description="Thoughts on engineering, design, and building digital products that scale. Technical insights from the Codaptive team."
+        description="Thoughts on engineering, design, and building digital products that scale. Technical insights from the Codaptive Solutions team."
         canonical="/blog"
       />
       <NoiseOverlay />
@@ -92,9 +92,7 @@ const Blog = () => {
               </div>
             ) : blogs.length === 0 ? (
               <div className="text-center py-16">
-                <p className="text-muted-foreground text-lg">
-                  No blog posts yet. Check back soon!
-                </p>
+                <p className="text-muted-foreground text-lg">No blog posts yet. Check back soon!</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -116,9 +114,7 @@ const Blog = () => {
                           />
                         ) : (
                           <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                            <span className="font-heading text-4xl text-primary/50">
-                              {blog.title.charAt(0)}
-                            </span>
+                            <span className="font-heading text-4xl text-primary/50">{blog.title.charAt(0)}</span>
                           </div>
                         )}
                         <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -144,9 +140,7 @@ const Blog = () => {
                       </h2>
 
                       {blog.excerpt && (
-                        <p className="text-muted-foreground text-sm line-clamp-2 mb-3">
-                          {blog.excerpt}
-                        </p>
+                        <p className="text-muted-foreground text-sm line-clamp-2 mb-3">{blog.excerpt}</p>
                       )}
 
                       <span className="inline-flex items-center gap-2 text-primary text-sm font-medium group-hover:gap-3 transition-all">
