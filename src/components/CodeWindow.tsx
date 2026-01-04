@@ -3,7 +3,7 @@ const CodeWindow = () => {
     <div className="relative w-full max-w-lg animate-float">
       {/* Glow effect */}
       <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 blur-3xl rounded-3xl" />
-      
+
       {/* Window frame */}
       <div className="relative glassmorphism rounded-xl overflow-hidden border-gradient">
         {/* Mac-style title bar */}
@@ -22,7 +22,7 @@ const CodeWindow = () => {
             <span className="text-muted-foreground w-8 select-none">1</span>
             <span>
               <span className="text-purple-400">const</span>
-              <span className="text-foreground"> codaptive </span>
+              <span className="text-foreground"> codaptive solutions </span>
               <span className="text-primary">=</span>
               <span className="text-foreground"> {"{"}</span>
             </span>
@@ -30,7 +30,7 @@ const CodeWindow = () => {
           <div className="flex">
             <span className="text-muted-foreground w-8 select-none">2</span>
             <span>
-              <span className="text-foreground">  architect: </span>
+              <span className="text-foreground"> architect: </span>
               <span className="text-accent">"Expert_Level"</span>
               <span className="text-foreground">,</span>
             </span>
@@ -38,7 +38,7 @@ const CodeWindow = () => {
           <div className="flex">
             <span className="text-muted-foreground w-8 select-none">3</span>
             <span>
-              <span className="text-foreground">  strategy: </span>
+              <span className="text-foreground"> strategy: </span>
               <span className="text-accent">"No_Templates"</span>
               <span className="text-foreground">,</span>
             </span>
@@ -46,7 +46,7 @@ const CodeWindow = () => {
           <div className="flex">
             <span className="text-muted-foreground w-8 select-none">4</span>
             <span>
-              <span className="text-foreground">  stack: </span>
+              <span className="text-foreground"> stack: </span>
               <span className="text-foreground">[</span>
               <span className="text-accent">"React"</span>
               <span className="text-foreground">, </span>
@@ -59,7 +59,7 @@ const CodeWindow = () => {
           <div className="flex">
             <span className="text-muted-foreground w-8 select-none">5</span>
             <span>
-              <span className="text-foreground">  outcome: </span>
+              <span className="text-foreground"> outcome: </span>
               <span className="text-accent">"Market_Dominance"</span>
             </span>
           </div>
