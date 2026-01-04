@@ -95,7 +95,7 @@ const Footer = () => {
 
           {/* Copyright */}
           <p className="text-muted-foreground text-sm font-mono order-3 md:order-2">
-            © 2026 Codaptive. All Systems Nominal.
+            © 2026 Codaptive Solutions. All Systems Nominal.
           </p>
 
           {/* Social links */}
