@@ -9,10 +9,14 @@ const ALLOWED_ORIGINS = [
 ];
 
 const getCorsHeaders = (origin: string | null) => {
-  const allowedOrigin = origin && ALLOWED_ORIGINS.some(allowed => 
-    origin === allowed || origin.includes("lovableproject.com") || origin.includes("lovable.app")
-  ) ? origin : ALLOWED_ORIGINS[0];
-  
+  const allowedOrigin =
+    origin &&
+    ALLOWED_ORIGINS.some(
+      (allowed) => origin === allowed || origin.includes("lovableproject.com") || origin.includes("lovable.app"),
+    )
+      ? origin
+      : ALLOWED_ORIGINS[0];
+
   return {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -68,7 +72,6 @@ const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email) && email.length <= 255;
 };
 
-
 const handler = async (req: Request): Promise<Response> => {
   const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
@@ -80,26 +83,26 @@ const handler = async (req: Request): Promise<Response> => {
 
   // Only allow POST method
   if (req.method !== "POST") {
-    return new Response(
-      JSON.stringify({ success: false, error: "Method not allowed" }),
-      { status: 405, headers: { "Content-Type": "application/json", ...corsHeaders } }
-    );
+    return new Response(JSON.stringify({ success: false, error: "Method not allowed" }), {
+      status: 405,
+      headers: { "Content-Type": "application/json", ...corsHeaders },
+    });
   }
 
   try {
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    
+
     if (!RESEND_API_KEY) {
       console.log("RESEND_API_KEY not configured - email sending is disabled");
       return new Response(
-        JSON.stringify({ 
-          success: false, 
-          message: "Email service not configured. Please add RESEND_API_KEY." 
+        JSON.stringify({
+          success: false,
+          message: "Email service not configured. Please add RESEND_API_KEY.",
         }),
         {
           status: 200,
           headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
+        },
       );
     }
 
@@ -108,18 +111,18 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Validate required fields
     if (!name || !email) {
-      return new Response(
-        JSON.stringify({ success: false, error: "Name and email are required" }),
-        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
+      return new Response(JSON.stringify({ success: false, error: "Name and email are required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
     }
 
     // Validate email format
     if (!isValidEmail(email)) {
-      return new Response(
-        JSON.stringify({ success: false, error: "Invalid email format" }),
-        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
+      return new Response(JSON.stringify({ success: false, error: "Invalid email format" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
     }
 
     // Rate limiting by email
@@ -127,7 +130,7 @@ const handler = async (req: Request): Promise<Response> => {
       console.log("Rate limit exceeded for:", email);
       return new Response(
         JSON.stringify({ success: false, error: "Too many submissions. Please wait a few minutes and try again." }),
-        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } },
       );
     }
 
@@ -139,7 +142,11 @@ const handler = async (req: Request): Promise<Response> => {
     const sanitizedBudget = sanitizeInput(budget);
     const sanitizedMessage = sanitizeInput(message);
 
-    console.log("Sending notification email for contact:", { name: sanitizedName, email: sanitizedEmail, project_type: sanitizedProjectType });
+    console.log("Sending notification email for contact:", {
+      name: sanitizedName,
+      email: sanitizedEmail,
+      project_type: sanitizedProjectType,
+    });
 
     // Send notification to Codaptive
     const notificationResponse = await fetch("https://api.resend.com/emails", {
@@ -163,29 +170,37 @@ const handler = async (req: Request): Promise<Response> => {
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Email</td>
               <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedEmail}</td>
             </tr>
-            ${sanitizedPhone ? `
+            ${
+              sanitizedPhone
+                ? `
             <tr>
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Phone</td>
               <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedPhone}</td>
             </tr>
-            ` : ""}
+            `
+                : ""
+            }
             <tr>
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Project Type</td>
               <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedProjectType || "Not specified"}</td>
             </tr>
-            ${sanitizedBudget ? `
+            ${
+              sanitizedBudget
+                ? `
             <tr>
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Budget</td>
               <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedBudget}</td>
             </tr>
-            ` : ""}
+            `
+                : ""
+            }
             <tr>
               <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Message</td>
               <td style="padding: 8px; border: 1px solid #ddd;">${sanitizedMessage || "No message provided"}</td>
             </tr>
           </table>
           <p style="margin-top: 20px; color: #666;">
-            This inquiry was submitted through the Codaptive website contact form.
+            This inquiry was submitted through the Codaptive Solutions website contact form.
           </p>
         `,
       }),
@@ -200,22 +215,16 @@ const handler = async (req: Request): Promise<Response> => {
     const result = await notificationResponse.json();
     console.log("Email sent successfully:", result);
 
-    return new Response(
-      JSON.stringify({ success: true, message: "Email sent successfully" }),
-      {
-        status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return new Response(JSON.stringify({ success: true, message: "Email sent successfully" }), {
+      status: 200,
+      headers: { "Content-Type": "application/json", ...corsHeaders },
+    });
   } catch (error: any) {
     console.error("Error in send-email function:", error);
-    return new Response(
-      JSON.stringify({ success: false, error: error.message }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return new Response(JSON.stringify({ success: false, error: error.message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json", ...corsHeaders },
+    });
   }
 };
 
