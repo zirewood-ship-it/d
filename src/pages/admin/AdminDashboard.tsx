@@ -12,7 +12,8 @@ const portfolioData = [
     project_link: "#",
     image_url: "https://images.unsplash.com/photo-1617104424032-b9bd6972d0e4?auto=format&fit=crop&q=80",
     tech_stack: ["React", "Node.js", "Mailer", "Inventory Logic"],
-    description: "Full-stack woodcraft platform with automated order checking, inventory management, and transactional email automations.",
+    description:
+      "Full-stack woodcraft platform with automated order checking, inventory management, and transactional email automations.",
     is_featured: true,
   },
   {
@@ -21,7 +22,8 @@ const portfolioData = [
     project_link: "#",
     image_url: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80",
     tech_stack: ["Shopify API", "Gamification", "Real-time Tracking"],
-    description: "Tier-1 Restaurant OS combining UberEats utility with Shopify backend power and gamified engagement mechanics.",
+    description:
+      "Tier-1 Restaurant OS combining UberEats utility with Shopify backend power and gamified engagement mechanics.",
     is_featured: true,
   },
   {
@@ -30,7 +32,8 @@ const portfolioData = [
     project_link: "#",
     image_url: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80",
     tech_stack: ["Salesforce", "LMS", "Career Logic"],
-    description: "Specialized training institute bridging the skills gap in the Salesforce ecosystem with end-to-end placement support.",
+    description:
+      "Specialized training institute bridging the skills gap in the Salesforce ecosystem with end-to-end placement support.",
     is_featured: true,
   },
   {
@@ -39,7 +42,8 @@ const portfolioData = [
     project_link: "#",
     image_url: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80",
     tech_stack: ["PWA", "Geo-Fencing", "God Mode", "Identity Verification"],
-    description: "Hyper-local dating PWA merging gamified mechanics with high-security surveillance and mandatory verification.",
+    description:
+      "Hyper-local dating PWA merging gamified mechanics with high-security surveillance and mandatory verification.",
     is_featured: true,
   },
   {
@@ -48,7 +52,8 @@ const portfolioData = [
     project_link: "#",
     image_url: "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&q=80",
     tech_stack: ["C++", "WinAPI", "Registry Automation"],
-    description: "Lightweight security tool to lock system partitions and restrict unauthorized access via registry policy automation.",
+    description:
+      "Lightweight security tool to lock system partitions and restrict unauthorized access via registry policy automation.",
     is_featured: false,
   },
   {
@@ -75,7 +80,8 @@ const portfolioData = [
     project_link: "#",
     image_url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80",
     tech_stack: ["RBAC", "Data Validation", "Automated Analytics"],
-    description: "Enterprise web app automating end-of-day operational reporting with QR verification and role-based access control.",
+    description:
+      "Enterprise web app automating end-of-day operational reporting with QR verification and role-based access control.",
     is_featured: true,
   },
 ];
@@ -89,8 +95,8 @@ const servicesData = [
       "Custom React.js / Next.js Development",
       "Enterprise CMS (Advanced WordPress/Bricks)",
       "E-Commerce (WooCommerce/Shopify/Stripe)",
-      "High-Conversion Landing Pages"
-    ]
+      "High-Conversion Landing Pages",
+    ],
   },
   {
     title: "App & SaaS Development",
@@ -100,8 +106,8 @@ const servicesData = [
       "Native iOS/Android Apps (Flutter/React Native)",
       "SaaS Admin Dashboards (Supabase)",
       "MVP Rapid Prototyping",
-      "PWA (Offline-First Web Apps)"
-    ]
+      "PWA (Offline-First Web Apps)",
+    ],
   },
   {
     title: "Etsy Shop & Listing Optimization",
@@ -111,8 +117,8 @@ const servicesData = [
       "SEO-Driven Titles & Tags (Rank #1 Strategy)",
       "High-Conversion Copywriting",
       "Competitor Pricing Analysis",
-      "Shop Branding & Policy Architecture"
-    ]
+      "Shop Branding & Policy Architecture",
+    ],
   },
   {
     title: "Digital Growth & Marketing",
@@ -121,8 +127,8 @@ const servicesData = [
     features: [
       "Performance Marketing (Google/Meta Ads)",
       "Technical & Local SEO (Map Pack)",
-      "Content Strategy & Traffic Growth"
-    ]
+      "Content Strategy & Traffic Growth",
+    ],
   },
   {
     title: "Creative & Brand Identity",
@@ -132,8 +138,8 @@ const servicesData = [
       "Brand Systems (Logo, Typography, Brand Books)",
       "Marketing Collateral & Menus",
       "Social Media Creative",
-      "UI/UX Prototyping (Figma)"
-    ]
+      "UI/UX Prototyping (Figma)",
+    ],
   },
   {
     title: "Automation & AI",
@@ -142,8 +148,8 @@ const servicesData = [
     features: [
       "Workflow Automation (Zapier/Make)",
       "Custom AI Agents (Support/Cybersecurity)",
-      "Business Logic Integration"
-    ]
+      "Business Logic Integration",
+    ],
   },
   {
     title: "Backend & Infrastructure",
@@ -152,22 +158,23 @@ const servicesData = [
     features: [
       "API Integration (Shipping, SMS, CRM)",
       "Database Design (SQL/NoSQL)",
-      "Linux VPS Security & Hosting Migration"
-    ]
-  }
+      "Linux VPS Security & Hosting Migration",
+    ],
+  },
 ];
 
 const aboutData = {
   headline: "We Are The Architects of The Digital Future.",
-  story_text: "Codaptive is not a freelancer. We are a collective of engineering logic and creative chaos. Born from the belief that templates kill ambition, we build bespoke digital ecosystems that scale with your vision.",
+  story_text:
+    "Codaptive Solutions is not a freelancer. We are a collective of engineering logic and creative chaos. Born from the belief that templates kill ambition, we build bespoke digital ecosystems that scale with your vision.",
   mission_statement: "To delete the gap between 'Idea' and 'Execution' for the world's most ambitious brands.",
-  image_url: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80"
+  image_url: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80",
 };
 
 const socialsData = [
   { platform_name: "LinkedIn", url: "#", icon_name: "Linkedin", is_active: true },
   { platform_name: "GitHub", url: "#", icon_name: "Github", is_active: true },
-  { platform_name: "Twitter", url: "#", icon_name: "Twitter", is_active: true }
+  { platform_name: "Twitter", url: "#", icon_name: "Twitter", is_active: true },
 ];
 
 const teamData = [
@@ -184,35 +191,40 @@ const teamData = [
     bio: "Brand strategist and UI/UX specialist. Transforms complex ideas into intuitive, beautiful experiences.",
     image_url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80",
     is_visible: true,
-  }
+  },
 ];
 
-const testimonialsData: { client_name: string; company_name: string; quote: string; status: "approved" | "pending" }[] = [
-  {
-    client_name: "Rajesh Gupta",
-    company_name: "Woodzire",
-    quote: "Codaptive transformed our entire e-commerce operation. The inventory automation alone saved us 20+ hours weekly. Absolutely phenomenal work.",
-    status: "approved",
-  },
-  {
-    client_name: "Sarah Mitchell",
-    company_name: "Clouds Trail",
-    quote: "Working with Codaptive was unlike any agency experience. They didn't just build our platform—they engineered our future.",
-    status: "approved",
-  },
-  {
-    client_name: "Amit Patel",
-    company_name: "JP Jewellers",
-    quote: "From concept to launch in 3 weeks. The attention to detail and understanding of our local market was impressive.",
-    status: "approved",
-  }
-];
+const testimonialsData: { client_name: string; company_name: string; quote: string; status: "approved" | "pending" }[] =
+  [
+    {
+      client_name: "Rajesh Gupta",
+      company_name: "Woodzire",
+      quote:
+        "Codaptive Solutions transformed our entire e-commerce operation. The inventory automation alone saved us 20+ hours weekly. Absolutely phenomenal work.",
+      status: "approved",
+    },
+    {
+      client_name: "Sarah Mitchell",
+      company_name: "Clouds Trail",
+      quote:
+        "Working with Codaptive Solutions was unlike any agency experience. They didn't just build our platform—they engineered our future.",
+      status: "approved",
+    },
+    {
+      client_name: "Amit Patel",
+      company_name: "JP Jewellers",
+      quote:
+        "From concept to launch in 3 weeks. The attention to detail and understanding of our local market was impressive.",
+      status: "approved",
+    },
+  ];
 
 const blogsData = [
   {
     title: "Why Templates Are Killing Your Conversion Rate",
     slug: "why-templates-are-killing-your-conversion-rate",
-    excerpt: "Generic templates might seem cost-effective, but they're silently destroying your brand's unique value proposition and costing you conversions.",
+    excerpt:
+      "Generic templates might seem cost-effective, but they're silently destroying your brand's unique value proposition and costing you conversions.",
     content: `<p>In the race to launch quickly, many businesses reach for pre-built templates. The logic seems sound: why reinvent the wheel when you can get a "professional" design for $49?</p>
     <p>But here's the uncomfortable truth: <strong>templates are conversion killers</strong>.</p>
     <h2>The Template Trap</h2>
@@ -222,19 +234,20 @@ const blogsData = [
     <h2>The Solution</h2>
     <p>Custom doesn't mean expensive or slow. With modern tools and AI-augmented workflows, we can deliver unique, high-converting designs in the same timeframe as template customization.</p>`,
     cover_image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80",
-    author: "Codaptive Team",
+    author: "Codaptive Solutions Team",
     is_published: true,
     published_at: new Date().toISOString(),
   },
   {
     title: "The Future of Agentic Coding: How We Build Faster",
     slug: "future-of-agentic-coding-how-we-build-faster",
-    excerpt: "AI isn't replacing developers—it's supercharging them. Here's how we leverage agentic workflows to deliver 10x faster without sacrificing quality.",
+    excerpt:
+      "AI isn't replacing developers—it's supercharging them. Here's how we leverage agentic workflows to deliver 10x faster without sacrificing quality.",
     content: `<p>The development landscape has fundamentally shifted. AI agents aren't just autocomplete tools anymore—they're collaborative partners in the creative process.</p>
     <h2>What is Agentic Coding?</h2>
     <p>Agentic coding refers to AI systems that can take high-level instructions and autonomously execute multi-step development tasks. Unlike simple code completion, these agents understand context, make decisions, and iterate on their own work.</p>
     <h2>Our Workflow</h2>
-    <p>At Codaptive, we've integrated AI agents into every phase of development:</p>
+    <p>At Codaptive Solutions, we've integrated AI agents into every phase of development:</p>
     <ul>
     <li><strong>Planning:</strong> AI helps analyze requirements and suggest architectures</li>
     <li><strong>Development:</strong> Pair programming with AI accelerates feature delivery</li>
@@ -244,14 +257,15 @@ const blogsData = [
     <h2>The Results</h2>
     <p>Projects that once took 3 months now ship in 3 weeks. Not because we're cutting corners, but because AI handles the repetitive work while we focus on architecture and innovation.</p>`,
     cover_image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80",
-    author: "Codaptive Team",
+    author: "Codaptive Solutions Team",
     is_published: true,
     published_at: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
     title: "E-Commerce SEO: The 'Indian Delhi Darbar' Case Study",
     slug: "ecommerce-seo-indian-delhi-darbar-case-study",
-    excerpt: "How we helped a local restaurant chain achieve 340% organic traffic growth through technical SEO and local optimization strategies.",
+    excerpt:
+      "How we helped a local restaurant chain achieve 340% organic traffic growth through technical SEO and local optimization strategies.",
     content: `<p>When Indian Delhi Darbar approached us, they were invisible online. Despite having 4 locations and excellent reviews, they weren't appearing in local search results.</p>
     <h2>The Challenge</h2>
     <p>The restaurant had a basic website with no SEO foundation. No structured data, no local optimization, and loading times that would make Google weep.</p>
@@ -270,10 +284,10 @@ const blogsData = [
     <li>4.8 average rating with 2x more reviews</li>
     </ul>`,
     cover_image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80",
-    author: "Codaptive Team",
+    author: "Codaptive Solutions Team",
     is_published: true,
     published_at: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
-  }
+  },
 ];
 
 const AdminDashboard = () => {
@@ -315,16 +329,12 @@ const AdminDashboard = () => {
 
     try {
       // Insert projects
-      const { error: projectsError } = await supabase
-        .from("projects")
-        .insert(portfolioData);
+      const { error: projectsError } = await supabase.from("projects").insert(portfolioData);
 
       if (projectsError) throw projectsError;
 
       // Insert services
-      const { error: servicesError } = await supabase
-        .from("services")
-        .insert(servicesData);
+      const { error: servicesError } = await supabase.from("services").insert(servicesData);
 
       if (servicesError) throw servicesError;
 
@@ -355,7 +365,9 @@ const AdminDashboard = () => {
       return;
     }
 
-    if (!confirm("⚠️ WARNING: This will DELETE all existing projects and services, then inject fresh data. Continue?")) {
+    if (
+      !confirm("⚠️ WARNING: This will DELETE all existing projects and services, then inject fresh data. Continue?")
+    ) {
       return;
     }
 
@@ -363,15 +375,16 @@ const AdminDashboard = () => {
 
     try {
       // Clear existing data
-      const [deleteProjects, deleteServices, deleteAbout, deleteSocials, deleteTeam, deleteTestimonials, deleteBlogs] = await Promise.all([
-        supabase.from("projects").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
-        supabase.from("services").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
-        supabase.from("about_page").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
-        supabase.from("social_links").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
-        supabase.from("team_members").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
-        supabase.from("testimonials").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
-        supabase.from("blogs").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
-      ]);
+      const [deleteProjects, deleteServices, deleteAbout, deleteSocials, deleteTeam, deleteTestimonials, deleteBlogs] =
+        await Promise.all([
+          supabase.from("projects").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+          supabase.from("services").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+          supabase.from("about_page").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+          supabase.from("social_links").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+          supabase.from("team_members").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+          supabase.from("testimonials").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+          supabase.from("blogs").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+        ]);
 
       if (deleteProjects.error) throw deleteProjects.error;
       if (deleteServices.error) throw deleteServices.error;
@@ -382,15 +395,16 @@ const AdminDashboard = () => {
       if (deleteBlogs.error) throw deleteBlogs.error;
 
       // Insert fresh data
-      const [insertProjects, insertServices, insertAbout, insertSocials, insertTeam, insertTestimonials, insertBlogs] = await Promise.all([
-        supabase.from("projects").insert(portfolioData),
-        supabase.from("services").insert(servicesData),
-        supabase.from("about_page").insert(aboutData),
-        supabase.from("social_links").insert(socialsData),
-        supabase.from("team_members").insert(teamData),
-        supabase.from("testimonials").insert(testimonialsData),
-        supabase.from("blogs").insert(blogsData),
-      ]);
+      const [insertProjects, insertServices, insertAbout, insertSocials, insertTeam, insertTestimonials, insertBlogs] =
+        await Promise.all([
+          supabase.from("projects").insert(portfolioData),
+          supabase.from("services").insert(servicesData),
+          supabase.from("about_page").insert(aboutData),
+          supabase.from("social_links").insert(socialsData),
+          supabase.from("team_members").insert(teamData),
+          supabase.from("testimonials").insert(testimonialsData),
+          supabase.from("blogs").insert(blogsData),
+        ]);
 
       if (insertProjects.error) throw insertProjects.error;
       if (insertServices.error) throw insertServices.error;
@@ -435,10 +449,7 @@ const AdminDashboard = () => {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         {statCards.map((stat) => (
-          <div
-            key={stat.label}
-            className="p-6 rounded-xl bg-card border border-border"
-          >
+          <div key={stat.label} className="p-6 rounded-xl bg-card border border-border">
             <div className="flex items-center justify-between mb-4">
               <stat.icon className={`w-8 h-8 ${stat.color}`} />
               <span className="text-3xl font-bold text-foreground">{stat.value}</span>
@@ -456,9 +467,7 @@ const AdminDashboard = () => {
               <Zap className="w-6 h-6 text-primary" />
             </div>
             <div className="flex-1">
-              <h3 className="font-heading text-lg font-semibold text-foreground mb-2">
-                Initialize Database
-              </h3>
+              <h3 className="font-heading text-lg font-semibold text-foreground mb-2">Initialize Database</h3>
               <p className="text-muted-foreground text-sm mb-4">
                 Your database is empty. Click below to seed it with 8 portfolio projects and 4 services.
               </p>
@@ -469,11 +478,7 @@ const AdminDashboard = () => {
               >
                 {seeding ? "Seeding..." : "Seed Initial Data"}
               </Button>
-              {!isAdmin && (
-                <p className="text-yellow-500 text-xs mt-2">
-                  You need admin privileges to seed data.
-                </p>
-              )}
+              {!isAdmin && <p className="text-yellow-500 text-xs mt-2">You need admin privileges to seed data.</p>}
             </div>
           </div>
         </div>
@@ -481,9 +486,7 @@ const AdminDashboard = () => {
 
       {/* Quick Actions */}
       <div className="p-6 rounded-xl bg-card border border-border mb-8">
-        <h3 className="font-heading text-lg font-semibold text-foreground mb-4">
-          Quick Actions
-        </h3>
+        <h3 className="font-heading text-lg font-semibold text-foreground mb-4">Quick Actions</h3>
         <div className="flex flex-wrap gap-4">
           <a
             href="/admin/projects"
@@ -513,9 +516,7 @@ const AdminDashboard = () => {
             <AlertTriangle className="w-6 h-6 text-destructive" />
           </div>
           <div className="flex-1">
-            <h3 className="font-heading text-lg font-semibold text-foreground mb-2">
-              System Maintenance
-            </h3>
+            <h3 className="font-heading text-lg font-semibold text-foreground mb-2">System Maintenance</h3>
             <p className="text-muted-foreground text-sm mb-4">
               Danger zone. Use these tools to reset and reinitialize your database with fresh portfolio data.
             </p>
@@ -538,9 +539,7 @@ const AdminDashboard = () => {
               )}
             </Button>
             {!isAdmin && (
-              <p className="text-yellow-500 text-xs mt-2">
-                You need admin privileges to perform this action.
-              </p>
+              <p className="text-yellow-500 text-xs mt-2">You need admin privileges to perform this action.</p>
             )}
           </div>
         </div>
