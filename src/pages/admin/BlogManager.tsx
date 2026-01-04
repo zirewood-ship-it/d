@@ -35,7 +35,7 @@ const BlogManager = () => {
     excerpt: "",
     content: "",
     cover_image: "",
-    author: "Codaptive Team",
+    author: "Codaptive Solutions Team",
     published_at: null,
     is_published: false,
   };
@@ -47,10 +47,7 @@ const BlogManager = () => {
   }, []);
 
   const fetchBlogs = async () => {
-    const { data, error } = await supabase
-      .from("blogs")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("blogs").select("*").order("created_at", { ascending: false });
 
     if (!error && data) {
       setBlogs(data);
@@ -88,16 +85,12 @@ const BlogManager = () => {
     try {
       const dataToSave = {
         ...formData,
-        published_at: formData.is_published && !formData.published_at 
-          ? new Date().toISOString() 
-          : formData.published_at,
+        published_at:
+          formData.is_published && !formData.published_at ? new Date().toISOString() : formData.published_at,
       };
 
       if (editingBlog) {
-        const { error } = await supabase
-          .from("blogs")
-          .update(dataToSave)
-          .eq("id", editingBlog.id);
+        const { error } = await supabase.from("blogs").update(dataToSave).eq("id", editingBlog.id);
 
         if (error) throw error;
         toast({ title: "Blog updated successfully" });
@@ -124,7 +117,7 @@ const BlogManager = () => {
       excerpt: blog.excerpt || "",
       content: blog.content || "",
       cover_image: blog.cover_image || "",
-      author: blog.author || "Codaptive Team",
+      author: blog.author || "Codaptive Solutions Team",
       published_at: blog.published_at,
       is_published: blog.is_published,
     });
@@ -148,9 +141,9 @@ const BlogManager = () => {
     try {
       const { error } = await supabase
         .from("blogs")
-        .update({ 
+        .update({
           is_published: !blog.is_published,
-          published_at: !blog.is_published ? new Date().toISOString() : blog.published_at
+          published_at: !blog.is_published ? new Date().toISOString() : blog.published_at,
         })
         .eq("id", blog.id);
 
@@ -196,10 +189,8 @@ const BlogManager = () => {
       {/* Create/Edit Form */}
       {(isCreating || editingBlog) && (
         <div className="mb-8 p-6 rounded-xl bg-card border border-border">
-          <h2 className="font-heading text-xl font-semibold mb-4">
-            {editingBlog ? "Edit Post" : "New Post"}
-          </h2>
-          
+          <h2 className="font-heading text-xl font-semibold mb-4">{editingBlog ? "Edit Post" : "New Post"}</h2>
+
           <div className="space-y-4">
             <div>
               <Label htmlFor="title">Title</Label>
@@ -273,9 +264,7 @@ const BlogManager = () => {
             </div>
 
             <div className="flex gap-2">
-              <Button onClick={handleSave}>
-                {editingBlog ? "Update" : "Create"}
-              </Button>
+              <Button onClick={handleSave}>{editingBlog ? "Update" : "Create"}</Button>
               <Button variant="outline" onClick={cancelEdit}>
                 Cancel
               </Button>
@@ -287,23 +276,14 @@ const BlogManager = () => {
       {/* Blog List */}
       <div className="space-y-4">
         {blogs.map((blog) => (
-          <div
-            key={blog.id}
-            className="p-4 rounded-xl bg-card border border-border flex items-center justify-between"
-          >
+          <div key={blog.id} className="p-4 rounded-xl bg-card border border-border flex items-center justify-between">
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <h3 className="font-heading text-lg font-semibold text-foreground">
-                  {blog.title}
-                </h3>
+                <h3 className="font-heading text-lg font-semibold text-foreground">{blog.title}</h3>
                 {blog.is_published ? (
-                  <span className="px-2 py-0.5 text-xs rounded bg-emerald-500/10 text-emerald-500">
-                    Published
-                  </span>
+                  <span className="px-2 py-0.5 text-xs rounded bg-emerald-500/10 text-emerald-500">Published</span>
                 ) : (
-                  <span className="px-2 py-0.5 text-xs rounded bg-muted text-muted-foreground">
-                    Draft
-                  </span>
+                  <span className="px-2 py-0.5 text-xs rounded bg-muted text-muted-foreground">Draft</span>
                 )}
               </div>
               <p className="text-sm text-muted-foreground">/blog/{blog.slug}</p>
@@ -316,17 +296,9 @@ const BlogManager = () => {
                 onClick={() => togglePublished(blog)}
                 title={blog.is_published ? "Unpublish" : "Publish"}
               >
-                {blog.is_published ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
+                {blog.is_published ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleEdit(blog)}
-              >
+              <Button variant="ghost" size="sm" onClick={() => handleEdit(blog)}>
                 <Pencil className="w-4 h-4" />
               </Button>
               <Button
