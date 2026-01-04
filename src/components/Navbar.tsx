@@ -42,7 +42,7 @@ const Navbar = () => {
     { name: "Contact", href: "/#contact", isRoute: false },
   ];
 
-  const handleNavClick = (link: typeof navLinks[0]) => {
+  const handleNavClick = (link: (typeof navLinks)[0]) => {
     if (link.isRoute) {
       navigate(link.href);
     } else {
@@ -63,7 +63,7 @@ const Navbar = () => {
 
   const drawerVariants = {
     hidden: { x: "100%" },
-    visible: { 
+    visible: {
       x: 0,
       transition: {
         type: "spring" as const,
@@ -71,28 +71,28 @@ const Navbar = () => {
         damping: 30,
         staggerChildren: 0.05,
         delayChildren: 0.1,
-      }
+      },
     },
-    exit: { 
+    exit: {
       x: "100%",
       transition: {
         type: "spring" as const,
         stiffness: 400,
         damping: 40,
-      }
+      },
     },
   };
 
   const menuItemVariants = {
     hidden: { opacity: 0, x: 20 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       x: 0,
       transition: {
         type: "spring" as const,
         stiffness: 300,
         damping: 24,
-      }
+      },
     },
   };
 
@@ -105,18 +105,18 @@ const Navbar = () => {
       <div className="container mx-auto px-6 flex items-center justify-between relative">
         {/* Mobile: Empty spacer for centering */}
         <div className="md:hidden w-10" />
-        
+
         <Link to="/" className="flex items-center md:mr-auto" aria-label="Go to homepage">
           {/* Dark theme logo */}
-          <img 
+          <img
             src={logoDark}
-            alt="Codaptive - Go to homepage"
+            alt="Codaptive Solutions - Go to homepage"
             className="h-20 w-auto dark:block hidden object-contain"
           />
           {/* Light theme logo */}
-          <img 
+          <img
             src={logoLight}
-            alt="Codaptive - Go to homepage"
+            alt="Codaptive Solutions - Go to homepage"
             className="h-20 w-auto dark:hidden block object-contain"
           />
         </Link>
@@ -133,7 +133,7 @@ const Navbar = () => {
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
             </button>
           ))}
-          
+
           {/* Contact Links */}
           <a
             href="https://wa.me/917409200341"
@@ -151,10 +151,10 @@ const Navbar = () => {
           >
             <Mail className="w-4 h-4" />
           </a>
-          
+
           <NetworkStatusIndicator />
           <ThemeToggle />
-          
+
           <button
             onClick={() => handleNavClick({ name: "Contact", href: "/#contact", isRoute: false })}
             className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-all duration-500 glow-card"
@@ -255,7 +255,7 @@ const Navbar = () => {
               </nav>
 
               {/* Contact Section */}
-              <motion.div 
+              <motion.div
                 variants={menuItemVariants}
                 className="absolute bottom-0 left-0 right-0 p-6 border-t border-border/50 bg-card/50 backdrop-blur-sm"
               >
