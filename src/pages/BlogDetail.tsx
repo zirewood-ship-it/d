@@ -96,16 +96,11 @@ const BlogDetail = () => {
           <Navbar />
           <main className="pt-24 pb-16">
             <div className="container mx-auto px-6 text-center">
-              <h1 className="font-heading text-3xl font-bold text-foreground mb-4">
-                Blog Post Not Found
-              </h1>
+              <h1 className="font-heading text-3xl font-bold text-foreground mb-4">Blog Post Not Found</h1>
               <p className="text-muted-foreground mb-8">
                 The post you're looking for doesn't exist or has been removed.
               </p>
-              <Link
-                to="/blog"
-                className="inline-flex items-center gap-2 text-primary hover:underline"
-              >
+              <Link to="/blog" className="inline-flex items-center gap-2 text-primary hover:underline">
                 <ArrowLeft className="w-4 h-4" />
                 Back to Blog
               </Link>
@@ -121,7 +116,7 @@ const BlogDetail = () => {
     <>
       <SEO
         title={blog.title}
-        description={blog.excerpt || `Read ${blog.title} on the Codaptive blog.`}
+        description={blog.excerpt || `Read ${blog.title} on the Codaptive Solutions blog.`}
         canonical={`/blog/${blog.slug}`}
         image={blog.cover_image || undefined}
         type="article"
@@ -134,11 +129,7 @@ const BlogDetail = () => {
         <main className="pt-24 pb-16">
           <article className="container mx-auto px-6 max-w-3xl">
             {/* Back Link */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4 }}
-            >
+            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}>
               <Link
                 to="/blog"
                 className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-8"
@@ -156,11 +147,7 @@ const BlogDetail = () => {
                 transition={{ duration: 0.5 }}
                 className="rounded-xl overflow-hidden mb-8 aspect-video"
               >
-                <img
-                  src={blog.cover_image}
-                  alt={blog.title}
-                  className="w-full h-full object-cover"
-                />
+                <img src={blog.cover_image} alt={blog.title} className="w-full h-full object-cover" />
               </motion.div>
             )}
 
