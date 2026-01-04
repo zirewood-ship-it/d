@@ -47,7 +47,7 @@ const Footer = () => {
       : [
           { id: "1", platform_name: "GitHub", url: "#", icon_name: "Github", is_active: true },
           { id: "2", platform_name: "LinkedIn", url: "#", icon_name: "Linkedin", is_active: true },
-          { id: "3", platform_name: "Twitter", url: "#", icon_name: "Twitter", is_active: true },
+          { id: "3", platform_name: "Instagram", url: "#", icon_name: "Instagram", is_active: true },
         ];
 
   return (
