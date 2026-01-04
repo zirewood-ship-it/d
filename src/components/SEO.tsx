@@ -10,9 +10,10 @@ interface SEOProps {
   author?: string;
 }
 
-const SITE_NAME = "Codaptive";
+const SITE_NAME = "Codaptive Solutions";
 const DEFAULT_TITLE = "Elite Digital Product Agency & AI Architecture";
-const DEFAULT_DESCRIPTION = "We build high-performance React systems, AI Agents, and 3D web experiences for ambitious brands. Based in India, serving the world.";
+const DEFAULT_DESCRIPTION =
+  "We build high-performance React systems, AI Agents, and 3D web experiences for ambitious brands. Based in India, serving the world.";
 const DEFAULT_IMAGE = "https://codaptive.online/og-image.png";
 const SITE_URL = "https://codaptive.online";
 
@@ -32,21 +33,18 @@ const SEO = ({
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
-    "name": "Codaptive",
-    "image": `${SITE_URL}/logo.png`,
-    "url": SITE_URL,
-    "telephone": "+917409200341",
-    "email": "codaptive@zohomail.in",
-    "address": {
+    name: "Codaptive Solutions",
+    image: `${SITE_URL}/logo.png`,
+    url: SITE_URL,
+    telephone: "+917409200341",
+    email: "codaptive@zohomail.in",
+    address: {
       "@type": "PostalAddress",
-      "addressLocality": "Delhi",
-      "addressCountry": "IN"
+      addressLocality: "Delhi",
+      addressCountry: "IN",
     },
-    "priceRange": "$$$",
-    "sameAs": [
-      "https://twitter.com/codaptive",
-      "https://linkedin.com/company/codaptive"
-    ]
+    priceRange: "$$$",
+    sameAs: ["https://twitter.com/codaptive", "https://linkedin.com/company/codaptive"],
   };
 
   return (
@@ -73,17 +71,11 @@ const SEO = ({
       <meta name="twitter:image" content={image} />
 
       {/* Article specific */}
-      {type === "article" && publishedTime && (
-        <meta property="article:published_time" content={publishedTime} />
-      )}
-      {type === "article" && author && (
-        <meta property="article:author" content={author} />
-      )}
+      {type === "article" && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+      {type === "article" && author && <meta property="article:author" content={author} />}
 
       {/* Structured Data */}
-      <script type="application/ld+json">
-        {JSON.stringify(structuredData)}
-      </script>
+      <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
     </Helmet>
   );
 };
