@@ -11,14 +11,7 @@ interface ProjectCardProps {
   description?: string;
 }
 
-const ProjectCard3D = ({
-  title,
-  category,
-  imageUrl,
-  projectLink,
-  techStack,
-  description,
-}: ProjectCardProps) => {
+const ProjectCard3D = ({ title, category, imageUrl, projectLink, techStack, description }: ProjectCardProps) => {
   const [isFlipped, setIsFlipped] = useState(false);
 
   return (
@@ -43,24 +36,15 @@ const ProjectCard3D = ({
           style={{ backfaceVisibility: "hidden" }}
         >
           {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={title}
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
+            <img src={imageUrl} alt={title} className="w-full h-full object-cover" loading="lazy" />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-              <span className="font-heading text-2xl font-bold text-foreground/50">
-                {title}
-              </span>
+              <span className="font-heading text-2xl font-bold text-foreground/50">{title}</span>
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
           <div className="absolute bottom-4 left-4 right-4">
-            <h3 className="font-heading text-xl font-bold text-foreground mb-1">
-              {title}
-            </h3>
+            <h3 className="font-heading text-xl font-bold text-foreground mb-1">{title}</h3>
             <p className="text-sm text-muted-foreground font-mono">{category}</p>
           </div>
         </div>
@@ -74,9 +58,7 @@ const ProjectCard3D = ({
           }}
         >
           <div>
-            <span className="text-xs font-mono text-accent uppercase tracking-wider mb-2 block">
-              {">"} Tech Stack
-            </span>
+            <span className="text-xs font-mono text-accent uppercase tracking-wider mb-2 block">{">"} Tech Stack</span>
             <div className="flex flex-wrap gap-2 mb-4">
               {techStack.map((tech, index) => (
                 <span
@@ -93,9 +75,7 @@ const ProjectCard3D = ({
                 <span className="text-xs font-mono text-accent uppercase tracking-wider mb-2 block">
                   {">"} Key Mechanics
                 </span>
-                <p className="text-sm text-slate-300 muted-text leading-relaxed">
-                  {description}
-                </p>
+                <p className="text-sm text-slate-300 muted-text leading-relaxed">{description}</p>
               </>
             )}
           </div>
@@ -108,7 +88,7 @@ const ProjectCard3D = ({
             >
               <a href={projectLink} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="w-4 h-4 mr-2" />
-                Visit Project
+                Visit Project/Book Demo
               </a>
             </Button>
           )}
