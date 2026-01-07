@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ExternalLink, Calendar } from "lucide-react";
 import { Button } from "./ui/button";
 
 interface ProjectCardProps {
@@ -13,6 +14,58 @@ interface ProjectCardProps {
 
 const ProjectCard3D = ({ title, category, imageUrl, projectLink, techStack, description }: ProjectCardProps) => {
   const [isFlipped, setIsFlipped] = useState(false);
+  const navigate = useNavigate();
+
+  // Check if this is an internal demo link or contact link
+  const isInternalLink = projectLink?.startsWith("/") || projectLink?.startsWith("#");
+  const isDemoLink = projectLink?.startsWith("/demo");
+  const isContactLink = projectLink?.includes("#contact") || projectLink?.includes("/#contact");
+
+  const handleLinkClick = (e: React.MouseEvent) => {
+    if (isInternalLink) {
+      e.preventDefault();
+      
+      if (isContactLink) {
+        // Smooth scroll to contact section
+        const contactSection = document.getElementById("contact");
+        if (contactSection) {
+          contactSection.scrollIntoView({ behavior: "smooth" });
+        } else {
+          // Navigate to home with scroll state
+          navigate("/", { state: { scrollTo: "contact" } });
+        }
+      } else if (isDemoLink) {
+        navigate(projectLink || "/demo");
+      } else if (projectLink) {
+        navigate(projectLink);
+      }
+    }
+  };
+
+  const getButtonContent = () => {
+    if (isDemoLink) {
+      return (
+        <>
+          <Calendar className="w-4 h-4 mr-2" />
+          Book Demo
+        </>
+      );
+    }
+    if (isContactLink) {
+      return (
+        <>
+          <Calendar className="w-4 h-4 mr-2" />
+          Get in Touch
+        </>
+      );
+    }
+    return (
+      <>
+        <ExternalLink className="w-4 h-4 mr-2" />
+        Visit Project
+      </>
+    );
+  };
 
   return (
     <div
@@ -49,7 +102,7 @@ const ProjectCard3D = ({ title, category, imageUrl, projectLink, techStack, desc
           </div>
         </div>
 
-        {/* Back - Solid Color Surface with Details (No backdrop-blur for performance) */}
+        {/* Back - Solid Color Surface with Details */}
         <div
           className="absolute inset-0 rounded-xl bg-slate-900 border border-primary/30 p-6 flex flex-col justify-between project-card-back"
           style={{
@@ -84,12 +137,18 @@ const ProjectCard3D = ({ title, category, imageUrl, projectLink, techStack, desc
             <Button
               variant="outline"
               className="w-full mt-4 bg-white/10 border-white/30 text-white hover:bg-white hover:text-slate-900 hover:border-white transition-all duration-300"
-              asChild
+              onClick={handleLinkClick}
+              asChild={!isInternalLink}
             >
-              <a href={projectLink} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="w-4 h-4 mr-2" />
-                Visit Project/Book Demo
-              </a>
+              {isInternalLink ? (
+                <span className="flex items-center justify-center">
+                  {getButtonContent()}
+                </span>
+              ) : (
+                <a href={projectLink} target="_blank" rel="noopener noreferrer">
+                  {getButtonContent()}
+                </a>
+              )}
             </Button>
           )}
         </div>

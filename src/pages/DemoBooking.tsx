@@ -1,12 +1,16 @@
 import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { format, addDays, isBefore, startOfDay } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Terminal, Calendar, CheckCircle, Clock, AlertCircle, Check, Loader2, ArrowLeft } from "lucide-react";
+import { Terminal, Calendar, CheckCircle, Clock, AlertCircle, Check, Loader2, ArrowLeft, CalendarIcon } from "lucide-react";
 import { z } from "zod";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -20,10 +24,17 @@ const demoSchema = z.object({
   email: z.string().trim().email("Please enter a valid email").max(255, "Email is too long"),
   phone: z.string().trim().min(10, "Phone number must be at least 10 digits").max(20, "Phone number is too long"),
   company: z.string().trim().max(100, "Company name is too long").optional(),
+  preferredDate: z.date().optional(),
+  preferredTime: z.string().optional(),
   message: z.string().trim().min(10, "Message must be at least 10 characters").max(1000, "Message must be less than 1000 characters"),
 });
 
-type FormField = "name" | "email" | "phone" | "company" | "message";
+const TIME_SLOTS = [
+  "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM",
+  "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"
+];
+
+type FormField = "name" | "email" | "phone" | "company" | "message" | "preferredDate" | "preferredTime";
 type FieldErrors = Partial<Record<FormField, string>>;
 type FieldTouched = Partial<Record<FormField, boolean>>;
 type SubmitState = "idle" | "processing" | "success" | "rate-limited";
@@ -106,11 +117,14 @@ const DemoBooking = () => {
     email: "",
     phone: "",
     company: "",
+    preferredDate: undefined as Date | undefined,
+    preferredTime: "",
     message: projectName ? `I'm interested in a demo for ${projectName}. ` : "",
   });
   const [touched, setTouched] = useState<FieldTouched>({});
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [rateLimitCountdown, setRateLimitCountdown] = useState(0);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
 
   const errors = useMemo<FieldErrors>(() => {
     const result: FieldErrors = {};
@@ -185,13 +199,21 @@ const DemoBooking = () => {
     setSubmitState("processing");
 
     try {
+      const preferredDateTime = formData.preferredDate 
+        ? `${format(formData.preferredDate, "PPP")}${formData.preferredTime ? ` at ${formData.preferredTime}` : ""}`
+        : null;
+      
+      const messageWithDateTime = preferredDateTime 
+        ? `${formData.message.trim()}\n\nPreferred Demo Time: ${preferredDateTime}`
+        : formData.message.trim();
+
       const contactData = {
         name: formData.name.trim(),
         email: formData.email.trim(),
         phone_number: formData.phone.trim(),
         project_type: `Demo Request${projectName ? ` - ${projectName}` : ""}`,
         budget: formData.company.trim() || null,
-        message: formData.message.trim(),
+        message: messageWithDateTime,
       };
 
       const { error } = await supabase.from("contacts").insert(contactData);
@@ -228,6 +250,8 @@ const DemoBooking = () => {
           email: "",
           phone: "",
           company: "",
+          preferredDate: undefined,
+          preferredTime: "",
           message: "",
         });
         setTouched({});
@@ -465,6 +489,65 @@ const DemoBooking = () => {
                         </ValidatedInput>
                       </div>
 
+                      {/* Date & Time Picker */}
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-foreground">
+                            Preferred Date (Optional)
+                          </label>
+                          <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                disabled={isFormDisabled}
+                                className={cn(
+                                  "w-full justify-start text-left font-normal bg-surface border-border hover:bg-surface/80",
+                                  !formData.preferredDate && "text-muted-foreground"
+                                )}
+                              >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {formData.preferredDate ? format(formData.preferredDate, "PPP") : "Pick a date"}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                              <CalendarComponent
+                                mode="single"
+                                selected={formData.preferredDate}
+                                onSelect={(date) => {
+                                  setFormData({ ...formData, preferredDate: date });
+                                  setDatePickerOpen(false);
+                                }}
+                                disabled={(date) => isBefore(date, startOfDay(new Date())) || isBefore(addDays(new Date(), 30), date)}
+                                initialFocus
+                                className="p-3 pointer-events-auto"
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-foreground">
+                            Preferred Time (Optional)
+                          </label>
+                          <Select
+                            value={formData.preferredTime}
+                            onValueChange={(value) => setFormData({ ...formData, preferredTime: value })}
+                            disabled={isFormDisabled}
+                          >
+                            <SelectTrigger className="bg-surface border-border">
+                              <SelectValue placeholder="Select a time slot" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {TIME_SLOTS.map((slot) => (
+                                <SelectItem key={slot} value={slot}>
+                                  {slot}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
                       <ValidatedInput
                         label="Message"
                         required
@@ -473,7 +556,7 @@ const DemoBooking = () => {
                         valid={isFieldValid("message")}
                       >
                         <Textarea
-                          placeholder="Tell us about your requirements and preferred demo time..."
+                          placeholder="Tell us about your requirements..."
                           value={formData.message}
                           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                           onBlur={() => handleBlur("message")}
