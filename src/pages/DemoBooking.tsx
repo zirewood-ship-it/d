@@ -491,10 +491,7 @@ const DemoBooking = () => {
                       <Button
                         type="submit"
                         size="lg"
-                        className={cn(
-                          "w-full font-heading transition-all duration-300",
-                          submitState === "success" && "bg-accent hover:bg-accent"
-                        )}
+                        className="w-full font-heading transition-all duration-300"
                         disabled={isFormDisabled}
                       >
                         {getButtonContent()}
