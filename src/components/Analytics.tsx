@@ -11,7 +11,7 @@ import { useEffect } from "react";
 const Analytics = () => {
   useEffect(() => {
     // Google Analytics (GA4)
-    const GA_MEASUREMENT_ID = "G-TW9WJV3DZZ";
+    const GA_MEASUREMENT_ID = "G-QPEX10GLJD";
     
     if (GA_MEASUREMENT_ID) {
       // Load gtag.js
