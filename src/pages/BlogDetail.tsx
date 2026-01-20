@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import NoiseOverlay from "@/components/NoiseOverlay";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
+import AdUnit from "@/components/AdUnit";
 
 interface Blog {
   id: string;
@@ -198,6 +199,11 @@ const BlogDetail = () => {
                 <p className="text-muted-foreground">No content available.</p>
               )}
             </motion.div>
+
+            {/* Ad placement after blog content */}
+            <div className="mt-12 pt-8 border-t border-border">
+              <AdUnit format="horizontal" className="opacity-80" />
+            </div>
           </article>
         </main>
         <Footer />
