@@ -128,83 +128,115 @@ const BlogDetail = () => {
       <div className="min-h-screen bg-background transition-colors duration-500">
         <Navbar />
         <main className="pt-24 pb-16">
-          <article className="container mx-auto px-6 max-w-3xl">
-            {/* Back Link */}
-            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}>
-              <Link
-                to="/blog"
-                className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-8"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Blog
-              </Link>
-            </motion.div>
+        <div className="container mx-auto px-6">
+          <div className="flex flex-col lg:flex-row gap-8">
+            {/* Main Content */}
+            <article className="flex-1 max-w-3xl">
+              {/* Back Link */}
+              <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}>
+                <Link
+                  to="/blog"
+                  className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-8"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Blog
+                </Link>
+              </motion.div>
 
-            {/* Hero Image */}
-            {blog.cover_image && (
+              {/* Hero Image */}
+              {blog.cover_image && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5 }}
+                  className="rounded-xl overflow-hidden mb-8 aspect-video"
+                >
+                  <img src={blog.cover_image} alt={blog.title} className="w-full h-full object-cover" />
+                </motion.div>
+              )}
+
+              {/* Title & Meta */}
+              <motion.header
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="mb-8"
+              >
+                <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+                  {blog.title}
+                </h1>
+
+                <div className="flex flex-wrap items-center gap-4 text-muted-foreground">
+                  {blog.author && (
+                    <span className="flex items-center gap-2">
+                      <User className="w-4 h-4" />
+                      {blog.author}
+                    </span>
+                  )}
+                  {blog.published_at && (
+                    <span className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      {formatDate(blog.published_at)}
+                    </span>
+                  )}
+                  <span className="flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    {estimateReadTime(blog.content)}
+                  </span>
+                </div>
+              </motion.header>
+
+              {/* Content */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="rounded-xl overflow-hidden mb-8 aspect-video"
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="prose prose-lg dark:prose-invert max-w-none"
               >
-                <img src={blog.cover_image} alt={blog.title} className="w-full h-full object-cover" />
+                {blog.content ? (
+                  <div
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content) }}
+                    className="text-foreground leading-relaxed"
+                  />
+                ) : (
+                  <p className="text-muted-foreground">No content available.</p>
+                )}
               </motion.div>
-            )}
 
-            {/* Title & Meta */}
-            <motion.header
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="mb-8"
-            >
-              <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
-                {blog.title}
-              </h1>
-
-              <div className="flex flex-wrap items-center gap-4 text-muted-foreground">
-                {blog.author && (
-                  <span className="flex items-center gap-2">
-                    <User className="w-4 h-4" />
-                    {blog.author}
-                  </span>
-                )}
-                {blog.published_at && (
-                  <span className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
-                    {formatDate(blog.published_at)}
-                  </span>
-                )}
-                <span className="flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  {estimateReadTime(blog.content)}
-                </span>
+              {/* Ad placement after blog content */}
+              <div className="mt-12 pt-8 border-t border-border">
+                <AdUnit format="horizontal" className="opacity-80" />
               </div>
-            </motion.header>
+            </article>
 
-            {/* Content */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="prose prose-lg dark:prose-invert max-w-none"
-            >
-              {blog.content ? (
-                <div
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content) }}
-                  className="text-foreground leading-relaxed"
-                />
-              ) : (
-                <p className="text-muted-foreground">No content available.</p>
-              )}
-            </motion.div>
+            {/* Sidebar */}
+            <aside className="hidden lg:block w-[300px] flex-shrink-0">
+              <div className="sticky top-28 space-y-6">
+                {/* Sidebar Ad 1 */}
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 0.3 }}
+                  className="rounded-xl border border-border bg-card/50 p-4"
+                >
+                  <p className="text-xs text-muted-foreground mb-3 uppercase tracking-wider">Sponsored</p>
+                  <AdUnit format="rectangle" className="opacity-90" />
+                </motion.div>
 
-            {/* Ad placement after blog content */}
-            <div className="mt-12 pt-8 border-t border-border">
-              <AdUnit format="horizontal" className="opacity-80" />
-            </div>
-          </article>
+                {/* Sidebar Ad 2 */}
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 0.4 }}
+                  className="rounded-xl border border-border bg-card/50 p-4"
+                >
+                  <p className="text-xs text-muted-foreground mb-3 uppercase tracking-wider">Advertisement</p>
+                  <AdUnit format="rectangle" className="opacity-90" />
+                </motion.div>
+              </div>
+            </aside>
+          </div>
+        </div>
         </main>
         <Footer />
         <ScrollToTop />
