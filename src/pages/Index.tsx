@@ -13,6 +13,7 @@ import NoiseOverlay from "@/components/NoiseOverlay";
 import MouseFollower from "@/components/MouseFollower";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
+import AdUnit from "@/components/AdUnit";
 
 const Index = () => {
   const location = useLocation();
@@ -40,8 +41,20 @@ const Index = () => {
         <main className="bg-background transition-colors duration-500 overflow-hidden">
           <Hero3D isLoaded={true} />
           <ServicesBento />
+          
+          {/* Ad placement after Services */}
+          <div className="container mx-auto px-4 max-w-4xl">
+            <AdUnit format="horizontal" className="my-8 opacity-80" />
+          </div>
+          
           <TechRadar />
           <Portfolio3D />
+          
+          {/* Ad placement after Portfolio */}
+          <div className="container mx-auto px-4 max-w-4xl">
+            <AdUnit format="horizontal" className="my-8 opacity-80" />
+          </div>
+          
           <TechStackMarquee />
           <TestimonialsCarousel />
           <Contact />
