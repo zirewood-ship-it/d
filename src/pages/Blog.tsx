@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import NoiseOverlay from "@/components/NoiseOverlay";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
+import AdUnit from "@/components/AdUnit";
 
 interface Blog {
   id: string;
@@ -150,6 +151,13 @@ const Blog = () => {
                     </Link>
                   </motion.article>
                 ))}
+              </div>
+            )}
+
+            {/* Ad placement after blog grid */}
+            {!loading && blogs.length > 0 && (
+              <div className="max-w-4xl mx-auto mt-12">
+                <AdUnit format="horizontal" className="opacity-80" />
               </div>
             )}
           </div>

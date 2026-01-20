@@ -8,6 +8,7 @@ import NoiseOverlay from "@/components/NoiseOverlay";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 import { supabase } from "@/integrations/supabase/client";
+import AdUnit from "@/components/AdUnit";
 
 interface AboutData {
   id: string;
@@ -212,6 +213,11 @@ const About = () => {
           </TiltCard>
         </div>
       </section>
+
+      {/* Ad placement before Team Section */}
+      <div className="container mx-auto px-6 max-w-4xl">
+        <AdUnit format="horizontal" className="my-8 opacity-80" />
+      </div>
 
       {/* Team Section */}
       <TeamSection />
