@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type AdType = "auto" | "horizontal" | "rectangle" | "in-article" | "fluid" | "autorelaxed";
 
@@ -9,7 +9,7 @@ interface AdUnitProps {
 
 declare global {
   interface Window {
-    adsbygoogle: unknown[];
+    adsbygoogle: any[];
   }
 }
 
@@ -47,27 +47,44 @@ const AD_CONFIG: Record<AdType, { slot: string; format: string; layout?: string;
     style: { display: "block" },
   },
 };
+
 const AdUnit = ({ type = "auto", className = "" }: AdUnitProps) => {
   const adRef = useRef<HTMLModElement>(null);
   const isAdLoaded = useRef(false);
+  const [isDev, setIsDev] = useState(false);
 
   const config = AD_CONFIG[type];
 
   useEffect(() => {
-    // Only load ad once
+    // Detect Localhost
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      setIsDev(true);
+    }
+
+    // Prevent double loading
     if (isAdLoaded.current) return;
 
     try {
-      // Push the ad
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-      isAdLoaded.current = true;
+      // Check if the script is loaded on the page
+      if (typeof window !== "undefined") {
+        // Push the ad request
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        isAdLoaded.current = true;
+      }
     } catch (error) {
       console.error("AdSense error:", error);
     }
   }, []);
 
   return (
-    <div className={`ad-container flex justify-center items-center py-4 ${className}`}>
+    <div className={`ad-container flex justify-center items-center py-4 my-4 ${className}`}>
+      {/* Dev Mode Placeholder */}
+      {isDev && (
+        <div className="absolute z-50 bg-yellow-100/10 border border-yellow-500 text-yellow-500 text-xs px-2 py-1 rounded">
+          AdSpace: {type} (Hidden on Localhost)
+        </div>
+      )}
+
       <ins
         ref={adRef}
         className="adsbygoogle"
