@@ -235,13 +235,36 @@ const BlogManager = () => {
             </div>
 
             <div>
-              <Label htmlFor="cover_image">Cover Image URL</Label>
-              <Input
-                id="cover_image"
-                value={formData.cover_image || ""}
-                onChange={(e) => setFormData({ ...formData, cover_image: e.target.value })}
-                placeholder="https://..."
-              />
+              <Label htmlFor="cover_image">Cover Image</Label>
+              <div className="flex flex-col gap-3">
+                <Input
+                  id="cover_image"
+                  type="file"
+                  accept="image/*"
+                  className="cursor-pointer"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      // 1. Create a local URL for immediate preview
+                      const previewUrl = URL.createObjectURL(file);
+
+                      // 2. Update state (Keep the file for uploading, preview for showing)
+                      setFormData({
+                        ...formData,
+                        cover_image: previewUrl,
+                        cover_image_file: file, // You will need to upload this file later
+                      });
+                    }
+                  }}
+                />
+
+                {/* Preview Area */}
+                {formData.cover_image && (
+                  <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-muted">
+                    <img src={formData.cover_image} alt="Cover preview" className="h-full w-full object-cover" />
+                  </div>
+                )}
+              </div>
             </div>
 
             <div>
