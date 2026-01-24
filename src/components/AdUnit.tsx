@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-type AdType = "auto" | "horizontal" | "rectangle" | "in-article" | "fluid";
+type AdType = "auto" | "horizontal" | "rectangle" | "in-article" | "fluid" | "autorelaxed";
 
 interface AdUnitProps {
   type?: AdType;
