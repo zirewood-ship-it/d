@@ -14,7 +14,7 @@ declare global {
 }
 
 const AdUnit = ({ 
-  slot = "auto", 
+  slot = "8129942192", 
   format = "auto", 
   responsive = true,
   className = ""
