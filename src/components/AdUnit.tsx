@@ -56,18 +56,18 @@ const AdUnit = ({ type = "auto", className = "" }: AdUnitProps) => {
   const config = AD_CONFIG[type];
 
   useEffect(() => {
-    // Detect Localhost
-    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+    // 1. Detect if we are in Lovable Editor OR Localhost
+    const hostname = window.location.hostname;
+    if (hostname.includes("lovable") || hostname.includes("localhost") || hostname === "127.0.0.1") {
       setIsDev(true);
     }
 
-    // Prevent double loading
+    // 2. Prevent double loading (Strict Mode safety)
     if (isAdLoaded.current) return;
 
     try {
-      // Check if the script is loaded on the page
+      // 3. Only push the ad if we are in a valid browser environment
       if (typeof window !== "undefined") {
-        // Push the ad request
         (window.adsbygoogle = window.adsbygoogle || []).push({});
         isAdLoaded.current = true;
       }
@@ -78,13 +78,14 @@ const AdUnit = ({ type = "auto", className = "" }: AdUnitProps) => {
 
   return (
     <div className={`ad-container flex justify-center items-center py-4 my-4 ${className}`}>
-      {/* Dev Mode Placeholder */}
+      {/* 4. The Placeholder: Only shows in Lovable/Dev */}
       {isDev && (
-        <div className="absolute z-50 bg-yellow-100/10 border border-yellow-500 text-yellow-500 text-xs px-2 py-1 rounded">
-          AdSpace: {type} (Hidden on Localhost)
+        <div className="absolute z-50 bg-yellow-100/90 border border-yellow-500 text-yellow-700 text-xs px-2 py-1 rounded shadow-sm pointer-events-none">
+          AdSpace: {type} (Preview)
         </div>
       )}
 
+      {/* 5. The Real Ad Slot */}
       <ins
         ref={adRef}
         className="adsbygoogle"
