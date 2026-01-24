@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Plus, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, X } from "lucide-react";
 
 interface Blog {
   id: string;
@@ -21,6 +21,11 @@ interface Blog {
   is_published: boolean;
 }
 
+// Extended interface to handle the file object during form editing
+interface BlogFormData extends Omit<Blog, "id"> {
+  cover_image_file?: File | null;
+}
+
 const BlogManager = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
@@ -29,18 +34,19 @@ const BlogManager = () => {
   const { isAdmin } = useAuth();
   const { toast } = useToast();
 
-  const emptyBlog: Omit<Blog, "id"> = {
+  const emptyBlog: BlogFormData = {
     title: "",
     slug: "",
     excerpt: "",
     content: "",
     cover_image: "",
+    cover_image_file: null,
     author: "Codaptive Solutions Team",
     published_at: null,
     is_published: false,
   };
 
-  const [formData, setFormData] = useState<Omit<Blog, "id">>(emptyBlog);
+  const [formData, setFormData] = useState<BlogFormData>(emptyBlog);
 
   useEffect(() => {
     fetchBlogs();
@@ -71,6 +77,24 @@ const BlogManager = () => {
     });
   };
 
+  // --- NEW: Handle Image Selection ---
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const previewUrl = URL.createObjectURL(file);
+      setFormData({
+        ...formData,
+        cover_image: previewUrl,
+        cover_image_file: file,
+      });
+    }
+  };
+
+  // --- NEW: Remove selected image ---
+  const removeImage = () => {
+    setFormData({ ...formData, cover_image: "", cover_image_file: null });
+  };
+
   const handleSave = async () => {
     if (!isAdmin) {
       toast({ title: "Access Denied", variant: "destructive" });
@@ -83,8 +107,38 @@ const BlogManager = () => {
     }
 
     try {
+      let finalCoverImageUrl = formData.cover_image;
+
+      // --- NEW: Upload Logic ---
+      // If there is a new file selected, upload it to Supabase Storage first
+      if (formData.cover_image_file) {
+        const file = formData.cover_image_file;
+        const fileExt = file.name.split(".").pop();
+        const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
+        const filePath = `${fileName}`;
+
+        // Upload to 'blog-images' bucket
+        const { error: uploadError } = await supabase.storage.from("blog-images").upload(filePath, file);
+
+        if (uploadError) throw uploadError;
+
+        // Get Public URL
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from("blog-images").getPublicUrl(filePath);
+
+        finalCoverImageUrl = publicUrl;
+      }
+
+      // Prepare data for DB (exclude the file object)
       const dataToSave = {
-        ...formData,
+        title: formData.title,
+        slug: formData.slug,
+        excerpt: formData.excerpt,
+        content: formData.content,
+        cover_image: finalCoverImageUrl, // Use the URL (either existing or newly uploaded)
+        author: formData.author,
+        is_published: formData.is_published,
         published_at:
           formData.is_published && !formData.published_at ? new Date().toISOString() : formData.published_at,
       };
@@ -105,6 +159,7 @@ const BlogManager = () => {
       setFormData(emptyBlog);
       fetchBlogs();
     } catch (error: any) {
+      console.error(error);
       toast({ title: "Error", description: error.message, variant: "destructive" });
     }
   };
@@ -117,6 +172,7 @@ const BlogManager = () => {
       excerpt: blog.excerpt || "",
       content: blog.content || "",
       cover_image: blog.cover_image || "",
+      cover_image_file: null, // Reset file on edit load
       author: blog.author || "Codaptive Solutions Team",
       published_at: blog.published_at,
       is_published: blog.is_published,
@@ -234,34 +290,40 @@ const BlogManager = () => {
               />
             </div>
 
+            {/* --- NEW: Image Upload UI --- */}
             <div>
               <Label htmlFor="cover_image">Cover Image</Label>
-              <div className="flex flex-col gap-3">
-                <Input
-                  id="cover_image"
-                  type="file"
-                  accept="image/*"
-                  className="cursor-pointer"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      // 1. Create a local URL for immediate preview
-                      const previewUrl = URL.createObjectURL(file);
-
-                      // 2. Update state (Keep the file for uploading, preview for showing)
-                      setFormData({
-                        ...formData,
-                        cover_image: previewUrl,
-                        cover_image_file: file, // You will need to upload this file later
-                      });
-                    }
-                  }}
-                />
-
-                {/* Preview Area */}
-                {formData.cover_image && (
-                  <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-muted">
-                    <img src={formData.cover_image} alt="Cover preview" className="h-full w-full object-cover" />
+              <div className="flex flex-col gap-3 mt-1">
+                {!formData.cover_image ? (
+                  <div className="flex items-center justify-center w-full">
+                    <label
+                      htmlFor="cover_image_upload"
+                      className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 border-muted-foreground/25"
+                    >
+                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                        <Upload className="w-8 h-8 mb-2 text-muted-foreground" />
+                        <p className="text-sm text-muted-foreground">Click to upload cover image</p>
+                      </div>
+                      <Input
+                        id="cover_image_upload"
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleImageChange}
+                      />
+                    </label>
+                  </div>
+                ) : (
+                  <div className="relative w-full max-w-md aspect-video rounded-lg overflow-hidden border border-border bg-muted">
+                    <img src={formData.cover_image} alt="Cover preview" className="w-full h-full object-cover" />
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-2 right-2 w-8 h-8"
+                      onClick={removeImage}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
                   </div>
                 )}
               </div>
