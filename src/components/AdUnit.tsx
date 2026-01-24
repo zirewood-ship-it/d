@@ -46,8 +46,8 @@ const AD_CONFIG: Record<AdType, { slot: string; format: string; layout?: string;
     format: "autorelaxed",
     style: { display: "block" },
   },
+}
 };
-
 const AdUnit = ({ type = "auto", className = "" }: AdUnitProps) => {
   const adRef = useRef<HTMLModElement>(null);
   const isAdLoaded = useRef(false);
