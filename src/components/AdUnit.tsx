@@ -41,6 +41,11 @@ const AD_CONFIG: Record<AdType, { slot: string; format: string; layout?: string;
     layout: "in-article",
     style: { display: "block", textAlign: "center" },
   },
+  autorelaxed: {
+    slot: "1396518045",
+    format: "autorelaxed",
+    style: { display: "block" },
+  },
 };
 
 const AdUnit = ({ type = "auto", className = "" }: AdUnitProps) => {
