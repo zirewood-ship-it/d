@@ -11,6 +11,7 @@ import Preloader from "./components/Preloader";
 import PageTransition from "./components/PageTransition";
 import Analytics from "./components/Analytics";
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
+import CookieConsent from "./components/CookieConsent";
 import useOfflineRedirect from "./hooks/useOfflineRedirect";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
@@ -100,6 +101,7 @@ const App = () => (
           <BrowserRouter>
             <AnimatedRoutes />
             <PWAInstallPrompt />
+            <CookieConsent />
           </BrowserRouter>
         </TooltipProvider>
       </ThemeProvider>
