@@ -216,7 +216,7 @@ const About = () => {
 
       {/* Ad placement before Team Section */}
       <div className="container mx-auto px-6 max-w-4xl">
-        <AdUnit format="horizontal" className="my-8 opacity-80" />
+        <AdUnit type="horizontal" className="my-8 opacity-80" />
       </div>
 
       {/* Team Section */}

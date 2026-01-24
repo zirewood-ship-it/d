@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, User, Clock } from "lucide-react";
-import DOMPurify from "dompurify";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -10,6 +9,7 @@ import NoiseOverlay from "@/components/NoiseOverlay";
 import ScrollToTop from "@/components/ScrollToTop";
 import SEO from "@/components/SEO";
 import AdUnit from "@/components/AdUnit";
+import BlogContentWithAds from "@/components/BlogContentWithAds";
 
 interface Blog {
   id: string;
@@ -194,9 +194,9 @@ const BlogDetail = () => {
                 className="prose prose-lg dark:prose-invert max-w-none"
               >
                 {blog.content ? (
-                  <div
-                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content) }}
-                    className="text-foreground leading-relaxed"
+                  <BlogContentWithAds 
+                    content={blog.content} 
+                    className="prose prose-lg dark:prose-invert max-w-none"
                   />
                 ) : (
                   <p className="text-muted-foreground">No content available.</p>
@@ -205,7 +205,7 @@ const BlogDetail = () => {
 
               {/* Ad placement after blog content */}
               <div className="mt-12 pt-8 border-t border-border">
-                <AdUnit format="horizontal" className="opacity-80" />
+                <AdUnit type="horizontal" className="opacity-80" />
               </div>
             </article>
 
@@ -220,7 +220,7 @@ const BlogDetail = () => {
                   className="rounded-xl border border-border bg-card/50 p-4"
                 >
                   <p className="text-xs text-muted-foreground mb-3 uppercase tracking-wider">Sponsored</p>
-                  <AdUnit format="rectangle" className="opacity-90" />
+                  <AdUnit type="rectangle" className="opacity-90" />
                 </motion.div>
 
                 {/* Sidebar Ad 2 */}
@@ -231,7 +231,7 @@ const BlogDetail = () => {
                   className="rounded-xl border border-border bg-card/50 p-4"
                 >
                   <p className="text-xs text-muted-foreground mb-3 uppercase tracking-wider">Advertisement</p>
-                  <AdUnit format="rectangle" className="opacity-90" />
+                  <AdUnit type="rectangle" className="opacity-90" />
                 </motion.div>
               </div>
             </aside>

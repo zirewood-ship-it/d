@@ -157,7 +157,7 @@ const Blog = () => {
             {/* Ad placement after blog grid */}
             {!loading && blogs.length > 0 && (
               <div className="max-w-4xl mx-auto mt-12">
-                <AdUnit format="horizontal" className="opacity-80" />
+                <AdUnit type="horizontal" className="opacity-80" />
               </div>
             )}
           </div>
