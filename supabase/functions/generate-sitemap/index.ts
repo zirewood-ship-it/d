@@ -42,9 +42,7 @@ Deno.serve(async (req) => {
     }
 
     // Fetch services
-    const { data: services, error: servicesError } = await supabase
-      .from("services")
-      .select("id, title, updated_at");
+    const { data: services, error: servicesError } = await supabase.from("services").select("id, title, updated_at");
 
     if (servicesError) {
       console.error("Error fetching services:", servicesError);
@@ -78,9 +76,7 @@ Deno.serve(async (req) => {
     // Add blog posts
     if (blogs && blogs.length > 0) {
       for (const blog of blogs as BlogPost[]) {
-        const lastmod = blog.updated_at
-          ? new Date(blog.updated_at).toISOString().split("T")[0]
-          : today;
+        const lastmod = blog.updated_at ? new Date(blog.updated_at).toISOString().split("T")[0] : today;
         sitemap += `
   <url>
     <loc>${BASE_URL}/blog/${blog.slug}</loc>
@@ -94,10 +90,11 @@ Deno.serve(async (req) => {
     // Add service pages
     if (services && services.length > 0) {
       for (const service of services as Service[]) {
-        const lastmod = service.updated_at
-          ? new Date(service.updated_at).toISOString().split("T")[0]
-          : today;
-        const slug = service.title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+        const lastmod = service.updated_at ? new Date(service.updated_at).toISOString().split("T")[0] : today;
+        const slug = service.title
+          .toLowerCase()
+          .replace(/\s+/g, "-")
+          .replace(/[^a-z0-9-]/g, "");
         sitemap += `
   <url>
     <loc>${BASE_URL}/services/${slug}</loc>
@@ -111,7 +108,9 @@ Deno.serve(async (req) => {
     sitemap += `
 </urlset>`;
 
-    console.log(`Sitemap generated with ${staticPages.length} static pages, ${blogs?.length || 0} blogs, ${services?.length || 0} services`);
+    console.log(
+      `Sitemap generated with ${staticPages.length} static pages, ${blogs?.length || 0} blogs, ${services?.length || 0} services`,
+    );
 
     return new Response(sitemap, {
       headers: corsHeaders,
