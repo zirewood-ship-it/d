@@ -44,7 +44,7 @@ const Index = () => {
           
           {/* Ad placement after Services */}
           <div className="container mx-auto px-4 max-w-4xl">
-            <AdUnit format="horizontal" className="my-8 opacity-80" />
+            <AdUnit type="horizontal" className="my-8 opacity-80" />
           </div>
           
           <TechRadar />
@@ -52,7 +52,7 @@ const Index = () => {
           
           {/* Ad placement after Portfolio */}
           <div className="container mx-auto px-4 max-w-4xl">
-            <AdUnit format="horizontal" className="my-8 opacity-80" />
+            <AdUnit type="horizontal" className="my-8 opacity-80" />
           </div>
           
           <TechStackMarquee />
