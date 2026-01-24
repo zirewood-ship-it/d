@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 
+type AdType = "auto" | "horizontal" | "rectangle" | "in-article" | "fluid";
+
 interface AdUnitProps {
-  slot?: string;
-  format?: "auto" | "fluid" | "rectangle" | "horizontal" | "vertical";
-  responsive?: boolean;
+  type?: AdType;
   className?: string;
 }
 
@@ -13,19 +13,46 @@ declare global {
   }
 }
 
-const AdUnit = ({ 
-  slot = "8129942192", 
-  format = "auto", 
-  responsive = true,
-  className = ""
-}: AdUnitProps) => {
+const AD_CONFIG: Record<AdType, { slot: string; format: string; layout?: string; style?: React.CSSProperties }> = {
+  auto: {
+    slot: "8129942192",
+    format: "auto",
+    style: { display: "block" },
+  },
+  horizontal: {
+    slot: "8129942192",
+    format: "horizontal",
+    style: { display: "block" },
+  },
+  rectangle: {
+    slot: "8129942192",
+    format: "rectangle",
+    style: { display: "block" },
+  },
+  "in-article": {
+    slot: "9989323931",
+    format: "fluid",
+    layout: "in-article",
+    style: { display: "block", textAlign: "center" },
+  },
+  fluid: {
+    slot: "9989323931",
+    format: "fluid",
+    layout: "in-article",
+    style: { display: "block", textAlign: "center" },
+  },
+};
+
+const AdUnit = ({ type = "auto", className = "" }: AdUnitProps) => {
   const adRef = useRef<HTMLModElement>(null);
   const isAdLoaded = useRef(false);
+
+  const config = AD_CONFIG[type];
 
   useEffect(() => {
     // Only load ad once
     if (isAdLoaded.current) return;
-    
+
     try {
       // Push the ad
       (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -40,11 +67,12 @@ const AdUnit = ({
       <ins
         ref={adRef}
         className="adsbygoogle"
-        style={{ display: "block" }}
+        style={config.style}
         data-ad-client="ca-pub-5882258726162415"
-        data-ad-slot={slot}
-        data-ad-format={format}
-        data-full-width-responsive={responsive ? "true" : "false"}
+        data-ad-slot={config.slot}
+        data-ad-format={config.format}
+        {...(config.layout && { "data-ad-layout": config.layout })}
+        data-full-width-responsive="true"
       />
     </div>
   );
