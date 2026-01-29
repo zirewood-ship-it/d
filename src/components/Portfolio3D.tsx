@@ -18,13 +18,19 @@ const Portfolio3D = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
   const isMobile = useIsMobile();
   const targetRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   
-  // Track scroll progress of the section
+  // Set mounted state after initial render
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+  
+  // Track scroll progress - only use target when mounted and not mobile
   const { scrollYProgress } = useScroll({
-    target: targetRef,
+    target: isMounted && !isMobile ? targetRef : undefined,
     offset: ["start start", "end end"]
   });
 
