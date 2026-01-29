@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowUpRight, Sparkles, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, Sparkles, ExternalLink, ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface Project {
@@ -14,11 +14,15 @@ interface Project {
   tech_stack: string[] | null;
 }
 
+const AUTOPLAY_INTERVAL = 5000; // 5 seconds
+
 const Portfolio3D = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [progress, setProgress] = useState(0);
   const isMobile = useIsMobile();
 
   useEffect(() => {
@@ -33,13 +37,40 @@ const Portfolio3D = () => {
     fetchProjects();
   }, []);
 
-  const nextProject = () => {
-    setActiveIndex((prev) => (prev + 1) % projects.length);
-  };
+  // Autoplay functionality
+  useEffect(() => {
+    if (!isAutoPlaying || projects.length === 0) {
+      setProgress(0);
+      return;
+    }
 
-  const prevProject = () => {
+    const progressInterval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          setActiveIndex((current) => (current + 1) % projects.length);
+          return 0;
+        }
+        return prev + (100 / (AUTOPLAY_INTERVAL / 50));
+      });
+    }, 50);
+
+    return () => clearInterval(progressInterval);
+  }, [isAutoPlaying, projects.length, activeIndex]);
+
+  const nextProject = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % projects.length);
+    setProgress(0);
+  }, [projects.length]);
+
+  const prevProject = useCallback(() => {
     setActiveIndex((prev) => (prev - 1 + projects.length) % projects.length);
-  };
+    setProgress(0);
+  }, [projects.length]);
+
+  const goToProject = useCallback((index: number) => {
+    setActiveIndex(index);
+    setProgress(0);
+  }, []);
 
   // Loading state
   if (isLoading) {
@@ -136,8 +167,34 @@ const Portfolio3D = () => {
           </p>
         </motion.div>
 
-        {/* Featured Project Display */}
+        {/* Autoplay Controls + Navigation */}
         <div className="relative mb-12">
+          {/* Autoplay toggle */}
+          <div className="flex justify-center mb-6">
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-all ${
+                isAutoPlaying 
+                  ? 'bg-primary/10 border-primary/30 text-primary' 
+                  : 'bg-white/5 border-white/10 text-white/60 hover:text-white'
+              }`}
+            >
+              {isAutoPlaying ? (
+                <>
+                  <Pause className="w-4 h-4" />
+                  <span className="text-xs font-mono">Auto-playing</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4" />
+                  <span className="text-xs font-mono">Play slideshow</span>
+                </>
+              )}
+            </motion.button>
+          </div>
+
           {/* Navigation Arrows - Desktop */}
           <div className="hidden md:flex absolute -left-4 lg:-left-8 top-1/2 -translate-y-1/2 z-20">
             <motion.button
@@ -276,73 +333,135 @@ const Portfolio3D = () => {
           {projects.map((project, index) => (
             <motion.button
               key={project.id}
-              onClick={() => setActiveIndex(index)}
+              onClick={() => goToProject(index)}
               onMouseEnter={() => setHoveredCard(index)}
               onMouseLeave={() => setHoveredCard(null)}
-              whileHover={{ y: -5 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.05 }}
+              whileHover={{ 
+                y: -8, 
+                scale: 1.02,
+                transition: { duration: 0.3, ease: "easeOut" }
+              }}
+              whileTap={{ scale: 0.98 }}
               className={`relative aspect-[4/3] rounded-xl overflow-hidden group cursor-pointer transition-all duration-300 ${
                 activeIndex === index 
                   ? 'ring-2 ring-primary ring-offset-2 ring-offset-slate-950' 
-                  : 'hover:ring-1 hover:ring-white/20'
+                  : ''
               }`}
             >
-              {/* Thumbnail image */}
-              <img 
+              {/* Thumbnail image with enhanced hover */}
+              <motion.img 
                 src={project.image_url || "/placeholder.svg"} 
                 alt={project.title}
-                className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-110 transition-all duration-500"
+                className="absolute inset-0 w-full h-full object-cover"
+                animate={{
+                  scale: hoveredCard === index ? 1.15 : 1,
+                  filter: hoveredCard === index ? "brightness(0.8)" : "brightness(0.6)",
+                }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
               />
               
-              {/* Overlay */}
-              <div className={`absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent transition-opacity ${
-                activeIndex === index ? 'opacity-80' : 'opacity-60 group-hover:opacity-70'
-              }`} />
+              {/* Animated gradient overlay on hover */}
+              <motion.div 
+                className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent"
+                animate={{
+                  opacity: hoveredCard === index ? 0.9 : 0.7,
+                }}
+              />
               
-              {/* Active indicator */}
+              {/* Shimmer effect on hover */}
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                initial={{ x: "-100%" }}
+                animate={{ x: hoveredCard === index ? "100%" : "-100%" }}
+                transition={{ duration: 0.6, ease: "easeInOut" }}
+              />
+              
+              {/* Active indicator with animation */}
               {activeIndex === index && (
                 <motion.div 
                   layoutId="activeIndicator"
                   className="absolute inset-0 border-2 border-primary rounded-xl"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
                 />
               )}
               
-              {/* Content */}
-              <div className="absolute inset-0 p-3 flex flex-col justify-end">
-                <span className="text-[10px] font-mono text-primary/80 mb-1 truncate">
-                  {project.category}
-                </span>
-                <h4 className="text-xs sm:text-sm font-semibold text-white leading-tight line-clamp-2">
-                  {project.title}
-                </h4>
-              </div>
-              
-              {/* Hover glow */}
+              {/* Pulsing corner glow on hover */}
               <AnimatePresence>
                 {hoveredCard === index && (
                   <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="absolute inset-0 bg-primary/10 pointer-events-none"
+                    initial={{ opacity: 0, scale: 0.5 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.5 }}
+                    className="absolute -top-2 -right-2 w-16 h-16 bg-primary/30 rounded-full blur-xl"
                   />
                 )}
               </AnimatePresence>
+              
+              {/* Content */}
+              <div className="absolute inset-0 p-3 flex flex-col justify-end">
+                <motion.span 
+                  className="text-[10px] font-mono text-primary/80 mb-1 truncate"
+                  animate={{
+                    x: hoveredCard === index ? 4 : 0,
+                  }}
+                >
+                  {project.category}
+                </motion.span>
+                <motion.h4 
+                  className="text-xs sm:text-sm font-semibold text-white leading-tight line-clamp-2"
+                  animate={{
+                    x: hoveredCard === index ? 4 : 0,
+                    color: hoveredCard === index ? "hsl(var(--primary))" : "#ffffff",
+                  }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {project.title}
+                </motion.h4>
+                
+                {/* View indicator on hover */}
+                <motion.div
+                  className="flex items-center gap-1 mt-2 text-primary"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ 
+                    opacity: hoveredCard === index ? 1 : 0, 
+                    y: hoveredCard === index ? 0 : 10 
+                  }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <span className="text-[10px] font-mono">View</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </motion.div>
+              </div>
             </motion.button>
           ))}
         </motion.div>
 
-        {/* Progress indicators */}
+        {/* Progress indicators with autoplay bar */}
         <div className="flex justify-center gap-2 mt-8">
           {projects.map((_, index) => (
             <button
               key={index}
-              onClick={() => setActiveIndex(index)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                activeIndex === index 
-                  ? 'w-8 bg-primary' 
-                  : 'w-1.5 bg-white/20 hover:bg-white/40'
-              }`}
-            />
+              onClick={() => goToProject(index)}
+              className="relative h-1.5 rounded-full overflow-hidden transition-all duration-300"
+              style={{ width: activeIndex === index ? 32 : 6 }}
+            >
+              <div className={`absolute inset-0 ${
+                activeIndex === index ? 'bg-white/20' : 'bg-white/20 hover:bg-white/40'
+              }`} />
+              {activeIndex === index && isAutoPlaying && (
+                <motion.div
+                  className="absolute inset-y-0 left-0 bg-primary"
+                  style={{ width: `${progress}%` }}
+                />
+              )}
+              {activeIndex === index && !isAutoPlaying && (
+                <div className="absolute inset-0 bg-primary" />
+              )}
+            </button>
           ))}
         </div>
       </div>
