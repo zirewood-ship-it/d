@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 }
 
 Deno.serve(async (req) => {
@@ -15,19 +15,41 @@ Deno.serve(async (req) => {
     )
     const groqKey = Deno.env.get('GROQ_API_KEY');
 
-    // 1. FETCH NEXT TOPIC
-    // We get one 'pending' topic.
-    const { data: task, error: fetchError } = await supabase
-      .from('topic_queue')
-      .select('*')
-      .eq('status', 'pending')
-      .limit(1)
-      .single();
+    // Check if a specific topicId was provided
+    const body = await req.json().catch(() => ({}));
+    const specificTopicId = body?.topicId;
 
-    if (fetchError || !task) {
-      return new Response(JSON.stringify({ message: "No pending topics found. Queue is empty." }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
+    let task;
+
+    if (specificTopicId) {
+      // Fetch specific topic by ID
+      const { data, error } = await supabase
+        .from('topic_queue')
+        .select('*')
+        .eq('id', specificTopicId)
+        .single();
+      
+      if (error || !data) {
+        return new Response(JSON.stringify({ message: "Topic not found.", success: false }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+      task = data;
+    } else {
+      // Fetch next pending topic
+      const { data, error } = await supabase
+        .from('topic_queue')
+        .select('*')
+        .eq('status', 'pending')
+        .limit(1)
+        .single();
+
+      if (error || !data) {
+        return new Response(JSON.stringify({ message: "No pending topics found. Queue is empty.", success: false }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+      task = data;
     }
 
     console.log(`Processing topic: ${task.keyword}`);

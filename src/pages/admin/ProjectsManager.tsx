@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, X, Save, Upload, Loader2, Image as ImageIcon } from "lucide-react";
+import { Plus, Pencil, Trash2, X, Save, Upload, Loader2, Image as ImageIcon, Sparkles, Wand2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -21,6 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 
 interface Project {
   id: string;
@@ -51,8 +52,13 @@ const ProjectsManager = () => {
   const [formData, setFormData] = useState<Omit<Project, "id">>(emptyProject);
   const [techStackInput, setTechStackInput] = useState("");
   
-  // New state for file upload
+  // States for uploads and AI generation
   const [uploading, setUploading] = useState(false);
+  const [generatingSeo, setGeneratingSeo] = useState(false);
+  const [generatingImage, setGeneratingImage] = useState(false);
+  const [generatedTags, setGeneratedTags] = useState<string[]>([]);
+  const [metaDescription, setMetaDescription] = useState("");
+  const [imagePrompt, setImagePrompt] = useState("");
   
   const { isAdmin } = useAuth();
   const { toast } = useToast();
@@ -77,6 +83,9 @@ const ProjectsManager = () => {
     setEditingProject(null);
     setFormData(emptyProject);
     setTechStackInput("");
+    setGeneratedTags([]);
+    setMetaDescription("");
+    setImagePrompt("");
     setDialogOpen(true);
   };
 
@@ -92,10 +101,12 @@ const ProjectsManager = () => {
       is_featured: project.is_featured,
     });
     setTechStackInput((project.tech_stack || []).join(", "));
+    setGeneratedTags([]);
+    setMetaDescription("");
+    setImagePrompt("");
     setDialogOpen(true);
   };
 
-  // --- NEW: Handle File Upload ---
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
       if (!event.target.files || event.target.files.length === 0) {
@@ -109,14 +120,13 @@ const ProjectsManager = () => {
       setUploading(true);
 
       const { error: uploadError } = await supabase.storage
-        .from('project-images') // Make sure this bucket exists!
+        .from('project-images')
         .upload(filePath, file);
 
       if (uploadError) {
         throw uploadError;
       }
 
-      // Get the Public URL
       const { data } = supabase.storage
         .from('project-images')
         .getPublicUrl(filePath);
@@ -124,14 +134,91 @@ const ProjectsManager = () => {
       setFormData({ ...formData, image_url: data.publicUrl });
       toast({ title: "Image uploaded successfully" });
 
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       toast({ 
         title: "Error uploading image", 
-        description: error.message, 
+        description: errorMessage, 
         variant: "destructive" 
       });
     } finally {
       setUploading(false);
+    }
+  };
+
+  // Generate SEO content using AI
+  const generateSeoContent = async () => {
+    if (!formData.title) {
+      toast({ title: "Please enter a project title first", variant: "destructive" });
+      return;
+    }
+
+    setGeneratingSeo(true);
+    try {
+      const techStack = techStackInput.split(",").map((t) => t.trim()).filter(Boolean);
+      
+      const { data, error } = await supabase.functions.invoke("generate-project-seo", {
+        body: {
+          title: formData.title,
+          category: formData.category,
+          techStack,
+        },
+      });
+
+      if (error) throw error;
+
+      if (data.description) {
+        setFormData((prev) => ({ ...prev, description: data.description }));
+      }
+      if (data.tags) {
+        setGeneratedTags(data.tags);
+        setTechStackInput(data.tags.slice(0, 5).join(", "));
+      }
+      if (data.metaDescription) {
+        setMetaDescription(data.metaDescription);
+      }
+      if (data.imagePrompt) {
+        setImagePrompt(data.imagePrompt);
+      }
+
+      toast({ title: "SEO content generated!", description: "Review and apply the suggestions" });
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to generate SEO";
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
+    } finally {
+      setGeneratingSeo(false);
+    }
+  };
+
+  // Generate AI image
+  const generateAiImage = async () => {
+    if (!imagePrompt && !formData.title) {
+      toast({ title: "Generate SEO first or enter a title", variant: "destructive" });
+      return;
+    }
+
+    setGeneratingImage(true);
+    try {
+      const prompt = imagePrompt || `Modern tech project showcase for ${formData.title}, featuring ${formData.category || "web development"} with clean UI design`;
+      
+      const { data, error } = await supabase.functions.invoke("generate-project-image", {
+        body: {
+          prompt,
+          projectTitle: formData.title,
+        },
+      });
+
+      if (error) throw error;
+
+      if (data.imageUrl) {
+        setFormData((prev) => ({ ...prev, image_url: data.imageUrl }));
+        toast({ title: "AI image generated!", description: "Image has been set for the project" });
+      }
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to generate image";
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
+    } finally {
+      setGeneratingImage(false);
     }
   };
 
@@ -164,8 +251,9 @@ const ProjectsManager = () => {
 
       setDialogOpen(false);
       fetchProjects();
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
     }
   };
 
@@ -291,7 +379,7 @@ const ProjectsManager = () => {
 
       {/* Create/Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingProject ? "Edit Project" : "Add Project"}
@@ -299,6 +387,52 @@ const ProjectsManager = () => {
           </DialogHeader>
 
           <div className="space-y-4 py-4">
+            {/* AI SEO Generation Button */}
+            <div className="p-4 rounded-lg border border-primary/20 bg-primary/5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-medium flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-primary" />
+                    AI SEO Generator
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Auto-generate description, tags, and image prompt
+                  </p>
+                </div>
+                <Button 
+                  onClick={generateSeoContent} 
+                  disabled={generatingSeo || !formData.title}
+                  variant="outline"
+                  className="gap-2"
+                >
+                  {generatingSeo ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Wand2 className="w-4 h-4" />
+                  )}
+                  Generate SEO
+                </Button>
+              </div>
+              
+              {generatedTags.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-border">
+                  <p className="text-xs text-muted-foreground mb-2">Generated Tags:</p>
+                  <div className="flex flex-wrap gap-1">
+                    {generatedTags.map((tag, i) => (
+                      <Badge key={i} variant="secondary" className="text-xs">{tag}</Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              {metaDescription && (
+                <div className="mt-3 pt-3 border-t border-border">
+                  <p className="text-xs text-muted-foreground mb-1">Meta Description:</p>
+                  <p className="text-sm">{metaDescription}</p>
+                </div>
+              )}
+            </div>
+
             {/* Title */}
             <div>
               <Label>Title</Label>
@@ -323,7 +457,7 @@ const ProjectsManager = () => {
               />
             </div>
 
-            {/* REPLACED: Image Upload Input */}
+            {/* Image Upload with AI Generation */}
             <div>
               <Label htmlFor="image-upload">Project Image</Label>
               <div className="flex items-center gap-4 mt-2">
@@ -344,17 +478,17 @@ const ProjectsManager = () => {
                   </div>
                 )}
                 
-                <div className="flex-1">
+                <div className="flex-1 flex gap-2">
                   <Label 
                     htmlFor="image-upload" 
-                    className="flex items-center justify-center w-full h-20 border-2 border-dashed border-muted-foreground/25 rounded-md cursor-pointer hover:border-primary/50 transition-colors bg-secondary/50 hover:bg-secondary"
+                    className="flex items-center justify-center flex-1 h-20 border-2 border-dashed border-muted-foreground/25 rounded-md cursor-pointer hover:border-primary/50 transition-colors bg-secondary/50 hover:bg-secondary"
                   >
                     {uploading ? (
                       <Loader2 className="w-6 h-6 animate-spin text-primary" />
                     ) : (
                       <div className="flex flex-col items-center gap-1 text-muted-foreground">
                         <Upload className="w-5 h-5" />
-                        <span className="text-xs">Upload Image</span>
+                        <span className="text-xs">Upload</span>
                       </div>
                     )}
                   </Label>
@@ -366,6 +500,21 @@ const ProjectsManager = () => {
                     onChange={handleImageUpload}
                     disabled={uploading}
                   />
+                  
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-20 flex flex-col items-center justify-center gap-1 px-4"
+                    onClick={generateAiImage}
+                    disabled={generatingImage || (!imagePrompt && !formData.title)}
+                  >
+                    {generatingImage ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-5 h-5" />
+                    )}
+                    <span className="text-xs">AI Image</span>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -427,8 +576,8 @@ const ProjectsManager = () => {
               <X className="w-4 h-4 mr-2" />
               Cancel
             </Button>
-            <Button onClick={handleSave} disabled={uploading}>
-              {uploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+            <Button onClick={handleSave} disabled={uploading || generatingImage}>
+              {(uploading || generatingImage) ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
               Save
             </Button>
           </div>
