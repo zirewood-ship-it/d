@@ -51,6 +51,7 @@ import SubscribersManager from "./pages/admin/SubscribersManager";
 import ScriptsManager from "./pages/admin/ScriptsManager";
 import AboutManager from "./pages/admin/AboutManager";
 import MediaLibrary from "./pages/admin/MediaLibrary";
+import IndexingManager from "./pages/admin/IndexingManager";
 
 const queryClient = new QueryClient();
 
@@ -103,6 +104,7 @@ const AnimatedRoutes = () => {
             
             {/* Growth & Marketing */}            
             <Route path="seo" element={<SeoManager />} />
+            <Route path="indexing" element={<IndexingManager />} />
             <Route path="faqs" element={<FaqManager />} />
             <Route path="subscribers" element={<SubscribersManager />} />
             
