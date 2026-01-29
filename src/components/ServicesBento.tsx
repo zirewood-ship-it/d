@@ -1,5 +1,6 @@
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
 import { Palette, Code2, Smartphone, TrendingUp, Bot, Server, ArrowUpRight, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -78,17 +79,22 @@ const LivingCard = ({
 };
 
 const ServicesBento = () => {
-  const [services, setServices] = useState<any[]>([]);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchServices = async () => {
-      const { data } = await supabase.from("services").select("*").order("created_at", { ascending: true });
-      if (data) setServices(data);
-    };
-    fetchServices();
-  }, []);
+  const { data: services = [] } = useQuery({
+    queryKey: ["services"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("services")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   const containerVariants = {
     hidden: { opacity: 1 },
