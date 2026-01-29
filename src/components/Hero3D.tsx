@@ -12,11 +12,8 @@ const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
   const words = ["SCALABLE SYSTEMS", "SECURE PLATFORMS", "DIGITAL REALITIES"];
   const sectionRef = useRef<HTMLElement>(null);
   
-  // Scroll-based parallax
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"]
-  });
+  // Scroll-based parallax (viewport-based to avoid target-ref hydration errors)
+  const { scrollYProgress } = useScroll();
   
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
