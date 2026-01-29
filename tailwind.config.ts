@@ -78,8 +78,8 @@ export default {
           to: { height: "0" },
         },
         "shimmer": {
-          "0%": { transform: "translateX(-100%)" },
-          "100%": { transform: "translateX(100%)" },
+          "0%": { transform: "translateX(-100%) skewX(-15deg)" },
+          "100%": { transform: "translateX(200%) skewX(-15deg)" },
         },
         "deck-open": {
           "0%": { 
@@ -92,8 +92,8 @@ export default {
           },
         },
         "fade-in": {
-          "0%": { opacity: "0" },
-          "100%": { opacity: "1" },
+          "0%": { opacity: "0", transform: "translateY(20px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "fade-out": {
           "0%": { opacity: "1" },
@@ -102,11 +102,11 @@ export default {
         "slide-up": {
           "0%": { 
             opacity: "0",
-            transform: "translateY(20px)"
+            transform: "translateY(40px) scale(0.98)"
           },
           "100%": { 
             opacity: "1",
-            transform: "translateY(0)"
+            transform: "translateY(0) scale(1)"
           },
         },
         "scale-in": {
@@ -119,30 +119,85 @@ export default {
             transform: "scale(1)"
           },
         },
+        "blur-in": {
+          "0%": {
+            opacity: "0",
+            filter: "blur(20px)",
+            transform: "translateY(20px)"
+          },
+          "100%": {
+            opacity: "1",
+            filter: "blur(0)",
+            transform: "translateY(0)"
+          }
+        },
         "progress-fill": {
           "0%": { width: "0%" },
           "100%": { width: "100%" },
         },
         "pulse-glow": {
           "0%, 100%": { 
-            boxShadow: "0 0 20px hsl(217 91% 60% / 0.3)"
+            boxShadow: "0 0 30px hsl(217 91% 60% / 0.3), 0 0 60px hsl(217 91% 60% / 0.2)"
           },
           "50%": { 
-            boxShadow: "0 0 40px hsl(217 91% 60% / 0.6)"
+            boxShadow: "0 0 60px hsl(217 91% 60% / 0.5), 0 0 100px hsl(217 91% 60% / 0.3)"
           },
+        },
+        "float": {
+          "0%, 100%": { transform: "translateY(0) rotate(0deg)" },
+          "50%": { transform: "translateY(-25px) rotate(2deg)" },
+        },
+        "morph": {
+          "0%, 100%": { 
+            borderRadius: "60% 40% 30% 70% / 60% 30% 70% 40%",
+            transform: "rotate(0deg)"
+          },
+          "50%": { 
+            borderRadius: "30% 60% 70% 40% / 50% 60% 30% 60%",
+            transform: "rotate(180deg)"
+          },
+        },
+        "gradient-flow": {
+          "0%, 100%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
+        },
+        "marquee": {
+          "from": { transform: "translateX(0)" },
+          "to": { transform: "translateX(-50%)" },
+        },
+        "spin-slow": {
+          "from": { transform: "rotate(0deg)" },
+          "to": { transform: "rotate(360deg)" },
+        },
+        "reveal-up": {
+          "from": { clipPath: "inset(0 0 100% 0)" },
+          "to": { clipPath: "inset(0 0 0 0)" },
+        },
+        "glow-line": {
+          "0%": { backgroundPosition: "200% center" },
+          "100%": { backgroundPosition: "-200% center" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "shimmer": "shimmer 2s ease-in-out infinite",
-        "deck-open": "deck-open 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
-        "fade-in": "fade-in 0.5s ease-out forwards",
+        "deck-open": "deck-open 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
+        "fade-in": "fade-in 0.6s ease-out forwards",
         "fade-out": "fade-out 0.5s ease-out forwards",
-        "slide-up": "slide-up 0.6s ease-out forwards",
-        "scale-in": "scale-in 0.4s ease-out forwards",
+        "slide-up": "slide-up 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards",
+        "scale-in": "scale-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) forwards",
+        "blur-in": "blur-in 0.8s ease-out forwards",
         "progress-fill": "progress-fill 2s ease-out forwards",
-        "pulse-glow": "pulse-glow 2s ease-in-out infinite",
+        "pulse-glow": "pulse-glow 3s ease-in-out infinite",
+        "float": "float 6s ease-in-out infinite",
+        "float-delayed": "float 6s ease-in-out infinite 2s",
+        "morph": "morph 8s ease-in-out infinite",
+        "gradient-flow": "gradient-flow 4s ease infinite",
+        "marquee": "marquee 40s linear infinite",
+        "spin-slow": "spin-slow 20s linear infinite",
+        "reveal-up": "reveal-up 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards",
+        "glow-line": "glow-line 3s linear infinite",
       },
     },
   },
