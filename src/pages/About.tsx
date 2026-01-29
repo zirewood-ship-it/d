@@ -112,24 +112,26 @@ const About = () => {
       <Navbar />
       <NoiseOverlay />
 
-      {/* Floating geometric shapes */}
-      <FloatingShape delay={0.5} className="top-32 left-[10%]" />
-      <FloatingShape delay={0.8} className="top-64 right-[15%]" />
-      <FloatingShape delay={1.2} className="top-[40%] left-[5%]" />
-      <FloatingShape delay={0.3} className="top-[60%] right-[8%]" />
-      <FloatingShape delay={1} className="bottom-[20%] left-[20%]" />
+      {/* Floating geometric shapes - Hidden on mobile for performance */}
+      <div className="hidden md:block">
+        <FloatingShape delay={0.5} className="top-32 left-[10%]" />
+        <FloatingShape delay={0.8} className="top-64 right-[15%]" />
+        <FloatingShape delay={1.2} className="top-[40%] left-[5%]" />
+        <FloatingShape delay={0.3} className="top-[60%] right-[8%]" />
+        <FloatingShape delay={1} className="bottom-[20%] left-[20%]" />
+      </div>
 
       {/* Hero Section */}
       <motion.section
         style={{ opacity, scale, willChange: "transform, opacity" }}
-        className="pt-32 pb-20 px-6 relative z-10"
+        className="pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 relative z-10"
       >
-        <div className="container mx-auto text-center">
+        <div className="section-container text-center">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-            <span className="inline-block px-4 py-2 mb-6 text-xs font-mono uppercase tracking-widest text-primary border border-primary/30 rounded-full bg-primary/5">
+            <span className="inline-block px-3 py-1.5 sm:px-4 sm:py-2 mb-4 sm:mb-6 text-[10px] sm:text-xs font-mono uppercase tracking-widest text-primary border border-primary/30 rounded-full bg-primary/5">
               The Collective
             </span>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-heading font-bold mb-8 text-gradient leading-tight">
+            <h1 className="font-heading text-fluid-2xl sm:text-fluid-3xl lg:text-6xl xl:text-7xl font-bold mb-4 sm:mb-6 md:mb-8 text-gradient leading-tight px-2">
               {aboutData?.headline}
             </h1>
           </motion.div>
@@ -137,9 +139,9 @@ const About = () => {
       </motion.section>
 
       {/* Story & Mission Section */}
-      <section className="py-20 px-6 relative z-10">
-        <div className="container mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-start">
+      <section className="section-spacing relative z-10">
+        <div className="section-container">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-stretch">
             {/* Story Card */}
             <TiltCard className="h-full">
               <motion.div
@@ -147,15 +149,15 @@ const About = () => {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6 }}
-                className="glassmorphism rounded-2xl p-8 md:p-12 border border-primary/20 h-full"
+                className="glassmorphism rounded-xl sm:rounded-2xl p-6 sm:p-8 lg:p-12 border border-primary/20 h-full"
               >
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <Users className="w-7 h-7 text-primary" />
+                <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-lg sm:rounded-xl bg-primary/10 flex items-center justify-center">
+                    <Users className="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 text-primary" />
                   </div>
-                  <h2 className="text-2xl font-heading font-bold">Our Story</h2>
+                  <h2 className="text-xl sm:text-2xl font-heading font-bold">Our Story</h2>
                 </div>
-                <p className="text-lg text-muted-foreground leading-relaxed">{aboutData?.story_text}</p>
+                <p className="text-fluid-base text-muted-foreground leading-relaxed">{aboutData?.story_text}</p>
               </motion.div>
             </TiltCard>
 
@@ -166,15 +168,15 @@ const About = () => {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.2 }}
-                className="glassmorphism rounded-2xl p-8 md:p-12 border border-accent/20 h-full"
+                className="glassmorphism rounded-xl sm:rounded-2xl p-6 sm:p-8 lg:p-12 border border-accent/20 h-full"
               >
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="w-14 h-14 rounded-xl bg-accent/10 flex items-center justify-center">
-                    <Target className="w-7 h-7 text-accent" />
+                <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-lg sm:rounded-xl bg-accent/10 flex items-center justify-center">
+                    <Target className="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 text-accent" />
                   </div>
-                  <h2 className="text-2xl font-heading font-bold">Our Mission</h2>
+                  <h2 className="text-xl sm:text-2xl font-heading font-bold">Our Mission</h2>
                 </div>
-                <p className="text-lg text-muted-foreground leading-relaxed">{aboutData?.mission_statement}</p>
+                <p className="text-fluid-base text-muted-foreground leading-relaxed">{aboutData?.mission_statement}</p>
               </motion.div>
             </TiltCard>
           </div>
@@ -182,15 +184,15 @@ const About = () => {
       </section>
 
       {/* Team Image Section */}
-      <section className="py-20 px-6 relative z-10">
-        <div className="container mx-auto">
+      <section className="section-spacing relative z-10">
+        <div className="section-container">
           <TiltCard>
             <motion.div
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
-              className="relative rounded-2xl overflow-hidden border border-primary/20"
+              className="relative rounded-xl sm:rounded-2xl overflow-hidden border border-primary/20"
             >
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent z-10" />
               <img
@@ -199,13 +201,13 @@ const About = () => {
                   "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80"
                 }
                 alt="Codaptive Solutions Team"
-                className="w-full h-[400px] md:h-[500px] object-cover"
+                className="w-full h-[250px] sm:h-[350px] md:h-[400px] lg:h-[500px] object-cover"
                 loading="lazy"
               />
-              <div className="absolute bottom-8 left-8 right-8 z-20">
-                <div className="flex items-center gap-3">
-                  <Sparkles className="w-6 h-6 text-primary" />
-                  <span className="text-lg font-heading font-semibold">Engineering The Future, Together</span>
+              <div className="absolute bottom-4 sm:bottom-6 md:bottom-8 left-4 sm:left-6 md:left-8 right-4 sm:right-6 md:right-8 z-20">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+                  <span className="text-sm sm:text-base lg:text-lg font-heading font-semibold">Engineering The Future, Together</span>
                 </div>
               </div>
             </motion.div>
@@ -217,23 +219,23 @@ const About = () => {
       <TeamSection />
 
       {/* CTA Section */}
-      <section className="py-20 px-6 relative z-10">
-        <div className="container mx-auto text-center">
+      <section className="section-spacing relative z-10">
+        <div className="section-container text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
+            <h2 className="text-fluid-xl md:text-fluid-2xl font-heading font-bold mb-4 sm:mb-6">
               Ready to Build Something Extraordinary?
             </h2>
-            <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
+            <p className="text-muted-foreground mb-6 sm:mb-8 max-w-xl mx-auto text-fluid-base">
               We partner with ambitious brands to create digital experiences that matter.
             </p>
             <a
               href="/#contact"
-              className="inline-block px-8 py-4 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-all glow-card"
+              className="inline-block px-6 py-3 sm:px-8 sm:py-4 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-all glow-card text-sm sm:text-base"
             >
               Start a Conversation
             </a>

@@ -342,40 +342,40 @@ const Contact = () => {
   const isFormDisabled = submitState !== "idle";
 
   return (
-    <section id="contact" className="py-24 bg-background">
-      <div className="container mx-auto px-6">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+    <section id="contact" className="section-spacing bg-background">
+      <div className="section-container">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 lg:gap-16 items-start lg:items-center">
           {/* Left Side - Copy */}
           <ScrollReveal>
-            <div className="space-y-8">
+            <div className="space-y-4 sm:space-y-6 lg:space-y-8 text-center lg:text-left">
               <motion.div 
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 text-primary"
+                className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-primary/30 bg-primary/5 text-primary"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <Terminal className="w-4 h-4" />
-                <span className="text-sm font-medium font-heading">Project Initiation Protocol</span>
+                <Terminal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <span className="text-xs sm:text-sm font-medium font-heading">Project Initiation Protocol</span>
               </motion.div>
 
-              <h2 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
+              <h2 className="font-heading text-fluid-2xl md:text-fluid-3xl font-bold text-foreground leading-tight">
                 Ready to{" "}
                 <span className="text-gradient">Scale?</span>
               </h2>
 
-              <p className="text-lg text-muted-foreground leading-relaxed max-w-md">
+              <p className="text-fluid-base text-muted-foreground leading-relaxed max-w-md mx-auto lg:mx-0">
                 We don't sell hours. We sell outcomes. If you are ready to build a 
                 future-proof ecosystem, initialize the request below.
               </p>
 
-              <div className="flex items-center gap-4 pt-4">
+              <div className="flex items-center justify-center lg:justify-start gap-4 pt-2 sm:pt-4">
                 <motion.div 
                   className="flex items-center gap-2 text-muted-foreground"
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3 }}
                 >
-                  <Zap className="w-5 h-5 text-accent" />
-                  <span className="text-sm">Response within 24 hours</span>
+                  <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-accent" />
+                  <span className="text-xs sm:text-sm">Response within 24 hours</span>
                 </motion.div>
               </div>
             </div>
@@ -385,7 +385,7 @@ const Contact = () => {
           <ScrollReveal delay={0.2}>
             <motion.div 
               className={cn(
-                "glassmorphism p-8 rounded-2xl border transition-all duration-500",
+                "glassmorphism p-5 sm:p-6 md:p-8 rounded-xl sm:rounded-2xl border transition-all duration-500",
                 submitState === "success" 
                   ? "border-accent/50 shadow-[0_0_40px_hsl(var(--accent)/0.2)]" 
                   : "border-border"
