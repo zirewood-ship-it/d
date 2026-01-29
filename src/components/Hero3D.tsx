@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState, useRef } from "react";
+import { motion, AnimatePresence, useInView, useScroll, useTransform, type Easing } from "framer-motion";
 import { ArrowRight, Sparkles, Zap, Globe, Code2 } from "lucide-react";
 
 interface Hero3DProps {
@@ -11,6 +11,17 @@ const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
   const [textIndex, setTextIndex] = useState(0);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const words = ["SCALABLE SYSTEMS", "SECURE PLATFORMS", "DIGITAL REALITIES"];
+  
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { once: true, amount: 0.3 });
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"]
+  });
+  
+  const backgroundY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const contentY = useTransform(scrollYProgress, [0, 0.5], [0, 100]);
 
   // Smooth text transition
   useEffect(() => {
@@ -41,15 +52,49 @@ const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
     delay: Math.random() * 5,
   }));
 
+  const easeOut: Easing = "easeOut";
+
+  // Reveal animation variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.15,
+        delayChildren: 0.2,
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 60, filter: "blur(10px)" },
+    visible: { 
+      opacity: 1, 
+      y: 0, 
+      filter: "blur(0px)",
+      transition: { duration: 0.8, ease: easeOut }
+    }
+  };
+
+  const scaleVariants = {
+    hidden: { opacity: 0, scale: 0.8 },
+    visible: { 
+      opacity: 1, 
+      scale: 1,
+      transition: { duration: 0.6, ease: easeOut }
+    }
+  };
+
   return (
     <section
+      ref={sectionRef}
       onMouseMove={handleMouseMove}
       className={`min-h-[100svh] flex items-center justify-center relative overflow-hidden
         pt-20 pb-8 sm:pt-24 sm:pb-12 md:pt-28 lg:pt-32
         ${isLoaded ? "opacity-100" : "opacity-0 transition-opacity duration-1000"}`}
     >
-      {/* Layered Background */}
-      <div className="absolute inset-0 z-0">
+      {/* Layered Background with parallax */}
+      <motion.div className="absolute inset-0 z-0" style={{ y: backgroundY }}>
         {/* Base gradient */}
         <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-slate-950/80" />
         
@@ -112,18 +157,33 @@ const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
 
         {/* Vignette */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.5)_100%)]" />
-      </div>
+        
+        {/* Reveal curtain effect */}
+        <motion.div
+          initial={{ scaleY: 1 }}
+          animate={isInView ? { scaleY: 0 } : { scaleY: 1 }}
+          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+          className="absolute inset-0 bg-background origin-top z-10"
+        />
+      </motion.div>
 
-      {/* Main Content */}
-      <div className="section-container relative z-10 flex flex-col items-center text-center w-full">
+      {/* Main Content with reveal animations */}
+      <motion.div 
+        className="section-container relative z-10 flex flex-col items-center text-center w-full"
+        style={{ opacity: contentOpacity, y: contentY }}
+        variants={containerVariants}
+        initial="hidden"
+        animate={isInView ? "visible" : "hidden"}
+      >
         {/* Animated badge */}
         <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          variants={scaleVariants}
           className="mb-8 md:mb-12"
         >
-          <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/30 bg-primary/5 backdrop-blur-md text-primary text-xs sm:text-sm font-mono">
+          <motion.span 
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/30 bg-primary/5 backdrop-blur-md text-primary text-xs sm:text-sm font-mono"
+            whileHover={{ scale: 1.05, boxShadow: "0 0 20px hsl(var(--primary) / 0.3)" }}
+          >
             <motion.span
               animate={{ rotate: 360 }}
               transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
@@ -131,14 +191,12 @@ const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
               <Sparkles className="w-4 h-4" />
             </motion.span>
             Digital Ecosystem Architects
-          </span>
+          </motion.span>
         </motion.div>
 
         {/* Headline with morphing text */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
+          variants={itemVariants}
           className="w-full max-w-5xl mx-auto px-4 mb-8"
         >
           <h1 className="font-heading font-black leading-[0.9] tracking-tight">
@@ -162,9 +220,7 @@ const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
 
         {/* Tagline */}
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
+          variants={itemVariants}
           className="text-fluid-base text-muted-foreground max-w-2xl mx-auto mb-10 md:mb-14 font-light leading-relaxed px-6"
         >
           We don't use templates. We architect bespoke digital infrastructure
@@ -173,9 +229,7 @@ const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
 
         {/* Feature pills */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
+          variants={itemVariants}
           className="flex flex-wrap justify-center gap-3 mb-10 md:mb-14 px-4"
         >
           {[
@@ -199,9 +253,7 @@ const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
 
         {/* CTA Buttons */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
+          variants={itemVariants}
           className="flex flex-col sm:flex-row gap-4 justify-center px-4"
         >
           <motion.a
@@ -229,13 +281,13 @@ const Hero3D = ({ isLoaded = true }: Hero3DProps) => {
             View Case Studies
           </motion.a>
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* Animated scroll indicator */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
+        initial={{ opacity: 0, y: 20 }}
+        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+        transition={{ delay: 1.2, duration: 0.6 }}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
       >
         <span className="text-xs text-muted-foreground/50 font-mono uppercase tracking-widest">Scroll</span>
