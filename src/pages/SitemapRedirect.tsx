@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const SITEMAP_URL = "https://gkgcievefirsxfjfpgfi.supabase.co/functions/v1/generate-sitemap";
+const SITEMAP_URL = "https://lecxevebxkqpfzuqgrbl.supabase.co/functions/v1/generate-sitemap";
 
 const SitemapRedirect = () => {
   useEffect(() => {
