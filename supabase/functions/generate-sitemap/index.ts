@@ -6,63 +6,113 @@ const corsHeaders = {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
+  }
 
   try {
-    // 1. Initialize Client
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? ''
     )
 
-    // 2. Fetch ALL published blogs
-    const { data: blogs, error } = await supabaseClient
+    // Fetch all published blogs
+    const { data: blogs, error: blogsError } = await supabaseClient
       .from('blogs')
       .select('slug, updated_at')
       .eq('is_published', true)
       .order('created_at', { ascending: false })
 
-    if (error) throw error
+    if (blogsError) {
+      console.error('Error fetching blogs:', blogsError)
+      throw blogsError
+    }
 
-    // 3. Build XML
-    const baseUrl = 'https://codaptive.online' // CHANGE THIS to your actual domain
+    // Fetch all services
+    const { data: services, error: servicesError } = await supabaseClient
+      .from('services')
+      .select('id, title, updated_at')
+
+    if (servicesError) {
+      console.error('Error fetching services:', servicesError)
+    }
+
+    const baseUrl = 'https://codaptive.online'
+    const today = new Date().toISOString()
     
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
-    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-      <url>
-        <loc>${baseUrl}/</loc>
-        <changefreq>daily</changefreq>
-        <priority>1.0</priority>
-      </url>
-      <url>
-        <loc>${baseUrl}/blog</loc>
-        <changefreq>daily</changefreq>
-        <priority>0.8</priority>
-      </url>`
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${baseUrl}/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/blog</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/terms</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>`
 
-    // 4. Add Dynamic Blog Pages
-    blogs?.forEach((blog) => {
-      xml += `
-      <url>
-        <loc>${baseUrl}/blog/${blog.slug}</loc>
-        <lastmod>${new Date(blog.updated_at).toISOString()}</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>0.7</priority>
-      </url>`
-    })
+    // Add blog pages
+    if (blogs && blogs.length > 0) {
+      for (const blog of blogs) {
+        xml += `
+  <url>
+    <loc>${baseUrl}/blog/${blog.slug}</loc>
+    <lastmod>${new Date(blog.updated_at).toISOString()}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>`
+      }
+    }
 
-    xml += `</urlset>`
+    // Add service pages
+    if (services && services.length > 0) {
+      for (const service of services) {
+        const slug = service.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
+        xml += `
+  <url>
+    <loc>${baseUrl}/services/${slug}</loc>
+    <lastmod>${new Date(service.updated_at).toISOString()}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>`
+      }
+    }
 
-    // 5. Return XML Response
+    xml += `
+</urlset>`
+
+    console.log(`Sitemap generated with ${blogs?.length || 0} blogs and ${services?.length || 0} services`)
+
     return new Response(xml, {
       headers: {
         'Content-Type': 'application/xml',
+        'Cache-Control': 'public, max-age=3600',
         ...corsHeaders
       }
     })
 
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
+    const message = error instanceof Error ? error.message : 'Unknown error'
+    console.error('Sitemap generation error:', message)
     return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
