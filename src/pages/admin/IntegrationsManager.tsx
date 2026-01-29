@@ -56,8 +56,8 @@ export default function IntegrationsManager() {
   const fetchIntegrations = async () => {
     try {
       // Cast response to bypass strict type checks if types.ts isn't fully updated yet
-      const { data, error } = await supabase
-        .from("agency_integrations")
+      const { data, error } = await (supabase
+        .from("agency_integrations" as any) as any)
         .select("*")
         .order("provider");
 
@@ -81,8 +81,8 @@ export default function IntegrationsManager() {
   const handleSave = async (integration: Integration) => {
     setSaving(integration.id);
     try {
-      const { error } = await supabase
-        .from("agency_integrations")
+      const { error } = await (supabase
+        .from("agency_integrations" as any) as any)
         .update({
           api_key: integration.api_key,
           publishable_key: integration.publishable_key,

@@ -19,8 +19,8 @@ export default function SubscribersManager() {
   useEffect(() => {
     const fetchSubscribers = async () => {
       // Cast to 'any' to bypass strict TypeScript mismatch with generated types
-      const { data, error } = await supabase
-        .from("subscribers")
+      const { data, error } = await (supabase
+        .from("subscribers" as any) as any)
         .select("*")
         .order("subscribed_at", { ascending: false });
       

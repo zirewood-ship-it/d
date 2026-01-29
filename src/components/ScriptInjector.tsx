@@ -6,12 +6,12 @@ export default function ScriptInjector() {
     const injectAll = async () => {
       // 1. Fetch Global IDs & Custom Scripts
       const [settingsRes, scriptsRes] = await Promise.all([
-        supabase.from("site_settings").select("*"),
-        supabase.from("site_scripts").select("*").eq("is_active", true)
+        (supabase.from("site_settings" as any) as any).select("*"),
+        (supabase.from("site_scripts" as any) as any).select("*").eq("is_active", true)
       ]);
 
       // A. Inject Standard Google Services
-      settingsRes.data?.forEach(s => {
+      settingsRes.data?.forEach((s: any) => {
         if (!s.value) return;
 
         if (s.key === 'google_analytics_id') {

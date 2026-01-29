@@ -2,7 +2,7 @@ import React, { useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
-import TextStyle from "@tiptap/extension-text-style";
+import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import Image from "@tiptap/extension-image";
 import TextAlign from "@tiptap/extension-text-align";
@@ -18,9 +18,7 @@ import {
   List,
   ListOrdered,
   Link2,
-  Palette,
   ImagePlus,
-  X,
 } from "lucide-react";
 import { Button } from "./button";
 import { Input } from "./input";
@@ -42,7 +40,7 @@ interface RichTextEditorProps {
 const RichTextEditor: React.FC<RichTextEditorProps> = ({
   value,
   onChange,
-  placeholder = "Write your content here...",
+  placeholder: _placeholder = "Write your content here...",
 }) => {
   const [linkUrl, setLinkUrl] = React.useState("");
   const [imageUrl, setImageUrl] = React.useState("");

@@ -43,8 +43,8 @@ const SeoManager = () => {
 
   const fetchSeo = async () => {
     try {
-      const { data, error } = await supabase
-        .from("page_seo")
+      const { data, error } = await (supabase
+        .from("page_seo" as any) as any)
         .select("*")
         .order("route");
 
@@ -82,8 +82,8 @@ const SeoManager = () => {
 
     try {
       setIsSaving(true);
-      const { error } = await supabase
-        .from("page_seo")
+      const { error } = await (supabase
+        .from("page_seo" as any) as any)
         .update(payload)
         .eq("route", editingPage.route);
 

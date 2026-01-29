@@ -37,8 +37,8 @@ export default function InquiriesManager() {
   }, []);
 
   const fetchInquiries = async () => {
-    const { data, error } = await supabase
-      .from("inquiries")
+    const { data, error } = await (supabase
+      .from("inquiries" as any) as any)
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -51,8 +51,8 @@ export default function InquiriesManager() {
   };
 
   const updateStatus = async (id: string, newStatus: string) => {
-    const { error } = await supabase
-      .from("inquiries")
+    const { error } = await (supabase
+      .from("inquiries" as any) as any)
       .update({ status: newStatus })
       .eq("id", id);
 
@@ -67,7 +67,7 @@ export default function InquiriesManager() {
   const deleteInquiry = async (id: string) => {
     if (!confirm("Are you sure you want to delete this message permanently?")) return;
     
-    const { error } = await supabase.from("inquiries").delete().eq("id", id);
+    const { error } = await (supabase.from("inquiries" as any) as any).delete().eq("id", id);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {

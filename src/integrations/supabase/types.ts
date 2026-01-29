@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.1"
+  }
   public: {
     Tables: {
       about_page: {
@@ -36,127 +41,6 @@ export type Database = {
           mission_statement?: string | null
           story_text?: string | null
           updated_at?: string
-        }
-        Relationships: []
-      }
-      agency_integrations: {
-        Row: {
-          id: string
-          provider: string
-          api_key: string | null
-          publishable_key: string | null
-          is_active: boolean
-          settings: Json
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          provider: string
-          api_key?: string | null
-          publishable_key?: string | null
-          is_active?: boolean
-          settings?: Json
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          provider?: string
-          api_key?: string | null
-          publishable_key?: string | null
-          is_active?: boolean
-          settings?: Json
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      inquiries: {
-        Row: {
-          id: string
-          name: string
-          email: string
-          phone: string | null
-          subject: string | null
-          message: string
-          status: string
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          name: string
-          email: string
-          phone?: string | null
-          subject?: string | null
-          message: string
-          status?: string
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          name?: string
-          email?: string
-          phone?: string | null
-          subject?: string | null
-          message?: string
-          status?: string
-          created_at?: string
-        }
-        Relationships: []
-      }
-      site_settings: {
-        Row: {
-          id: string
-          key: string
-          value: string | null
-          is_enabled: boolean
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          key: string
-          value?: string | null
-          is_enabled?: boolean
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          key?: string
-          value?: string | null
-          is_enabled?: boolean
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      // --- NEW TABLE: Ad Units ---
-      ad_units: {
-        Row: {
-          id: string
-          placement_id: string
-          name: string
-          ad_code: string
-          is_active: boolean
-          width: string
-          height: string
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          placement_id: string
-          name: string
-          ad_code?: string
-          is_active?: boolean
-          width?: string
-          height?: string
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          placement_id?: string
-          name?: string
-          ad_code?: string
-          is_active?: boolean
-          width?: string
-          height?: string
-          created_at?: string
         }
         Relationships: []
       }
@@ -235,83 +119,6 @@ export type Database = {
         }
         Relationships: []
       }
-      // --- NEW TABLE: FAQs ---
-      faqs: {
-        Row: {
-          id: string
-          question: string
-          answer: string
-          category: string
-          sort_order: number
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          question: string
-          answer: string
-          category?: string
-          sort_order?: number
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          question?: string
-          answer?: string
-          category?: string
-          sort_order?: number
-          created_at?: string
-        }
-        Relationships: []
-      }
-      // --- NEW TABLE: Page SEO ---
-      page_seo: {
-        Row: {
-          id: string
-          route: string
-          page_name: string
-          title: string
-          meta_description: string | null
-          keywords: string[] | null
-          og_image: string | null
-          og_image_alt: string | null
-          canonical: string | null
-          author: string | null
-          robots_meta: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          route: string
-          page_name: string
-          title: string
-          meta_description?: string | null
-          keywords?: string[] | null
-          og_image?: string | null
-          og_image_alt?: string | null
-          canonical?: string | null
-          author?: string | null
-          robots_meta?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          route?: string
-          page_name?: string
-          title?: string
-          meta_description?: string | null
-          keywords?: string[] | null
-          og_image?: string | null
-          og_image_alt?: string | null
-          canonical?: string | null
-          author?: string | null
-          robots_meta?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       projects: {
         Row: {
           category: string
@@ -384,34 +191,6 @@ export type Database = {
         }
         Relationships: []
       }
-      // --- NEW TABLE: Site Scripts ---
-      site_scripts: {
-        Row: {
-          id: string
-          name: string
-          script_code: string
-          placement: "head" | "body_start" | "body_end"
-          is_active: boolean
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          name: string
-          script_code: string
-          placement: "head" | "body_start" | "body_end"
-          is_active?: boolean
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          name?: string
-          script_code?: string
-          placement?: "head" | "body_start" | "body_end"
-          is_active?: boolean
-          created_at?: string
-        }
-        Relationships: []
-      }
       social_links: {
         Row: {
           created_at: string
@@ -439,28 +218,6 @@ export type Database = {
           platform_name?: string
           updated_at?: string
           url?: string
-        }
-        Relationships: []
-      }
-      // --- NEW TABLE: Subscribers ---
-      subscribers: {
-        Row: {
-          id: string
-          email: string
-          status: string
-          subscribed_at: string
-        }
-        Insert: {
-          id?: string
-          email: string
-          status?: string
-          subscribed_at?: string
-        }
-        Update: {
-          id?: string
-          email?: string
-          status?: string
-          subscribed_at?: string
         }
         Relationships: []
       }
@@ -563,10 +320,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
     }
     Enums: {
       app_role: "admin" | "user"
@@ -602,7 +355,7 @@ export type Tables<
     ? R
     : never
   : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-      DefaultSchema["Views"])
+        DefaultSchema["Views"])
     ? (DefaultSchema["Tables"] &
         DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R
