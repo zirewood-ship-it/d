@@ -91,24 +91,10 @@ const ServicesBento = () => {
     fetchServices();
   }, []);
 
-  // Dynamic grid sizes for bento layout
-  const getGridClass = (index: number) => {
-    const patterns = [
-      "col-span-1 md:col-span-2 md:row-span-2", // Large featured
-      "col-span-1",
-      "col-span-1",
-      "col-span-1 md:col-span-2",
-      "col-span-1",
-      "col-span-1",
-    ];
-    return patterns[index % patterns.length];
-  };
+  // Uniform grid layout for consistent service cards
+  const getGridClass = () => "col-span-1";
 
-  const getCardHeight = (index: number) => {
-    if (index === 0) return "min-h-[320px] md:min-h-[400px]";
-    if (index === 3) return "min-h-[200px] md:min-h-[220px]";
-    return "min-h-[200px] md:min-h-[250px]";
-  };
+  const getCardHeight = () => "min-h-[280px] md:min-h-[320px]";
 
   // Staggered animation variants
   const containerVariants = {
@@ -214,32 +200,31 @@ const ServicesBento = () => {
           </div>
         </ScrollReveal>
 
-        {/* Bento Grid with 3D Cards */}
+        {/* Uniform Grid with 3D Cards */}
         <motion.div 
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6"
           style={{ perspective: "1000px" }}
         >
           {services.map((service, i) => {
             const Icon = iconMap[service.icon_name] || Code2;
-            const isLarge = i === 0;
             const isHovered = hoveredIndex === i;
             
             return (
               <motion.div
                 key={service.id}
                 variants={cardVariants}
-                className={getGridClass(i)}
+                className={getGridClass()}
                 onMouseEnter={() => setHoveredIndex(i)}
                 onMouseLeave={() => setHoveredIndex(null)}
               >
                 <TiltCard
                   onClick={() => navigate(`/services/${service.title.toLowerCase().replace(/\s+/g, '-')}`)}
                   className={`
-                    ${getCardHeight(i)}
+                    ${getCardHeight()}
                     group relative rounded-2xl md:rounded-3xl cursor-pointer overflow-hidden h-full
                     bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm
                     border border-border/50 hover:border-primary/40
@@ -289,7 +274,7 @@ const ServicesBento = () => {
                   {/* Content */}
                   <div className="relative z-10 h-full p-6 md:p-8 flex flex-col" style={{ transform: "translateZ(50px)" }}>
                     {/* Icon with animated background */}
-                    <div className="relative mb-auto">
+                    <div className="relative mb-4">
                       <motion.div
                         animate={isHovered ? { 
                           scale: 1.1, 
@@ -301,19 +286,16 @@ const ServicesBento = () => {
                           boxShadow: "0 0 0px hsl(var(--primary) / 0)",
                         }}
                         transition={{ type: "spring", stiffness: 300 }}
-                        className={`
-                          ${isLarge ? 'w-16 h-16 md:w-20 md:h-20' : 'w-12 h-12 md:w-14 md:h-14'}
-                          rounded-2xl bg-primary/10 border border-primary/20
+                        className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-primary/10 border border-primary/20
                           flex items-center justify-center text-primary
                           group-hover:bg-primary/20 group-hover:border-primary/40
-                          transition-colors duration-300
-                        `}
+                          transition-colors duration-300"
                       >
                         <motion.div
                           animate={isHovered ? { rotate: [0, -10, 10, 0] } : {}}
                           transition={{ duration: 0.5 }}
                         >
-                          <Icon className={isLarge ? "w-8 h-8 md:w-10 md:h-10" : "w-6 h-6 md:w-7 md:h-7"} />
+                          <Icon className="w-7 h-7 md:w-8 md:h-8" />
                         </motion.div>
                       </motion.div>
                       
@@ -321,13 +303,13 @@ const ServicesBento = () => {
                       {isHovered && (
                         <>
                           <motion.div
-                            className={`absolute inset-0 ${isLarge ? 'w-16 h-16 md:w-20 md:h-20' : 'w-12 h-12 md:w-14 md:h-14'} rounded-2xl border border-primary/30`}
+                            className="absolute inset-0 w-14 h-14 md:w-16 md:h-16 rounded-2xl border border-primary/30"
                             initial={{ scale: 1, opacity: 0.5 }}
                             animate={{ scale: 1.5, opacity: 0 }}
                             transition={{ duration: 1, repeat: Infinity }}
                           />
                           <motion.div
-                            className={`absolute inset-0 ${isLarge ? 'w-16 h-16 md:w-20 md:h-20' : 'w-12 h-12 md:w-14 md:h-14'} rounded-2xl border border-primary/20`}
+                            className="absolute inset-0 w-14 h-14 md:w-16 md:h-16 rounded-2xl border border-primary/20"
                             initial={{ scale: 1, opacity: 0.3 }}
                             animate={{ scale: 2, opacity: 0 }}
                             transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
@@ -337,9 +319,9 @@ const ServicesBento = () => {
                     </div>
 
                     {/* Text content */}
-                    <div className="mt-auto">
+                    <div className="flex-1 flex flex-col">
                       <motion.h3 
-                        className={`font-heading font-bold text-foreground mb-2 ${isLarge ? 'text-2xl md:text-3xl' : 'text-lg md:text-xl'}`}
+                        className="font-heading font-bold text-foreground mb-2 text-lg md:text-xl"
                         animate={{ 
                           color: isHovered ? "hsl(var(--primary))" : "hsl(var(--foreground))",
                           x: isHovered ? 4 : 0,
@@ -351,7 +333,7 @@ const ServicesBento = () => {
                       
                       {service.focus_text && (
                         <motion.p 
-                          className="text-muted-foreground text-xs md:text-sm line-clamp-2 mb-4"
+                          className="text-muted-foreground text-sm line-clamp-3 mb-4 flex-1"
                           animate={{ x: isHovered ? 4 : 0 }}
                           transition={{ duration: 0.2, delay: 0.05 }}
                         >
@@ -359,28 +341,9 @@ const ServicesBento = () => {
                         </motion.p>
                       )}
 
-                      {/* Features - only on large card */}
-                      {isLarge && service.features?.slice(0, 3).map((feat: string, idx: number) => (
-                        <motion.div
-                          key={idx}
-                          initial={{ opacity: 0, x: -10 }}
-                          whileInView={{ opacity: 1, x: 0 }}
-                          viewport={{ once: true }}
-                          transition={{ delay: 0.3 + idx * 0.1 }}
-                          className="flex items-center gap-2 text-sm text-muted-foreground mb-2"
-                        >
-                          <motion.div 
-                            className="w-1.5 h-1.5 rounded-full bg-accent"
-                            animate={isHovered ? { scale: [1, 1.5, 1] } : {}}
-                            transition={{ duration: 0.5, delay: idx * 0.1 }}
-                          />
-                          <span className="line-clamp-1">{feat}</span>
-                        </motion.div>
-                      ))}
-
                       {/* Arrow indicator */}
                       <motion.div 
-                        className="flex items-center gap-2 text-primary mt-4"
+                        className="flex items-center gap-2 text-primary mt-auto"
                         animate={{ x: isHovered ? 8 : 0 }}
                         transition={{ duration: 0.3 }}
                       >

@@ -54,7 +54,8 @@ const ScrollToTop = ({ threshold = 400, smooth = true }: ScrollToTopProps) => {
             damping: 25,
           }}
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 z-50 group"
+          className="fixed bottom-6 right-6 z-50 group safe-area-bottom"
+          style={{ bottom: "max(1.5rem, env(safe-area-inset-bottom, 1.5rem))" }}
           aria-label="Scroll to top"
         >
           {/* Progress ring */}
