@@ -155,60 +155,75 @@ const Contact = () => {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 rounded-full blur-[150px]" />
 
       <div className="section-container relative z-10">
-        <div className="grid lg:grid-cols-5 gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left - Copy */}
-          <ScrollReveal>
-            <div className="lg:col-span-2 space-y-6 text-center lg:text-left">
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono">
-                <Terminal className="w-4 h-4" />
-                Project Initiation
-              </span>
+          <div className="lg:col-span-5">
+            <ScrollReveal>
+              <div className="space-y-6 text-center lg:text-left">
+                <motion.span 
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono"
+                >
+                  <Terminal className="w-4 h-4" />
+                  Project Initiation
+                </motion.span>
 
-              <h2 className="font-heading text-fluid-2xl md:text-fluid-3xl font-bold">
-                Ready to <span className="text-gradient">Scale?</span>
-              </h2>
+                <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                  Ready to <span className="text-gradient">Scale?</span>
+                </h2>
 
-              <p className="text-muted-foreground leading-relaxed">
-                We don't sell hours. We sell outcomes. If you're ready to build a 
-                future-proof ecosystem, initialize the request below.
-              </p>
+                <p className="text-muted-foreground text-base lg:text-lg leading-relaxed max-w-md mx-auto lg:mx-0">
+                  We don't sell hours. We sell outcomes. If you're ready to build a 
+                  future-proof ecosystem, initialize the request below.
+                </p>
 
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-6 pt-4">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Zap className="w-4 h-4 text-accent" />
-                  <span>Response within 24h</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <CheckCircle className="w-4 h-4 text-accent" />
-                  <span>Free consultation</span>
-                </div>
-              </div>
-
-              {/* Decorative element */}
-              <div className="hidden lg:block pt-8">
-                <div className="flex items-center gap-4">
-                  <div className="flex -space-x-3">
-                    {["J", "A", "M"].map((letter, i) => (
-                      <div
-                        key={i}
-                        className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 border-2 border-background flex items-center justify-center text-sm font-bold text-primary"
-                      >
-                        {letter}
-                      </div>
-                    ))}
+                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center">
+                      <Zap className="w-4 h-4 text-accent" />
+                    </div>
+                    <span>Response within 24h</span>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium">Join 50+ clients</p>
-                    <p className="text-xs text-muted-foreground">who've scaled with us</p>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center">
+                      <CheckCircle className="w-4 h-4 text-accent" />
+                    </div>
+                    <span>Free consultation</span>
                   </div>
                 </div>
+
+                {/* Decorative element */}
+                <div className="hidden lg:block pt-6">
+                  <div className="flex items-center gap-4">
+                    <div className="flex -space-x-3">
+                      {["J", "A", "M"].map((letter, i) => (
+                        <motion.div
+                          key={i}
+                          initial={{ opacity: 0, scale: 0.5 }}
+                          whileInView={{ opacity: 1, scale: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: 0.1 * i }}
+                          className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 border-2 border-background flex items-center justify-center text-sm font-bold text-primary"
+                        >
+                          {letter}
+                        </motion.div>
+                      ))}
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">Join 50+ clients</p>
+                      <p className="text-xs text-muted-foreground">who've scaled with us</p>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          </ScrollReveal>
+            </ScrollReveal>
+          </div>
 
           {/* Right - Form */}
-          <ScrollReveal delay={0.2}>
-            <div className="lg:col-span-3">
+          <div className="lg:col-span-7">
+            <ScrollReveal delay={0.2}>
               <motion.div
                 className={cn(
                   "p-6 md:p-8 rounded-2xl md:rounded-3xl border backdrop-blur-sm transition-all duration-500",
@@ -421,8 +436,8 @@ const Contact = () => {
                   )}
                 </AnimatePresence>
               </motion.div>
-            </div>
-          </ScrollReveal>
+            </ScrollReveal>
+          </div>
         </div>
       </div>
     </section>
