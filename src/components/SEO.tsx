@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Tables } from "@/integrations/supabase/types";
 
 interface SEOProps {
   title?: string;
@@ -37,8 +38,7 @@ const SEO = ({
 }: SEOProps) => {
   const { pathname } = useLocation();
 
-  // 1. Fetch Page Specific SEO (Using 'as any' to fix the recursion error)
-  const { data: dbSeo } = useQuery({
+  const { data: dbSeo } = useQuery<Tables<"page_seo"> | null>({
     queryKey: ["seo-page", pathname],
     queryFn: async () => {
       const { data } = await supabase.from("page_seo")
@@ -50,8 +50,7 @@ const SEO = ({
     staleTime: 1000 * 60 * 10,
   });
 
-  // 2. Fetch Search Console ID (Using 'as any' to bypass missing table error)
-  const { data: searchConsoleId } = useQuery({
+  const { data: searchConsoleId } = useQuery<string | null | undefined>({
     queryKey: ["site-setting", "google_search_console_id"],
     queryFn: async () => {
       const { data } = await supabase.from("site_settings")
