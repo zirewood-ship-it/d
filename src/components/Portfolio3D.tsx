@@ -31,8 +31,8 @@ const Portfolio3D = () => {
     restDelta: 0.001
   });
 
-  // Map vertical scroll to horizontal movement
-  const x = useTransform(smoothProgress, [0, 1], ["5%", "-85%"]);
+  // Map vertical scroll to horizontal movement (percentage of container width)
+  const x = useTransform(smoothProgress, [0, 1], ["0%", "-75%"]);
   
   // Background parallax effect
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
