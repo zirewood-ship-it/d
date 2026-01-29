@@ -79,37 +79,25 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { url, type = 'URL_UPDATED' } = await req.json()
+    const { url, action = 'index', type = 'URL_UPDATED' } = await req.json()
 
     if (!url) {
       throw new Error('URL is required')
     }
 
-    console.log(`Processing indexing request for: ${url}, type: ${type}`)
+    console.log(`Processing request - URL: ${url}, Action: ${action}`)
 
     const clientEmail = Deno.env.get('GOOGLE_CLIENT_EMAIL')
     const privateKeyRaw = Deno.env.get('GOOGLE_PRIVATE_KEY')
 
     if (!clientEmail || !privateKeyRaw) {
       console.error('Missing Google credentials')
-      throw new Error('Google credentials not configured. Please add GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY secrets.')
+      throw new Error('Google credentials not configured.')
     }
-
-    console.log(`Using service account: ${clientEmail}`)
 
     // Import the private key
-    let privateKey: CryptoKey
-    try {
-      privateKey = await importPrivateKey(privateKeyRaw)
-      console.log('Private key imported successfully')
-    } catch (keyError) {
-      console.error('Failed to import private key:', keyError)
-      throw new Error(`Failed to parse private key: ${keyError instanceof Error ? keyError.message : 'Unknown error'}`)
-    }
-
-    // Generate JWT
+    const privateKey = await importPrivateKey(privateKeyRaw)
     const jwt = await createJWT(clientEmail, privateKey)
-    console.log('JWT generated successfully')
 
     // Exchange JWT for access token
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
@@ -123,44 +111,72 @@ Deno.serve(async (req) => {
 
     if (!tokenRes.ok) {
       const errText = await tokenRes.text()
-      console.error('Token exchange failed:', errText)
       throw new Error(`Google Auth Failed: ${errText}`)
     }
 
-    const tokenData = await tokenRes.json()
-    const accessToken = tokenData.access_token
-    console.log('Access token obtained successfully')
+    const { access_token: accessToken } = await tokenRes.json()
 
-    // Submit URL to Indexing API
+    // Check status or submit for indexing
+    if (action === 'status') {
+      // GET request to check URL status
+      const statusRes = await fetch(
+        `https://indexing.googleapis.com/v3/urlNotifications/metadata?url=${encodeURIComponent(url)}`,
+        {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${accessToken}` },
+        }
+      )
+
+      if (!statusRes.ok) {
+        if (statusRes.status === 404) {
+          return new Response(JSON.stringify({
+            success: true,
+            url: url,
+            status: 'NOT_INDEXED',
+            message: 'URL has not been submitted for indexing yet',
+          }), {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
+        }
+        const errData = await statusRes.json()
+        throw new Error(errData.error?.message || 'Failed to get status')
+      }
+
+      const statusData = await statusRes.json()
+      return new Response(JSON.stringify({
+        success: true,
+        url: url,
+        status: 'SUBMITTED',
+        latestUpdate: statusData.latestUpdate,
+        latestRemove: statusData.latestRemove,
+      }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
+    // Submit URL for indexing
     const indexingRes = await fetch('https://indexing.googleapis.com/v3/urlNotifications:publish', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${accessToken}`,
       },
-      body: JSON.stringify({
-        url: url,
-        type: type, // URL_UPDATED or URL_DELETED
-      }),
+      body: JSON.stringify({ url, type }),
     })
 
     const contentType = indexingRes.headers.get('content-type') || ''
-    
     if (contentType.includes('text/html')) {
       const html = await indexingRes.text()
       const title = html.match(/<title>(.*?)<\/title>/)?.[1] || 'Unknown Error'
-      console.error('Google returned HTML error page:', title)
-      throw new Error(`Google API Error: ${title}. Ensure the service account has owner access in Search Console.`)
+      throw new Error(`Google API Error: ${title}. Ensure service account has owner access in Search Console.`)
     }
 
     const result = await indexingRes.json()
-
     if (!indexingRes.ok) {
-      console.error('Indexing API error:', result)
-      throw new Error(result.error?.message || 'Indexing API request failed')
+      throw new Error(result.error?.message || 'Indexing request failed')
     }
 
-    console.log('Indexing request successful:', result)
+    console.log('Indexing successful:', result)
 
     return new Response(JSON.stringify({
       success: true,
@@ -169,7 +185,6 @@ Deno.serve(async (req) => {
       result: result,
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 200,
     })
 
   } catch (err: unknown) {
