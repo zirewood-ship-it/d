@@ -4,36 +4,31 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==============================================
+   FLUID TYPOGRAPHY & SPACING SYSTEM
+   ============================================== */
+
 @layer base {
   :root {
     --background: 222 47% 4%;
     --foreground: 210 40% 98%;
-
     --card: 222 47% 8%;
     --card-foreground: 210 40% 98%;
-
     --popover: 222 47% 8%;
     --popover-foreground: 210 40% 98%;
-
     --primary: 217 91% 60%;
     --primary-foreground: 210 40% 98%;
-
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
-
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
-
     --accent: 187 92% 69%;
     --accent-foreground: 222 47% 4%;
-
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
-
     --border: 217 33% 17%;
     --input: 217 33% 17%;
     --ring: 217 91% 60%;
-
     --radius: 0.75rem;
 
     /* Custom tokens */
@@ -41,6 +36,7 @@
     --glow-primary: 217 91% 60%;
     --glow-accent: 187 92% 69%;
 
+    /* Sidebar */
     --sidebar-background: 222 47% 6%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 217 91% 60%;
@@ -49,6 +45,15 @@
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217 33% 17%;
     --sidebar-ring: 217 91% 60%;
+
+    /* Fluid spacing scale */
+    --space-xs: clamp(0.25rem, 0.5vw, 0.5rem);
+    --space-sm: clamp(0.5rem, 1vw, 0.75rem);
+    --space-md: clamp(1rem, 2vw, 1.5rem);
+    --space-lg: clamp(1.5rem, 3vw, 2.5rem);
+    --space-xl: clamp(2rem, 5vw, 4rem);
+    --space-2xl: clamp(3rem, 8vw, 6rem);
+    --space-section: clamp(4rem, 10vw, 8rem);
   }
 
   /* Light theme */
@@ -94,6 +99,7 @@
   html {
     scroll-behavior: smooth;
     overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -106,11 +112,49 @@
     overflow-x: hidden;
     max-width: 100vw;
   }
+
+  /* Fluid typography - automatically scales with viewport */
+  h1 {
+    font-size: clamp(2rem, 5vw + 1rem, 4.5rem);
+    line-height: 1.1;
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 3vw + 0.75rem, 3rem);
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 2vw + 0.5rem, 2rem);
+    line-height: 1.3;
+  }
+
+  p {
+    font-size: clamp(0.9rem, 1vw + 0.5rem, 1.125rem);
+    line-height: 1.7;
+  }
 }
+
+/* ==============================================
+   COMPONENT STYLES
+   ============================================== */
 
 @layer components {
   .glassmorphism {
     @apply bg-card/70 backdrop-blur-md border border-border/50;
+  }
+
+  /* Responsive container with fluid padding */
+  .section-container {
+    @apply container mx-auto;
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
+
+  /* Section vertical rhythm */
+  .section-spacing {
+    padding-top: var(--space-section);
+    padding-bottom: var(--space-section);
   }
 
   /* Dark mode glows */
@@ -209,7 +253,31 @@
   .light .project-card-back .muted-text {
     color: hsl(215 20% 75%);
   }
+
+  /* Creative agency card style */
+  .agency-card {
+    @apply relative rounded-2xl bg-card border border-border/50 overflow-hidden transition-all duration-500;
+  }
+
+  .agency-card::before {
+    content: '';
+    @apply absolute inset-0 opacity-0 transition-opacity duration-500;
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.1), transparent 60%);
+  }
+
+  .agency-card:hover::before {
+    @apply opacity-100;
+  }
+
+  .agency-card:hover {
+    @apply border-primary/30;
+    transform: translateY(-4px);
+  }
 }
+
+/* ==============================================
+   UTILITY ANIMATIONS
+   ============================================== */
 
 @layer utilities {
   .animate-float {
@@ -232,7 +300,10 @@
     animation: marquee 40s linear infinite;
   }
 
-  /* Animation control utilities */
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+
   .paused {
     animation-play-state: paused;
   }
@@ -241,7 +312,6 @@
     animation-play-state: running;
   }
 
-  /* Hero reveal state */
   .hero-hidden {
     opacity: 0;
     pointer-events: none;
@@ -252,7 +322,44 @@
     pointer-events: auto;
     transition: opacity 0.5s ease-out;
   }
+
+  /* Responsive text utilities */
+  .text-fluid-xs {
+    font-size: clamp(0.75rem, 1vw, 0.875rem);
+  }
+
+  .text-fluid-sm {
+    font-size: clamp(0.875rem, 1.2vw, 1rem);
+  }
+
+  .text-fluid-base {
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+  }
+
+  .text-fluid-lg {
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+  }
+
+  .text-fluid-xl {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .text-fluid-2xl {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+
+  .text-fluid-3xl {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .text-fluid-hero {
+    font-size: clamp(2.5rem, 8vw, 6rem);
+  }
 }
+
+/* ==============================================
+   KEYFRAME ANIMATIONS
+   ============================================== */
 
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
@@ -281,8 +388,8 @@
 }
 
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-100%); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 @keyframes shimmer {
@@ -295,37 +402,32 @@
   100% { width: 100%; }
 }
 
-/* Safety Net: Hide empty ad containers if any remain */
+/* ==============================================
+   MISCELLANEOUS
+   ============================================== */
+
+/* Hide empty ad containers */
 .ad-container:empty,
 ins.adsbygoogle[data-ad-status="unfilled"] {
-    display: none !important;
-    height: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-}
-/* Add to src/index.css */
-
-@layer utilities {
-  .animate-marquee {
-    animation: marquee 40s linear infinite;
-  }
-  
-  /* Pause scrolling when user hovers to read */
-  .animate-marquee:hover {
-    animation-play-state: paused;
-  }
+  display: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-/* Hide scrollbar for the marquee container */
+/* Hide scrollbar for marquee */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Safe area insets for mobile */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }

@@ -42,26 +42,26 @@ const TechRadar = () => {
   const orbitSizes = [120, 180, 240];
 
   return (
-    <section className="py-24 relative overflow-hidden">
+    <section className="section-spacing relative overflow-hidden">
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-b from-background via-card/30 to-background" />
       
-      <div className="container mx-auto px-6 relative z-10">
+      <div className="section-container relative z-10">
         <ScrollReveal>
-          <div className="text-center mb-16">
-            <span className="text-primary text-sm font-medium uppercase tracking-wider font-mono">
+          <div className="text-center mb-10 sm:mb-12 md:mb-16">
+            <span className="text-primary text-xs sm:text-sm font-medium uppercase tracking-wider font-mono">
               // Our Methodology
             </span>
-            <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mt-4 mb-6">
+            <h2 className="font-heading text-fluid-2xl md:text-fluid-3xl font-bold mt-3 sm:mt-4 mb-4 sm:mb-6">
               The <span className="text-gradient">Tech Radar</span>
             </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-muted-foreground max-w-2xl mx-auto text-fluid-base px-4">
               We bypass syntax limitations. We architect solutions using AI-augmented workflows for 10x velocity.
             </p>
           </div>
         </ScrollReveal>
 
-        <div className="flex flex-col lg:flex-row items-center gap-12">
+        <div className="flex flex-col lg:flex-row items-center gap-8 md:gap-10 lg:gap-12">
           {/* Radar Visualization */}
           <ScrollReveal delay={0.2}>
             <div
@@ -191,16 +191,16 @@ const TechRadar = () => {
 
           {/* Text content */}
           <ScrollReveal delay={0.4}>
-            <div className="max-w-lg">
-              <h3 className="font-heading text-2xl md:text-3xl font-bold mb-4">
+            <div className="max-w-lg text-center lg:text-left px-4 lg:px-0">
+              <h3 className="font-heading text-xl sm:text-2xl md:text-3xl font-bold mb-3 sm:mb-4">
                 AI-Augmented Development
               </h3>
-              <p className="text-muted-foreground mb-6 leading-relaxed">
+              <p className="text-muted-foreground mb-4 sm:mb-6 leading-relaxed text-fluid-base">
                 Our Agentic Core orchestrates a constellation of modern technologies. 
                 We don't just write code—we architect intelligent systems that adapt, 
                 scale, and evolve with your business.
               </p>
-              <ul className="space-y-3">
+              <ul className="space-y-2 sm:space-y-3">
                 {[
                   "10x development velocity with AI pair programming",
                   "Self-healing infrastructure with automated monitoring",
@@ -213,9 +213,9 @@ const TechRadar = () => {
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.1 + 0.6 }}
                     viewport={{ once: true }}
-                    className="flex items-center gap-3 text-sm text-foreground"
+                    className="flex items-start lg:items-center gap-2 sm:gap-3 text-xs sm:text-sm text-foreground"
                   >
-                    <span className="w-2 h-2 rounded-full bg-primary" />
+                    <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary mt-1.5 lg:mt-0 shrink-0" />
                     {item}
                   </motion.li>
                 ))}
