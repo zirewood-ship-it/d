@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, Play, RefreshCw, Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { Plus, Trash2, Play, RefreshCw, Clock, CheckCircle, XCircle, Loader2, Send } from "lucide-react";
 
 interface TopicQueueItem {
   id: string;
@@ -20,6 +20,7 @@ const TopicQueueManager = () => {
   const [loading, setLoading] = useState(true);
   const [newKeyword, setNewKeyword] = useState("");
   const [isRunning, setIsRunning] = useState(false);
+  const [publishingId, setPublishingId] = useState<string | null>(null);
   const { isAdmin } = useAuth();
   const { toast } = useToast();
 
@@ -61,8 +62,9 @@ const TopicQueueManager = () => {
       toast({ title: "Topic added to queue" });
       setNewKeyword("");
       fetchTopics();
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
     }
   };
 
@@ -74,8 +76,9 @@ const TopicQueueManager = () => {
       if (error) throw error;
       toast({ title: "Topic removed" });
       fetchTopics();
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
     }
   };
 
@@ -88,8 +91,9 @@ const TopicQueueManager = () => {
       if (error) throw error;
       toast({ title: "Topic reset to pending" });
       fetchTopics();
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
     }
   };
 
@@ -114,11 +118,55 @@ const TopicQueueManager = () => {
       }
 
       fetchTopics();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Auto-blogger error:", error);
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
     } finally {
       setIsRunning(false);
+    }
+  };
+
+  // Publish a single topic immediately
+  const publishTopicNow = async (topic: TopicQueueItem) => {
+    setPublishingId(topic.id);
+    try {
+      // First, mark topic as processing
+      await supabase
+        .from("topic_queue")
+        .update({ status: "processing" })
+        .eq("id", topic.id);
+
+      // Invoke auto-blogger for this specific topic
+      const { data, error } = await supabase.functions.invoke("auto-blogger", {
+        body: { topicId: topic.id },
+      });
+
+      if (error) throw error;
+
+      if (data.success) {
+        toast({
+          title: "Blog Published!",
+          description: `"${topic.keyword}" has been published`,
+        });
+      } else {
+        throw new Error(data.message || "Failed to publish");
+      }
+
+      fetchTopics();
+    } catch (error: unknown) {
+      console.error("Publish error:", error);
+      const errorMessage = error instanceof Error ? error.message : "Failed to publish";
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
+      
+      // Reset to pending on error
+      await supabase
+        .from("topic_queue")
+        .update({ status: "pending" })
+        .eq("id", topic.id);
+      fetchTopics();
+    } finally {
+      setPublishingId(null);
     }
   };
 
@@ -221,6 +269,22 @@ const TopicQueueManager = () => {
             </div>
 
             <div className="flex items-center gap-2">
+              {topic.status === "pending" && (
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => publishTopicNow(topic)}
+                  disabled={publishingId === topic.id || isRunning}
+                  className="gap-1.5"
+                >
+                  {publishingId === topic.id ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Send className="w-3.5 h-3.5" />
+                  )}
+                  Publish Now
+                </Button>
+              )}
               {(topic.status === "failed" || topic.status === "completed") && (
                 <Button variant="ghost" size="sm" onClick={() => resetTopic(topic.id)} title="Reset to pending">
                   <RefreshCw className="w-4 h-4" />
