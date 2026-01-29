@@ -7,8 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, X, Send } from "lucide-react";
 import SeoSuggestor from "@/components/admin/SeoSuggestor";
+
+const SITE_URL = "https://codaptive.online";
 
 interface Blog {
   id: string;
@@ -149,10 +151,20 @@ const BlogManager = () => {
 
         if (error) throw error;
         toast({ title: "Blog updated successfully" });
+        
+        // If updating and becoming published, submit to indexing
+        if (formData.is_published && !editingBlog.is_published) {
+          submitToGoogleIndexing(formData.slug);
+        }
       } else {
         const { error } = await supabase.from("blogs").insert(dataToSave);
         if (error) throw error;
         toast({ title: "Blog created successfully" });
+        
+        // If creating as published, submit to indexing
+        if (formData.is_published) {
+          submitToGoogleIndexing(formData.slug);
+        }
       }
 
       setEditingBlog(null);
@@ -194,18 +206,41 @@ const BlogManager = () => {
     }
   };
 
+  // Auto-submit to Google Indexing API
+  const submitToGoogleIndexing = async (slug: string) => {
+    try {
+      const blogUrl = `${SITE_URL}/blog/${slug}`;
+      const { error } = await supabase.functions.invoke("google-indexing", {
+        body: { url: blogUrl, action: "index" },
+      });
+      if (error) throw error;
+      toast({ title: "Submitted to Google Indexing", description: blogUrl });
+    } catch (error: any) {
+      console.error("Google Indexing error:", error);
+      // Don't block the publish flow, just log the error
+      toast({ title: "Indexing submission failed", description: error.message, variant: "destructive" });
+    }
+  };
+
   const togglePublished = async (blog: Blog) => {
     try {
+      const isPublishing = !blog.is_published;
       const { error } = await supabase
         .from("blogs")
         .update({
-          is_published: !blog.is_published,
-          published_at: !blog.is_published ? new Date().toISOString() : blog.published_at,
+          is_published: isPublishing,
+          published_at: isPublishing ? new Date().toISOString() : blog.published_at,
         })
         .eq("id", blog.id);
 
       if (error) throw error;
-      toast({ title: blog.is_published ? "Blog unpublished" : "Blog published" });
+      toast({ title: isPublishing ? "Blog published" : "Blog unpublished" });
+      
+      // Auto-submit to Google Indexing when publishing
+      if (isPublishing) {
+        submitToGoogleIndexing(blog.slug);
+      }
+      
       fetchBlogs();
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
