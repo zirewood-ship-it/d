@@ -1,7 +1,7 @@
 import { 
   FolderOpen, Wrench, Mail, LogOut, Home, Database, 
   Building2, Users, Quote, FileText, HardDrive, Globe, 
-  Settings2, HelpCircle, Megaphone, Code, UserPlus, Search 
+  Settings2, HelpCircle, Megaphone, Code, UserPlus, Search, Bot 
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -20,6 +20,7 @@ const AdminSidebar = () => {
     { to: "/admin/blog", icon: FileText, label: "Blog Posts" },
     { to: "/admin/seo", icon: Globe, label: "SEO Settings" },
     { to: "/admin/indexing", icon: Search, label: "Google Indexing" },
+    { to: "/admin/topic-queue", icon: Bot, label: "Topic Queue" },
     { to: "/admin/ads", icon: Megaphone, label: "Ad Units" },
     { to: "/admin/scripts", icon: Code, label: "Script Injection" },
     
