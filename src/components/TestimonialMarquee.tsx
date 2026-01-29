@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Quote, Plus, MessageSquare, Star, Sparkles } from "lucide-react";
@@ -210,24 +211,25 @@ const TestimonialCard = ({ data, index }: { data: Testimonial; index: number }) 
 };
 
 const TestimonialMarquee = () => {
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({ client_name: "", company_name: "", quote: "" });
   const { toast } = useToast();
 
-  useEffect(() => {
-    const fetchTestimonials = async () => {
-      const { data } = await supabase
+  const { data: testimonials = [] } = useQuery({
+    queryKey: ["testimonials"],
+    queryFn: async () => {
+      const { data, error } = await supabase
         .from("testimonials")
         .select("*")
         .eq("status", "approved")
         .order("created_at", { ascending: false });
 
-      if (data) setTestimonials(data);
-    };
-    fetchTestimonials();
-  }, []);
+      if (error) throw error;
+      return data as Testimonial[];
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
