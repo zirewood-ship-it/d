@@ -337,98 +337,144 @@ const Portfolio3D = () => {
 
   return (
     <section id="portfolio" className="section-spacing bg-slate-950 relative overflow-hidden">
-      {/* Artistic Background */}
+      {/* Living Aurora Background */}
       <div className="absolute inset-0 pointer-events-none">
-        {/* Animated gradient orbs */}
+        {/* Primary aurora orb with breathing animation */}
         <motion.div 
           animate={{ 
-            x: [0, 50, 0], 
-            y: [0, -30, 0],
-            scale: [1, 1.2, 1],
+            x: [0, 80, 0], 
+            y: [0, -50, 0],
+            scale: [1, 1.3, 1],
           }}
           transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/4 left-1/4 w-[400px] md:w-[600px] aspect-square bg-primary/20 rounded-full blur-[150px]" 
+          className="absolute top-1/4 left-1/4 w-[500px] md:w-[700px] aspect-square bg-primary/15 rounded-full blur-[180px]" 
         />
+        
+        {/* Secondary aurora orb */}
         <motion.div 
           animate={{ 
-            x: [0, -30, 0], 
-            y: [0, 50, 0],
+            x: [0, -60, 0], 
+            y: [0, 80, 0],
             scale: [1.2, 1, 1.2],
           }}
           transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-1/4 right-1/4 w-[300px] md:w-[500px] aspect-square bg-cyan-500/15 rounded-full blur-[120px]" 
+          className="absolute bottom-1/4 right-1/4 w-[400px] md:w-[600px] aspect-square bg-cyan-500/12 rounded-full blur-[150px]" 
         />
         
-        {/* Third orb for more depth */}
+        {/* Third floating aurora */}
         <motion.div 
           animate={{ 
-            x: [0, 40, 0], 
-            y: [0, 40, 0],
+            x: [0, 50, 0], 
+            y: [0, -40, 0],
           }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/2 right-1/3 w-[250px] aspect-square bg-violet-500/10 rounded-full blur-[100px]" 
+          className="absolute top-1/2 right-1/3 w-[350px] aspect-square bg-violet-500/10 rounded-full blur-[120px]" 
         />
         
-        {/* Grid pattern */}
-        <svg className="absolute inset-0 w-full h-full opacity-[0.08]" xmlns="http://www.w3.org/2000/svg">
+        {/* Fourth accent orb */}
+        <motion.div 
+          animate={{ 
+            scale: [1, 1.4, 1],
+            opacity: [0.3, 0.6, 0.3],
+          }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute bottom-0 left-1/2 w-[300px] aspect-square bg-accent/10 rounded-full blur-[100px]" 
+        />
+        
+        {/* Grid pattern overlay */}
+        <svg className="absolute inset-0 w-full h-full opacity-[0.06]" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <pattern id="portfolio-grid" width="60" height="60" patternUnits="userSpaceOnUse">
+            <pattern id="portfolio-grid-living" width="60" height="60" patternUnits="userSpaceOnUse">
               <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" strokeWidth="0.5" />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#portfolio-grid)" />
+          <rect width="100%" height="100%" fill="url(#portfolio-grid-living)" />
         </svg>
         
-        {/* Floating particles */}
-        {[...Array(12)].map((_, i) => (
+        {/* Floating particles with breathing effect */}
+        {[...Array(18)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-1 h-1 bg-primary/40 rounded-full"
+            className="absolute rounded-full"
             style={{
-              left: `${5 + i * 8}%`,
-              top: `${15 + (i % 4) * 20}%`,
+              left: `${3 + i * 5}%`,
+              top: `${10 + (i % 5) * 18}%`,
+              width: `${2 + (i % 4)}px`,
+              height: `${2 + (i % 4)}px`,
+              background: i % 3 === 0 ? "hsl(var(--primary) / 0.5)" : i % 3 === 1 ? "hsl(217 91% 60% / 0.4)" : "hsl(var(--accent) / 0.4)",
             }}
             animate={{
-              y: [0, -30, 0],
-              opacity: [0.2, 0.8, 0.2],
-              scale: [1, 1.5, 1],
+              y: [0, -40, 0],
+              opacity: [0.2, 0.9, 0.2],
+              scale: [1, 1.8, 1],
             }}
             transition={{
-              duration: 4 + i * 0.5,
+              duration: 5 + i * 0.3,
               repeat: Infinity,
-              delay: i * 0.3,
+              delay: i * 0.2,
             }}
           />
         ))}
+        
+        {/* Horizontal scan line */}
+        <motion.div
+          className="absolute left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+          animate={{ 
+            top: ["0%", "100%", "0%"],
+          }}
+          transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
+        />
       </div>
 
       <div className="section-container relative z-10">
-        {/* Header with enhanced animation */}
+        {/* Header with living animation */}
         <motion.div 
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="text-center mb-12 md:mb-16"
         >
-          <motion.span 
-            className="inline-flex items-center gap-2 text-primary font-mono mb-4 text-xs sm:text-sm"
-            animate={{ opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 2, repeat: Infinity }}
+          {/* Badge with aurora glow */}
+          <motion.div
+            className="inline-flex items-center gap-2 text-primary font-mono mb-4 text-xs sm:text-sm px-4 py-2 rounded-full bg-primary/10 backdrop-blur-sm border border-primary/20 shadow-[0_0_30px_hsl(var(--primary)/0.2)]"
+            animate={{ 
+              boxShadow: [
+                "0 0 20px hsl(var(--primary) / 0.2)",
+                "0 0 40px hsl(var(--primary) / 0.4)",
+                "0 0 20px hsl(var(--primary) / 0.2)",
+              ],
+            }}
+            transition={{ duration: 3, repeat: Infinity }}
           >
             <motion.span
-              animate={{ rotate: [0, 360] }}
-              transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+              animate={{ rotate: 360, scale: [1, 1.2, 1] }}
+              transition={{ rotate: { duration: 8, repeat: Infinity, ease: "linear" }, scale: { duration: 2, repeat: Infinity } }}
             >
               <Sparkles className="w-4 h-4" />
             </motion.span>
             SELECTED WORK
-          </motion.span>
+          </motion.div>
+          
           <h2 className="text-fluid-2xl md:text-fluid-3xl font-black text-white leading-none mb-4">
-            CASE <span className="text-gradient">STUDIES</span>
+            CASE <motion.span 
+              className="text-gradient"
+              animate={{
+                backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+              }}
+              transition={{ duration: 5, repeat: Infinity }}
+              style={{ backgroundSize: "200% auto" }}
+            >
+              STUDIES
+            </motion.span>
           </h2>
-          <p className="text-white/50 max-w-lg mx-auto text-sm md:text-base">
+          
+          <motion.p 
+            className="text-white/50 max-w-lg mx-auto text-sm md:text-base"
+            animate={{ opacity: [0.5, 0.8, 0.5] }}
+            transition={{ duration: 4, repeat: Infinity }}
+          >
             Transformative digital experiences crafted with precision
-          </p>
+          </motion.p>
         </motion.div>
 
         {/* Autoplay Controls + Navigation */}
@@ -502,43 +548,70 @@ const Portfolio3D = () => {
               style={{ transformStyle: "preserve-3d" }}
               className="relative aspect-[16/9] md:aspect-[21/9] rounded-2xl md:rounded-3xl overflow-hidden group"
             >
-              {/* Animated glow effect */}
+              {/* Living aurora glow effect behind card */}
               <motion.div 
-                className="absolute -inset-1 bg-gradient-to-r from-primary/30 via-cyan-500/30 to-primary/30 rounded-3xl blur-xl"
+                className="absolute -inset-2 rounded-3xl blur-xl"
                 animate={{ 
-                  opacity: [0.4, 0.7, 0.4],
-                  scale: [1, 1.02, 1],
+                  background: [
+                    "linear-gradient(45deg, hsl(var(--primary) / 0.3), hsl(217 91% 60% / 0.3), hsl(var(--primary) / 0.3))",
+                    "linear-gradient(90deg, hsl(217 91% 60% / 0.3), hsl(var(--primary) / 0.3), hsl(var(--accent) / 0.3))",
+                    "linear-gradient(135deg, hsl(var(--primary) / 0.3), hsl(var(--accent) / 0.3), hsl(var(--primary) / 0.3))",
+                    "linear-gradient(45deg, hsl(var(--primary) / 0.3), hsl(217 91% 60% / 0.3), hsl(var(--primary) / 0.3))",
+                  ],
+                  opacity: [0.5, 0.8, 0.5],
+                  scale: [1, 1.03, 1],
                 }}
-                transition={{ duration: 3, repeat: Infinity }}
+                transition={{ duration: 6, repeat: Infinity }}
               />
               
-              {/* Card */}
-              <div className="relative h-full bg-slate-900/80 backdrop-blur-sm rounded-2xl md:rounded-3xl overflow-hidden border border-white/10 group-hover:border-primary/30 transition-all duration-500">
-                {/* Image with parallax effect */}
-                <motion.img 
-                  src={activeProject.image_url || "/placeholder.svg"} 
-                  alt={activeProject.title}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  initial={{ scale: 1.1 }}
-                  animate={{ scale: 1 }}
-                  transition={{ duration: 0.8 }}
-                  style={{ filter: "brightness(0.4)" }}
-                />
-                
-                {/* Animated gradient overlays */}
-                <motion.div 
-                  className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent"
-                  animate={{ opacity: [0.8, 0.9, 0.8] }}
-                  transition={{ duration: 4, repeat: Infinity }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-transparent to-slate-950/80" />
-                
-                {/* Scan line effect */}
+              {/* Card container with living border */}
+              <div className="relative h-full rounded-2xl md:rounded-3xl overflow-hidden">
+                {/* Animated border */}
                 <motion.div
-                  className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent h-[2px]"
-                  animate={{ y: ["0%", "100%", "0%"] }}
-                  transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                  className="absolute inset-0 rounded-2xl md:rounded-3xl"
+                  style={{
+                    background: "linear-gradient(90deg, hsl(var(--primary) / 0.4), hsl(217 91% 60% / 0.4), hsl(var(--primary) / 0.4))",
+                    backgroundSize: "200% 100%",
+                  }}
+                  animate={{
+                    backgroundPosition: ["0% 0%", "200% 0%"],
+                  }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
                 />
+                
+                {/* Inner card */}
+                <div className="absolute inset-px bg-slate-900/90 backdrop-blur-xl rounded-2xl md:rounded-3xl overflow-hidden">
+                  {/* Image with parallax effect */}
+                  <motion.img 
+                    src={activeProject.image_url || "/placeholder.svg"} 
+                    alt={activeProject.title}
+                    className="absolute inset-0 w-full h-full object-cover"
+                    initial={{ scale: 1.15 }}
+                    animate={{ scale: 1.05 }}
+                    transition={{ duration: 0.8 }}
+                    style={{ filter: "brightness(0.35) saturate(1.2)" }}
+                  />
+                  
+                  {/* Aurora overlay gradient */}
+                  <motion.div 
+                    className="absolute inset-0"
+                    animate={{ 
+                      background: [
+                        "linear-gradient(180deg, transparent 0%, hsl(var(--background) / 0.6) 50%, hsl(var(--background)) 100%)",
+                        "linear-gradient(180deg, hsl(var(--primary) / 0.05) 0%, hsl(var(--background) / 0.7) 50%, hsl(var(--background)) 100%)",
+                        "linear-gradient(180deg, transparent 0%, hsl(var(--background) / 0.6) 50%, hsl(var(--background)) 100%)",
+                      ],
+                    }}
+                    transition={{ duration: 4, repeat: Infinity }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-transparent to-slate-950/80" />
+                  
+                  {/* Scan line effect */}
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent h-[2px]"
+                    animate={{ y: ["0%", "100%", "0%"] }}
+                    transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                  />
                 
                 {/* Project number with animation */}
                 <div className="absolute top-4 right-4 md:top-8 md:right-8">
@@ -654,6 +727,7 @@ const Portfolio3D = () => {
                       </motion.a>
                     )}
                   </motion.div>
+                </div>
                 </div>
               </div>
             </motion.div>
