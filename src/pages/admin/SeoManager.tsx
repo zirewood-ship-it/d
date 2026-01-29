@@ -1,119 +1,32 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Pencil, Loader2, Globe, AlertCircle } from "lucide-react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Globe, Settings, FileText, Sparkles, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import SeoSuggestor from "@/components/admin/SeoSuggestor";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import GlobalSeoSettings from "@/components/admin/GlobalSeoSettings";
+import TechnicalSeoSettings from "@/components/admin/TechnicalSeoSettings";
+import PageSeoTable from "@/components/admin/PageSeoTable";
 import SeoResearchPanel from "@/components/admin/SeoResearchPanel";
-import { ImageUpload } from "@/components/ui/ImageUpload";
-
-interface SeoSetting {
-  id?: string;
-  route: string;
-  page_name: string;
-  title: string;
-  meta_description: string | null;
-  keywords: string[] | null;
-  og_image: string | null;
-  og_image_alt: string | null;
-  canonical?: string | null;
-  author?: string | null;
-  robots_meta?: string | null;
-}
 
 const SeoManager = () => {
-  const [pages, setPages] = useState<SeoSetting[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingPage, setEditingPage] = useState<SeoSetting | null>(null);
-  const [keywordsInput, setKeywordsInput] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-  const { isAdmin } = useAuth();
+  const { isAdmin, loading } = useAuth();
   const { toast } = useToast();
 
-  useEffect(() => {
-    fetchSeo();
-  }, []);
-
-  const fetchSeo = async () => {
+  const handleAddToQueue = async (keyword: string) => {
     try {
-      const { data, error } = await supabase
-        .from("page_seo")
-        .select("*")
-        .order("route");
-
+      const { error } = await supabase.from("topic_queue").insert({ keyword, status: "pending" });
       if (error) throw error;
-      if (data) setPages(data as SeoSetting[]);
-    } catch (error: any) {
-      console.error("SEO fetch error:", error);
-      toast({ title: "Error loading SEO", description: error.message, variant: "destructive" });
-    } finally {
-      setLoading(false);
+      toast({ title: "Added to Queue", description: `"${keyword}" added to topic queue` });
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to add to queue";
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
     }
   };
 
-  const openEditDialog = (page: SeoSetting) => {
-    setEditingPage(page);
-    setKeywordsInput((page.keywords || []).join(", "));
-    setDialogOpen(true);
-  };
-
-  const handleSave = async () => {
-    if (!isAdmin || !editingPage) return;
-
-    const keywordsArray = keywordsInput.split(",").map((k) => k.trim()).filter(Boolean);
-
-    const payload = {
-      title: editingPage.title,
-      meta_description: editingPage.meta_description,
-      og_image: editingPage.og_image,
-      og_image_alt: editingPage.og_image_alt,
-      keywords: keywordsArray.length > 0 ? keywordsArray : null,
-      canonical: editingPage.canonical || null,
-      author: editingPage.author || null,
-      robots_meta: editingPage.robots_meta || null,
-    };
-
-    try {
-      setIsSaving(true);
-      const { error } = await supabase
-        .from("page_seo")
-        .update(payload)
-        .eq("route", editingPage.route);
-
-      if (error) throw error;
-
-      toast({ title: "Success", description: "SEO settings updated", variant: "default" });
-      setDialogOpen(false);
-      fetchSeo();
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const getSeoScore = (page: SeoSetting): number => {
-    let score = 0;
-    if (page.title && page.title.length >= 30 && page.title.length <= 60) score += 25;
-    if (page.meta_description && page.meta_description.length >= 50 && page.meta_description.length <= 160) score += 25;
-    if (page.keywords && page.keywords.length >= 3) score += 25;
-    if (page.og_image) score += 25;
-    return score;
-  };
-
-  const getScoreColor = (score: number): string => {
-    if (score === 100) return "text-green-600 bg-green-50 border-green-200";
-    if (score >= 75) return "text-emerald-600 bg-emerald-50 border-emerald-200";
-    if (score >= 50) return "text-amber-600 bg-amber-50 border-amber-200";
-    return "text-destructive bg-red-50 border-red-200";
+  const handleCopyKeywords = (keywords: string[]) => {
+    navigator.clipboard.writeText(keywords.join(", "));
+    toast({ title: "Copied", description: `${keywords.length} keywords copied to clipboard` });
   };
 
   if (!isAdmin && !loading) {
@@ -127,128 +40,112 @@ const SeoManager = () => {
     );
   }
 
-  const handleAddToQueue = async (keyword: string) => {
-    try {
-      const { error } = await supabase.from("topic_queue").insert({ keyword, status: "pending" });
-      if (error) throw error;
-      toast({ title: "Added to Queue", description: `"${keyword}" added to topic queue` });
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to add to queue';
-      toast({ title: "Error", description: errorMessage, variant: "destructive" });
-    }
-  };
-
-  const handleCopyKeywords = (keywords: string[]) => {
-    navigator.clipboard.writeText(keywords.join(", "));
-    toast({ title: "Copied", description: `${keywords.length} keywords copied to clipboard` });
-  };
-
   return (
     <div className="p-6 max-w-[1600px] mx-auto">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <Globe className="h-8 w-8 text-primary" /> SEO Management
-          </h1>
-          <p className="text-muted-foreground mt-1">Manage per-page meta tags and social previews.</p>
-        </div>
-      </div>
-
-      {/* AI Research Panel */}
+      {/* Header */}
       <div className="mb-8">
-        <SeoResearchPanel 
-          onAddToQueue={handleAddToQueue} 
-          onCopyKeywords={handleCopyKeywords} 
-        />
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+          <Globe className="h-8 w-8 text-primary" /> SEO Control Center
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          Complete SEO management: global settings, per-page optimization, and AI research
+        </p>
       </div>
 
-      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-muted/50">
-              <TableHead>Page Route</TableHead>
-              <TableHead>Meta Title</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead className="text-center">Score</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center"><Loader2 className="animate-spin mx-auto" /></TableCell>
-              </TableRow>
-            ) : pages.map((page) => (
-              <TableRow key={page.route} className="group hover:bg-muted/5">
-                <TableCell>
-                  <div className="font-medium">{page.page_name}</div>
-                  <div className="text-xs text-muted-foreground font-mono bg-muted px-1.5 py-0.5 rounded inline-block mt-1">{page.route}</div>
-                </TableCell>
-                <TableCell className="max-w-[200px] truncate text-sm">{page.title}</TableCell>
-                <TableCell className="max-w-[300px] truncate text-sm text-muted-foreground">{page.meta_description}</TableCell>
-                <TableCell className="text-center">
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getScoreColor(getSeoScore(page))}`}>{getSeoScore(page)}%</span>
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button variant="outline" size="sm" onClick={() => openEditDialog(page)} className="gap-2">
-                    <Pencil className="w-3.5 h-3.5" /> Edit
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      {/* Main Tabs */}
+      <Tabs defaultValue="global" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
+          <TabsTrigger value="global" className="gap-2">
+            <Settings className="h-4 w-4" />
+            <span className="hidden sm:inline">Global Settings</span>
+            <span className="sm:hidden">Global</span>
+          </TabsTrigger>
+          <TabsTrigger value="pages" className="gap-2">
+            <FileText className="h-4 w-4" />
+            <span className="hidden sm:inline">Page SEO</span>
+            <span className="sm:hidden">Pages</span>
+          </TabsTrigger>
+          <TabsTrigger value="technical" className="gap-2">
+            <Globe className="h-4 w-4" />
+            <span className="hidden sm:inline">Technical</span>
+            <span className="sm:hidden">Tech</span>
+          </TabsTrigger>
+          <TabsTrigger value="research" className="gap-2">
+            <Sparkles className="h-4 w-4" />
+            <span className="hidden sm:inline">AI Research</span>
+            <span className="sm:hidden">AI</span>
+          </TabsTrigger>
+        </TabsList>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Edit SEO: {editingPage?.page_name}</DialogTitle>
-          </DialogHeader>
-          {editingPage && (
-            <div className="space-y-6 py-4">
-              <div className="grid gap-4 p-4 border rounded-lg bg-muted/20">
-                <div className="space-y-2">
-                  <Label>Page Title</Label>
-                  <Input value={editingPage.title} onChange={(e) => setEditingPage({ ...editingPage, title: e.target.value })} />
-                </div>
-                <div className="space-y-2">
-                  <Label>Meta Description</Label>
-                  <Textarea rows={3} value={editingPage.meta_description || ""} onChange={(e) => setEditingPage({ ...editingPage, meta_description: e.target.value })} />
-                  <SeoSuggestor 
-                    title={editingPage.title} 
-                    content={editingPage.meta_description || ""} 
-                    onApply={(s) => {
-                      setEditingPage({ ...editingPage, meta_description: s.metaDescription });
-                      setKeywordsInput(s.keywords.join(", "));
-                    }} 
-                  />
-                </div>
-              </div>
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Keywords</Label>
-                  <Input value={keywordsInput} onChange={(e) => setKeywordsInput(e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  {/* ✅ Replaced Text Input with ImageUpload */}
-                  <ImageUpload 
-                    label="Social Share Image (OG Image)"
-                    value={editingPage.og_image} 
-                    onChange={(url) => setEditingPage({ ...editingPage, og_image: url })} 
-                  />
-                </div>
+        {/* Global Settings Tab */}
+        <TabsContent value="global" className="space-y-6">
+          <GlobalSeoSettings />
+        </TabsContent>
+
+        {/* Page SEO Tab */}
+        <TabsContent value="pages" className="space-y-6">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-semibold">Per-Page SEO Settings</h2>
+                <p className="text-sm text-muted-foreground">
+                  Customize meta tags for individual pages
+                </p>
               </div>
             </div>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={isSaving}>
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
-            </Button>
+            <PageSeoTable />
           </div>
-        </DialogContent>
-      </Dialog>
+        </TabsContent>
+
+        {/* Technical SEO Tab */}
+        <TabsContent value="technical" className="space-y-6">
+          <TechnicalSeoSettings />
+        </TabsContent>
+
+        {/* AI Research Tab */}
+        <TabsContent value="research" className="space-y-6">
+          <div className="grid lg:grid-cols-2 gap-6">
+            <SeoResearchPanel 
+              onAddToQueue={handleAddToQueue} 
+              onCopyKeywords={handleCopyKeywords} 
+            />
+            <div className="space-y-4">
+              <div className="p-6 border rounded-xl bg-gradient-to-br from-primary/5 to-primary/10">
+                <h3 className="font-semibold text-lg mb-2">How to Use AI Research</h3>
+                <ul className="text-sm text-muted-foreground space-y-2">
+                  <li className="flex gap-2">
+                    <span className="text-primary font-bold">1.</span>
+                    <span>Enter your industry or niche to get trending topic ideas</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-primary font-bold">2.</span>
+                    <span>Use seed keywords to discover long-tail opportunities</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-primary font-bold">3.</span>
+                    <span>Click + to add topics directly to your blog queue</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-primary font-bold">4.</span>
+                    <span>Copy keywords to use in your page SEO settings</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="p-6 border rounded-xl bg-muted/30">
+                <h3 className="font-semibold text-lg mb-2">SEO Best Practices</h3>
+                <ul className="text-sm text-muted-foreground space-y-2">
+                  <li>✅ Title tags: 50-60 characters</li>
+                  <li>✅ Meta descriptions: 150-160 characters</li>
+                  <li>✅ Include primary keyword in title</li>
+                  <li>✅ Use 3-5 relevant keywords per page</li>
+                  <li>✅ Add OG images (1200x630px)</li>
+                  <li>✅ Use descriptive, keyword-rich URLs</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
