@@ -17,13 +17,13 @@ export default function DashboardHome() {
   useEffect(() => {
     async function fetchStats() {
       // Helper to fetch count safely
-      const getCount = async (table: string) => {
+      const getCount = async (table: 'projects' | 'blogs' | 'contacts') => {
         try {
           const { count, error } = await supabase
             .from(table)
             .select('*', { count: 'exact', head: true });
           return error ? 0 : count || 0;
-        } catch (e) {
+        } catch {
           return 0;
         }
       };
@@ -32,7 +32,7 @@ export default function DashboardHome() {
       const [projects, blogs, inquiries] = await Promise.all([
         getCount('projects'),
         getCount('blogs'),
-        getCount('inquiries')
+        getCount('contacts')
       ]);
 
       // We haven't created the 'subscribers' table yet, so hardcode 0 for now to prevent crash

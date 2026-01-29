@@ -30,8 +30,8 @@ export default function FaqManager() {
 
   const fetchFaqs = async () => {
     // Cast to 'any' to avoid strict type errors during development
-    const { data, error } = await supabase
-      .from("faqs")
+    const { data, error } = await (supabase
+      .from("faqs" as any) as any)
       .select("*")
       .order("sort_order", { ascending: true });
     
@@ -61,14 +61,14 @@ export default function FaqManager() {
     let error;
     try {
       if (editingFaq.id) {
-        const { error: err } = await supabase
-          .from("faqs")
+        const { error: err } = await (supabase
+          .from("faqs" as any) as any)
           .update(payload)
           .eq("id", editingFaq.id);
         error = err;
       } else {
-        const { error: err } = await supabase
-          .from("faqs")
+        const { error: err } = await (supabase
+          .from("faqs" as any) as any)
           .insert([payload]);
         error = err;
       }
@@ -86,7 +86,7 @@ export default function FaqManager() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this FAQ?")) return;
-    const { error } = await supabase.from("faqs").delete().eq("id", id);
+    const { error } = await (supabase.from("faqs" as any) as any).delete().eq("id", id);
     
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });

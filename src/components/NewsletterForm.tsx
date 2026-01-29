@@ -17,8 +17,8 @@ export default function NewsletterForm({ variant = "default" }: { variant?: "def
 
     setLoading(true);
     try {
-      const { error } = await supabase
-        .from("subscribers")
+      const { error } = await (supabase
+        .from("subscribers" as any) as any)
         .insert([{ email }]);
 
       if (error) {

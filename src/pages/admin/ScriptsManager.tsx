@@ -60,13 +60,13 @@ export default function ScriptsManager() {
   const fetchData = async () => {
     setLoading(true);
     const [settingsRes, scriptsRes] = await Promise.all([
-      supabase.from("site_settings").select("*"),
-      supabase.from("site_scripts").select("*").order("created_at", { ascending: false })
+      (supabase.from("site_settings" as any) as any).select("*"),
+      (supabase.from("site_scripts" as any) as any).select("*").order("created_at", { ascending: false })
     ]);
 
     if (settingsRes.data) {
       // Convert array to object for easier access { "site_title": "My Site", ... }
-      const settingsMap = settingsRes.data.reduce((acc, curr) => {
+      const settingsMap = (settingsRes.data as any[]).reduce((acc: Record<string, string>, curr: any) => {
         acc[curr.key] = curr.value;
         return acc;
       }, {} as Record<string, string>);
@@ -85,7 +85,7 @@ export default function ScriptsManager() {
     // Optimistic Update
     setSettings(prev => ({ ...prev, [key]: value }));
 
-    const { error } = await supabase.from("site_settings").upsert({ key, value }, { onConflict: 'key' });
+    const { error } = await (supabase.from("site_settings" as any) as any).upsert({ key, value }, { onConflict: 'key' });
     
     if (error) {
       toast({ title: "Error Saving", description: error.message, variant: "destructive" });
@@ -102,10 +102,10 @@ export default function ScriptsManager() {
 
     let error;
     if (editingId) {
-      const { error: err } = await supabase.from("site_scripts").update(formData).eq("id", editingId);
+      const { error: err } = await (supabase.from("site_scripts" as any) as any).update(formData).eq("id", editingId);
       error = err;
     } else {
-      const { error: err } = await supabase.from("site_scripts").insert([formData]);
+      const { error: err } = await (supabase.from("site_scripts" as any) as any).insert([formData]);
       error = err;
     }
 
@@ -121,7 +121,7 @@ export default function ScriptsManager() {
   const handleDeleteScript = async () => {
     if (!deleteId) return;
     
-    const { error } = await supabase.from("site_scripts").delete().eq("id", deleteId);
+    const { error } = await (supabase.from("site_scripts" as any) as any).delete().eq("id", deleteId);
     
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -134,7 +134,7 @@ export default function ScriptsManager() {
   };
 
   const handleToggleScript = async (id: string, currentStatus: boolean) => {
-    const { error } = await supabase.from("site_scripts").update({ is_active: !currentStatus }).eq("id", id);
+    const { error } = await (supabase.from("site_scripts" as any) as any).update({ is_active: !currentStatus }).eq("id", id);
     if (!error) {
       setCustomScripts(prev => prev.map(s => s.id === id ? { ...s, is_active: !currentStatus } : s));
     }
