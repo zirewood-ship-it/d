@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <meta name="google-site-verification" content="itdg80XRglHowmNlhkoaqXBrQ3mHcziyTC4ED2ionKs" />
+
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-T9DNGMDW');</script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ0KS4PTEE"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      
+      // Initial Config
+      gtag('config', 'G-PQ0KS4PTEE', { send_page_view: true });
+
+      // SPA Tracking Logic: Manually triggers page views on route changes
+      (function() {
+        const handleLocationChange = () => {
+          gtag('event', 'page_view', {
+            page_location: window.location.href,
+            page_path: window.location.pathname,
+            page_title: document.title
+          });
+        };
+
+        const observeHistory = (type) => {
+          const original = history[type];
+          return function() {
+            const result = original.apply(this, arguments);
+            const event = new Event(type);
+            event.arguments = arguments;
+            window.dispatchEvent(event);
+            return result;
+          };
+        };
+
+        history.pushState = observeHistory('pushState');
+        history.replaceState = observeHistory('replaceState');
+
+        window.addEventListener('pushState', handleLocationChange);
+        window.addEventListener('replaceState', handleLocationChange);
+        window.addEventListener('popstate', handleLocationChange);
+      })();
+    </script>
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7097132895841075"
+     crossorigin="anonymous"></script>
+
+    <title>Codaptive Solutions | Digital Ecosystem Architect</title>
+    <meta name="description" content="Elite software engineering for Indian & Global SMEs. Specializing in high-performance React ecosystems, enterprise automation, and secure dating/fintech architectures." />
+    <meta name="keywords" content="Freelance React Developer India, Enterprise Web App, MVP Builder, Automation Expert" />
+    <meta name="author" content="Codaptive Solutions" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://codaptive.online" />
+
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#3b82f6" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://codaptive.online" />
+    <meta property="og:title" content="Codaptive Solutions | Digital Ecosystem Architect" />
+    <meta property="og:description" content="Elite software engineering for Indian & Global SMEs." />
+    <meta property="og:image" content="https://codaptive.online/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T9DNGMDW"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

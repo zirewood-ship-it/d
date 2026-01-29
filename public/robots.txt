@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /media
+
+# API Sitemaps
+Sitemap: https://ahuqkuejlbqjydamunac.supabase.co/functions/v1/generate-sitemap
