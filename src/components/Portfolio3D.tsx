@@ -5,29 +5,51 @@ import { ArrowUpRight } from "lucide-react";
 
 const Portfolio3D = () => {
   const [projects, setProjects] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const targetRef = useRef<HTMLDivElement>(null);
   
   // Track scroll progress of the section
   const { scrollYProgress } = useScroll({
     target: targetRef,
+    offset: ["start start", "end end"]
   });
 
   // Map vertical scroll to horizontal movement
-  // x: ["1%", "-95%"] means start near the left edge and scroll all the way to the end
   const x = useTransform(scrollYProgress, [0, 1], ["1%", "-95%"]);
 
   useEffect(() => {
     const fetchProjects = async () => {
       const { data } = await supabase.from("projects").select("*").order("created_at", { ascending: false });
       if (data) setProjects(data);
+      setIsLoading(false);
     };
     fetchProjects();
   }, []);
 
-  if (projects.length === 0) return null;
+  // Always render the section with ref attached - show empty state if no projects
+  if (isLoading) {
+    return (
+      <section ref={targetRef} className="relative h-screen bg-slate-950 flex items-center justify-center">
+        <div className="text-white/50">Loading projects...</div>
+      </section>
+    );
+  }
+
+  if (projects.length === 0) {
+    return (
+      <section ref={targetRef} className="relative h-screen bg-slate-950 flex items-center justify-center">
+        <div className="text-center">
+          <span className="text-primary font-mono mb-4 block">// SELECTED WORK</span>
+          <h2 className="text-4xl md:text-6xl font-black text-white leading-none">
+            COMING SOON
+          </h2>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section ref={targetRef} className="relative h-[300vh] bg-slate-950"> {/* 300vh height makes the scroll last longer */}
+    <section ref={targetRef} className="relative h-[300vh] bg-slate-950">
       
       {/* Sticky Container: Stays fixed while you scroll down */}
       <div className="sticky top-0 flex h-screen items-center overflow-hidden">
