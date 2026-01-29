@@ -11,7 +11,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import SeoSuggestor from "@/components/admin/SeoSuggestor";
-import { ImageUpload } from "@/components/ui/ImageUpload"; // ✅ Import ImageUpload
+import SeoResearchPanel from "@/components/admin/SeoResearchPanel";
+import { ImageUpload } from "@/components/ui/ImageUpload";
 
 interface SeoSetting {
   id?: string;
@@ -126,6 +127,22 @@ const SeoManager = () => {
     );
   }
 
+  const handleAddToQueue = async (keyword: string) => {
+    try {
+      const { error } = await supabase.from("topic_queue").insert({ keyword, status: "pending" });
+      if (error) throw error;
+      toast({ title: "Added to Queue", description: `"${keyword}" added to topic queue` });
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to add to queue';
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
+    }
+  };
+
+  const handleCopyKeywords = (keywords: string[]) => {
+    navigator.clipboard.writeText(keywords.join(", "));
+    toast({ title: "Copied", description: `${keywords.length} keywords copied to clipboard` });
+  };
+
   return (
     <div className="p-6 max-w-[1600px] mx-auto">
       <div className="flex items-center justify-between mb-8">
@@ -135,6 +152,14 @@ const SeoManager = () => {
           </h1>
           <p className="text-muted-foreground mt-1">Manage per-page meta tags and social previews.</p>
         </div>
+      </div>
+
+      {/* AI Research Panel */}
+      <div className="mb-8">
+        <SeoResearchPanel 
+          onAddToQueue={handleAddToQueue} 
+          onCopyKeywords={handleCopyKeywords} 
+        />
       </div>
 
       <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
