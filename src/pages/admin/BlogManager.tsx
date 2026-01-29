@@ -426,6 +426,17 @@ const BlogManager = () => {
             </div>
 
             <div className="flex items-center gap-2">
+              {!blog.is_published && (
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => togglePublished(blog)}
+                  className="gap-1.5"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  Publish Now
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
