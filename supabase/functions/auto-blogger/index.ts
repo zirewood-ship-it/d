@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 
     // 3. GENERATE CONTENT (OpenAI)
     const prompt = `Write a high-quality, SEO-optimized blog post about "${task.keyword}".
-    Output a JSON object with these exact keys:
+    Output ONLY a valid JSON object (no markdown, no code fences) with these exact keys:
     - title: Catchy title
     - slug: URL-friendly-slug (lowercase, hyphens only)
     - excerpt: 150 char summary
@@ -53,12 +53,32 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: 'gpt-4o', 
         messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7
+        temperature: 0.7,
+        response_format: { type: "json_object" }
       })
     });
 
     const aiData = await aiResponse.json();
-    const generatedPost = JSON.parse(aiData.choices[0].message.content);
+    
+    if (!aiData.choices || !aiData.choices[0]?.message?.content) {
+      console.error('OpenAI response error:', JSON.stringify(aiData));
+      await supabase.from('topic_queue').update({ status: 'failed' }).eq('id', task.id);
+      throw new Error('Invalid AI response: ' + JSON.stringify(aiData));
+    }
+    
+    let generatedPost;
+    try {
+      // Clean potential markdown code fences
+      let content = aiData.choices[0].message.content.trim();
+      if (content.startsWith('```json')) content = content.slice(7);
+      if (content.startsWith('```')) content = content.slice(3);
+      if (content.endsWith('```')) content = content.slice(0, -3);
+      generatedPost = JSON.parse(content.trim());
+    } catch (parseError) {
+      console.error('JSON parse error:', parseError, 'Content:', aiData.choices[0].message.content);
+      await supabase.from('topic_queue').update({ status: 'failed' }).eq('id', task.id);
+      throw new Error('Failed to parse AI response as JSON');
+    }
 
     // 4. PUBLISH TO BLOG
     const { data: blog, error: insertError } = await supabase
