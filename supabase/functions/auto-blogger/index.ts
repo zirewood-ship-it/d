@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
-    const openAiKey = Deno.env.get('OPENAI_API_KEY');
+    const groqKey = Deno.env.get('GROQ_API_KEY');
 
     // 1. FETCH NEXT TOPIC
     // We get one 'pending' topic.
@@ -44,14 +44,14 @@ Deno.serve(async (req) => {
     - content: Full HTML article (use <h2>, <p>, <ul>, <strong>). Do not use <h1>.
     - keywords: comma separated tags`;
 
-    const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+    const aiResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${openAiKey}`,
+        'Authorization': `Bearer ${groqKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o', 
+        model: 'llama-3.3-70b-versatile', 
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         response_format: { type: "json_object" }
