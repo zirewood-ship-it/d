@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -45,8 +46,7 @@ const emptyProject: Omit<Project, "id"> = {
 };
 
 const ProjectsManager = () => {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [formData, setFormData] = useState<Omit<Project, "id">>(emptyProject);
@@ -63,21 +63,18 @@ const ProjectsManager = () => {
   const { isAdmin } = useAuth();
   const { toast } = useToast();
 
-  useEffect(() => {
-    fetchProjects();
-  }, []);
+  const { data: projects = [], isLoading: loading } = useQuery({
+    queryKey: ["projects"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
 
-  const fetchProjects = async () => {
-    const { data, error } = await supabase
-      .from("projects")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (!error && data) {
-      setProjects(data);
-    }
-    setLoading(false);
-  };
+      if (error) throw error;
+      return data as Project[];
+    },
+  });
 
   const openCreateDialog = () => {
     setEditingProject(null);
@@ -250,7 +247,7 @@ const ProjectsManager = () => {
       }
 
       setDialogOpen(false);
-      fetchProjects();
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
       toast({ title: "Error", description: errorMessage, variant: "destructive" });
@@ -270,7 +267,7 @@ const ProjectsManager = () => {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Project Deleted" });
-      fetchProjects();
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
     }
   };
 
