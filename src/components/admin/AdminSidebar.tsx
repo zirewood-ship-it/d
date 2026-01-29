@@ -1,7 +1,7 @@
 import { 
   FolderOpen, Wrench, Mail, LogOut, Home, Database, 
   Building2, Users, Quote, FileText, HardDrive, Globe, 
-  Settings2, HelpCircle, Megaphone, Code, UserPlus 
+  Settings2, HelpCircle, Megaphone, Code, UserPlus, Search 
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -18,14 +18,15 @@ const AdminSidebar = () => {
     
     // Marketing Section
     { to: "/admin/blog", icon: FileText, label: "Blog Posts" },
-    { to: "/admin/seo", icon: Globe, label: "SEO Settings" }, // ✅ Fixed Link
-    { to: "/admin/ads", icon: Megaphone, label: "Ad Units" }, // New
-    { to: "/admin/scripts", icon: Code, label: "Script Injection" }, // New
+    { to: "/admin/seo", icon: Globe, label: "SEO Settings" },
+    { to: "/admin/indexing", icon: Search, label: "Google Indexing" },
+    { to: "/admin/ads", icon: Megaphone, label: "Ad Units" },
+    { to: "/admin/scripts", icon: Code, label: "Script Injection" },
     
     // Growth Section
     { to: "/admin/inquiries", icon: Mail, label: "Inquiries" },
-    { to: "/admin/subscribers", icon: UserPlus, label: "Newsletter" }, // New
-    { to: "/admin/faqs", icon: HelpCircle, label: "FAQs" }, // New
+    { to: "/admin/subscribers", icon: UserPlus, label: "Newsletter" },
+    { to: "/admin/faqs", icon: HelpCircle, label: "FAQs" },
     { to: "/admin/testimonials", icon: Quote, label: "Testimonials" },
     
     // System Section
@@ -33,7 +34,6 @@ const AdminSidebar = () => {
     { to: "/admin/integrations", icon: Settings2, label: "Integrations" },
     { to: "/admin/cache", icon: HardDrive, label: "Cache & System" },
   ];
-
   return (
     <aside className="w-64 min-h-screen bg-sidebar border-r border-sidebar-border p-4 flex flex-col">
       <div className="mb-8">
