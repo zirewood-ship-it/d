@@ -51,11 +51,11 @@ export const useSeoData = ({
         const normalizedRoute = route.startsWith("/") ? route : "/" + route;
 
         // Use type casting for the new page_seo table
-        const { data, error: supabaseError } = await (supabase
-          .from("page_seo" as any)
+        const { data, error: supabaseError } = await supabase
+          .from("page_seo")
           .select("*")
           .eq("route", normalizedRoute)
-          .single() as any);
+          .single();
 
         if (supabaseError && supabaseError.code !== "PGRST116") {
           // PGRST116 is "no rows returned" which is acceptable

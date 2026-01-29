@@ -8,8 +8,8 @@ import { Loader2, UserPlus, Download } from "lucide-react";
 interface Subscriber {
   id: string;
   email: string;
-  status: string;
-  subscribed_at: string;
+  is_active: boolean;
+  created_at: string;
 }
 
 export default function SubscribersManager() {
@@ -19,10 +19,10 @@ export default function SubscribersManager() {
   useEffect(() => {
     const fetchSubscribers = async () => {
       // Cast to 'any' to bypass strict TypeScript mismatch with generated types
-      const { data, error } = await (supabase
-        .from("subscribers" as any) as any)
+      const { data, error } = await supabase
+        .from("subscribers")
         .select("*")
-        .order("subscribed_at", { ascending: false });
+        .order("created_at", { ascending: false });
       
       if (error) {
         console.error("Error fetching subscribers:", error);
@@ -38,8 +38,8 @@ export default function SubscribersManager() {
 
   const exportToCSV = () => {
     const csvContent = "data:text/csv;charset=utf-8," 
-      + "Email,Status,Date\n"
-      + subscribers.map(s => `${s.email},${s.status},${s.subscribed_at}`).join("\n");
+      + "Email,Active,Date\n"
+      + subscribers.map(s => `${s.email},${s.is_active ? "Active" : "Inactive"},${s.created_at}`).join("\n");
     
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
@@ -70,10 +70,10 @@ export default function SubscribersManager() {
         <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow>
+            <TableRow>
                 <TableHead>Email Address</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Subscribed At</TableHead>
+                <TableHead>Joined</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -86,12 +86,12 @@ export default function SubscribersManager() {
                   <TableRow key={sub.id}>
                     <TableCell className="font-medium">{sub.email}</TableCell>
                     <TableCell>
-                      <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-medium">
-                        {sub.status}
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${sub.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
+                        {sub.is_active ? "Active" : "Inactive"}
                       </span>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {new Date(sub.subscribed_at).toLocaleDateString()}
+                      {new Date(sub.created_at).toLocaleDateString()}
                     </TableCell>
                   </TableRow>
                 ))

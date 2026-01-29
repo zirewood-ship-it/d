@@ -6,8 +6,8 @@ export default function ScriptInjector() {
     const injectAll = async () => {
       // 1. Fetch Global IDs & Custom Scripts
       const [settingsRes, scriptsRes] = await Promise.all([
-        (supabase.from("site_settings" as any) as any).select("*"),
-        (supabase.from("site_scripts" as any) as any).select("*").eq("is_active", true)
+        supabase.from("site_settings").select("*"),
+        supabase.from("site_scripts").select("*").eq("is_active", true)
       ]);
 
       // A. Inject Standard Google Services
@@ -37,7 +37,7 @@ export default function ScriptInjector() {
       // B. Inject Custom Scripts (Clarity, FB, etc.)
       scriptsRes.data?.forEach((script: any) => {
         const container = document.createElement("div");
-        container.innerHTML = script.script_code;
+        container.innerHTML = script.script_content;
         const actualScript = container.querySelector("script");
 
         if (actualScript) {
@@ -45,8 +45,8 @@ export default function ScriptInjector() {
           Array.from(actualScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
           newScript.innerHTML = actualScript.innerHTML;
           
-          if (script.placement === "head") document.head.appendChild(newScript);
-          else if (script.placement === "body_start") document.body.prepend(newScript);
+          if (script.location === "head") document.head.appendChild(newScript);
+          else if (script.location === "body_start") document.body.prepend(newScript);
           else document.body.appendChild(newScript);
         }
       });

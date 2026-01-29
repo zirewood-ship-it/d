@@ -18,8 +18,8 @@ import { Label } from "@/components/ui/label";
 interface SiteScript {
   id: string;
   name: string;
-  script_code: string;
-  placement: "head" | "body_start" | "body_end";
+  script_content: string;
+  location: "head" | "body_start" | "body_end";
   is_active: boolean;
 }
 
@@ -40,13 +40,13 @@ export default function ScriptsManager() {
   // Form State
   const [formData, setFormData] = useState<{
     name: string;
-    script_code: string;
-    placement: "head" | "body_start" | "body_end"; // <--- Explicitly allow all options
+    script_content: string;
+    location: "head" | "body_start" | "body_end";
     is_active: boolean;
   }>({
     name: "",
-    script_code: "",
-    placement: "head",
+    script_content: "",
+    location: "head",
     is_active: true,
   });
 
@@ -60,8 +60,8 @@ export default function ScriptsManager() {
   const fetchData = async () => {
     setLoading(true);
     const [settingsRes, scriptsRes] = await Promise.all([
-      (supabase.from("site_settings" as any) as any).select("*"),
-      (supabase.from("site_scripts" as any) as any).select("*").order("created_at", { ascending: false })
+      supabase.from("site_settings").select("*"),
+      supabase.from("site_scripts").select("*").order("created_at", { ascending: false })
     ]);
 
     if (settingsRes.data) {
@@ -85,7 +85,7 @@ export default function ScriptsManager() {
     // Optimistic Update
     setSettings(prev => ({ ...prev, [key]: value }));
 
-    const { error } = await (supabase.from("site_settings" as any) as any).upsert({ key, value }, { onConflict: 'key' });
+    const { error } = await supabase.from("site_settings").upsert({ key, value }, { onConflict: 'key' });
     
     if (error) {
       toast({ title: "Error Saving", description: error.message, variant: "destructive" });
@@ -95,17 +95,17 @@ export default function ScriptsManager() {
   };
 
   const handleSaveScript = async () => {
-    if (!formData.name || !formData.script_code) {
+    if (!formData.name || !formData.script_content) {
       toast({ title: "Missing Fields", description: "Name and Code are required.", variant: "destructive" });
       return;
     }
 
     let error;
     if (editingId) {
-      const { error: err } = await (supabase.from("site_scripts" as any) as any).update(formData).eq("id", editingId);
+      const { error: err } = await supabase.from("site_scripts").update(formData).eq("id", editingId);
       error = err;
     } else {
-      const { error: err } = await (supabase.from("site_scripts" as any) as any).insert([formData]);
+      const { error: err } = await supabase.from("site_scripts").insert([formData]);
       error = err;
     }
 
@@ -121,7 +121,7 @@ export default function ScriptsManager() {
   const handleDeleteScript = async () => {
     if (!deleteId) return;
     
-    const { error } = await (supabase.from("site_scripts" as any) as any).delete().eq("id", deleteId);
+    const { error } = await supabase.from("site_scripts").delete().eq("id", deleteId);
     
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -134,7 +134,7 @@ export default function ScriptsManager() {
   };
 
   const handleToggleScript = async (id: string, currentStatus: boolean) => {
-    const { error } = await (supabase.from("site_scripts" as any) as any).update({ is_active: !currentStatus }).eq("id", id);
+    const { error } = await supabase.from("site_scripts").update({ is_active: !currentStatus }).eq("id", id);
     if (!error) {
       setCustomScripts(prev => prev.map(s => s.id === id ? { ...s, is_active: !currentStatus } : s));
     }
@@ -328,7 +328,7 @@ export default function ScriptsManager() {
                 <DialogTrigger asChild>
                   <Button onClick={() => { 
                     setEditingId(null); 
-                    setFormData({ name: "", script_code: "", placement: "head", is_active: true }); 
+                    setFormData({ name: "", script_content: "", location: "head", is_active: true }); 
                   }}>
                     <Plus className="h-4 w-4 mr-2" /> Add Script
                   </Button>
@@ -349,8 +349,8 @@ export default function ScriptsManager() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Placement</Label>
-                          <Select value={formData.placement} onValueChange={v => setFormData({...formData, placement: v as any})}>
+                          <Label>Location</Label>
+                          <Select value={formData.location} onValueChange={v => setFormData({...formData, location: v as any})}>
                             <SelectTrigger><SelectValue placeholder="Select location"/></SelectTrigger>
                             <SelectContent>
                               <SelectItem value="head">Header (&lt;head&gt;)</SelectItem>
@@ -366,8 +366,8 @@ export default function ScriptsManager() {
                           rows={10} 
                           className="font-mono text-xs bg-slate-950 text-slate-50 border-slate-800"
                           placeholder="<script>...</script>" 
-                          value={formData.script_code} 
-                          onChange={e => setFormData({...formData, script_code: e.target.value})} 
+                          value={formData.script_content} 
+                          onChange={e => setFormData({...formData, script_content: e.target.value})} 
                         />
                       </div>
                       <Button className="w-full" onClick={handleSaveScript}>
@@ -398,7 +398,7 @@ export default function ScriptsManager() {
                   {customScripts.map(script => (
                     <TableRow key={script.id}>
                       <TableCell className="font-medium">{script.name}</TableCell>
-                      <TableCell><Badge variant="outline" className="uppercase text-[10px]">{script.placement.replace('_', ' ')}</Badge></TableCell>
+                      <TableCell><Badge variant="outline" className="uppercase text-[10px]">{script.location.replace('_', ' ')}</Badge></TableCell>
                       <TableCell>
                         <Switch 
                           checked={script.is_active} 

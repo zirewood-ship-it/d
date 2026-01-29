@@ -45,11 +45,11 @@ export const useAgencySettings = (): UseAgencySettingsReturn => {
 
       // We remove the specific .eq("id", "1") to make it more robust
       // taking the single row that exists regardless of ID
-      const { data, error: supabaseError } = await (supabase
-        .from("agency_settings" as any)
+      const { data, error: supabaseError } = await supabase
+        .from("agency_settings")
         .select("*")
         .limit(1)
-        .single() as any);
+        .single();
 
       if (supabaseError) {
         throw supabaseError;
