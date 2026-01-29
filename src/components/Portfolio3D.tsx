@@ -18,21 +18,23 @@ const Portfolio3D = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [isMounted, setIsMounted] = useState(false);
   const isMobile = useIsMobile();
   const targetRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  
-  // Set mounted state after initial render
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-  
-  // Track scroll progress - only use target when mounted and not mobile
-  const { scrollYProgress } = useScroll({
-    target: isMounted && !isMobile ? targetRef : undefined,
-    offset: ["start start", "end end"]
+
+  // Viewport scroll + measured section range (avoids useScroll target-ref hydration crashes)
+  const { scrollY } = useScroll();
+  const [scrollRange, setScrollRange] = useState<{ start: number; end: number }>({
+    start: 0,
+    end: 1,
   });
+  
+  // Convert viewport scroll to section progress (0..1)
+  const scrollYProgress = useTransform(
+    scrollY,
+    [scrollRange.start, scrollRange.end],
+    [0, 1]
+  );
 
   // Smoother spring physics for horizontal scroll
   const smoothProgress = useSpring(scrollYProgress, {
@@ -59,6 +61,32 @@ const Portfolio3D = () => {
     };
     fetchProjects();
   }, []);
+
+  // Measure section position for desktop horizontal scroll mapping
+  useEffect(() => {
+    if (isMobile || isLoading) return;
+
+    const measure = () => {
+      const el = targetRef.current;
+      if (!el) return;
+
+      const rect = el.getBoundingClientRect();
+      const top = rect.top + window.scrollY;
+      const height = rect.height;
+      const start = top;
+      const end = Math.max(start + 1, top + height - window.innerHeight);
+      setScrollRange({ start, end });
+    };
+
+    // Run now + on resize (and once after layout settles)
+    measure();
+    const t = window.setTimeout(measure, 50);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("resize", measure);
+    };
+  }, [isMobile, isLoading, projects.length]);
 
   // Loading state
   if (isLoading) {
