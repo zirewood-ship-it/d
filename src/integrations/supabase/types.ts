@@ -44,6 +44,42 @@ export type Database = {
         }
         Relationships: []
       }
+      agency_settings: {
+        Row: {
+          address: string | null
+          agency_name: string
+          contact_email: string | null
+          created_at: string
+          id: number
+          logo_url: string | null
+          phone_number: string | null
+          social_links: Json | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          agency_name?: string
+          contact_email?: string | null
+          created_at?: string
+          id?: number
+          logo_url?: string | null
+          phone_number?: string | null
+          social_links?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          agency_name?: string
+          contact_email?: string | null
+          created_at?: string
+          id?: number
+          logo_url?: string | null
+          phone_number?: string | null
+          social_links?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       blogs: {
         Row: {
           author: string | null
@@ -119,6 +155,87 @@ export type Database = {
         }
         Relationships: []
       }
+      faqs: {
+        Row: {
+          answer: string
+          category: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          question: string
+          sort_order: number | null
+          updated_at: string
+        }
+        Insert: {
+          answer: string
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          question: string
+          sort_order?: number | null
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          question?: string
+          sort_order?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      page_seo: {
+        Row: {
+          author: string | null
+          canonical: string | null
+          created_at: string
+          id: string
+          keywords: string[] | null
+          meta_description: string | null
+          og_image: string | null
+          og_image_alt: string | null
+          page_name: string
+          robots_meta: string | null
+          route: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author?: string | null
+          canonical?: string | null
+          created_at?: string
+          id?: string
+          keywords?: string[] | null
+          meta_description?: string | null
+          og_image?: string | null
+          og_image_alt?: string | null
+          page_name: string
+          robots_meta?: string | null
+          route: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author?: string | null
+          canonical?: string | null
+          created_at?: string
+          id?: string
+          keywords?: string[] | null
+          meta_description?: string | null
+          og_image?: string | null
+          og_image_alt?: string | null
+          page_name?: string
+          robots_meta?: string | null
+          route?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       projects: {
         Row: {
           category: string
@@ -191,6 +308,60 @@ export type Database = {
         }
         Relationships: []
       }
+      site_scripts: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          location: string
+          name: string
+          script_content: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          location?: string
+          name: string
+          script_content: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          location?: string
+          name?: string
+          script_content?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          updated_at: string
+          value: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          updated_at?: string
+          value?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          updated_at?: string
+          value?: string | null
+        }
+        Relationships: []
+      }
       social_links: {
         Row: {
           created_at: string
@@ -218,6 +389,27 @@ export type Database = {
           platform_name?: string
           updated_at?: string
           url?: string
+        }
+        Relationships: []
+      }
+      subscribers: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          is_active: boolean
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          is_active?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          is_active?: boolean
         }
         Relationships: []
       }
@@ -283,6 +475,30 @@ export type Database = {
           logo_url?: string | null
           quote?: string
           status?: Database["public"]["Enums"]["testimonial_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      topic_queue: {
+        Row: {
+          created_at: string
+          id: string
+          keyword: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          keyword: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          keyword?: string
+          status?: string
           updated_at?: string
         }
         Relationships: []

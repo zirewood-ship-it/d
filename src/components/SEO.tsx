@@ -41,7 +41,7 @@ const SEO = ({
   const { data: dbSeo } = useQuery({
     queryKey: ["seo-page", pathname],
     queryFn: async () => {
-      const { data } = await (supabase.from("page_seo" as any) as any)
+      const { data } = await supabase.from("page_seo")
         .select("*")
         .eq("route", pathname)
         .maybeSingle();
@@ -54,7 +54,7 @@ const SEO = ({
   const { data: searchConsoleId } = useQuery({
     queryKey: ["site-setting", "google_search_console_id"],
     queryFn: async () => {
-      const { data } = await (supabase.from("site_settings" as any) as any)
+      const { data } = await supabase.from("site_settings")
         .select("value")
         .eq("key", "google_search_console_id")
         .maybeSingle();

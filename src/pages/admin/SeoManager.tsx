@@ -43,13 +43,13 @@ const SeoManager = () => {
 
   const fetchSeo = async () => {
     try {
-      const { data, error } = await (supabase
-        .from("page_seo" as any) as any)
+      const { data, error } = await supabase
+        .from("page_seo")
         .select("*")
         .order("route");
 
       if (error) throw error;
-      if (data) setPages(data as any as SeoSetting[]);
+      if (data) setPages(data as SeoSetting[]);
     } catch (error: any) {
       console.error("SEO fetch error:", error);
       toast({ title: "Error loading SEO", description: error.message, variant: "destructive" });
@@ -82,8 +82,8 @@ const SeoManager = () => {
 
     try {
       setIsSaving(true);
-      const { error } = await (supabase
-        .from("page_seo" as any) as any)
+      const { error } = await supabase
+        .from("page_seo")
         .update(payload)
         .eq("route", editingPage.route);
 
