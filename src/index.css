@@ -614,6 +614,336 @@
 }
 
 /* ==============================================
+   4D LIVING ANIMATIONS
+   ============================================== */
+
+@keyframes breathe {
+  0%, 100% { 
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% { 
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes living-glow {
+  0%, 100% { 
+    box-shadow: 
+      0 0 20px hsl(var(--primary) / 0.2),
+      0 0 40px hsl(var(--primary) / 0.1),
+      inset 0 0 20px hsl(var(--primary) / 0.05);
+    filter: brightness(1);
+  }
+  33% { 
+    box-shadow: 
+      0 0 30px hsl(var(--accent) / 0.3),
+      0 0 60px hsl(var(--accent) / 0.15),
+      inset 0 0 30px hsl(var(--accent) / 0.08);
+    filter: brightness(1.02);
+  }
+  66% { 
+    box-shadow: 
+      0 0 25px hsl(var(--glow-violet) / 0.25),
+      0 0 50px hsl(var(--glow-violet) / 0.12),
+      inset 0 0 25px hsl(var(--glow-violet) / 0.06);
+    filter: brightness(1.01);
+  }
+}
+
+@keyframes aurora {
+  0%, 100% {
+    background-position: 0% 50%;
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    background-position: 50% 100%;
+    transform: rotate(1deg) scale(1.02);
+  }
+  50% {
+    background-position: 100% 50%;
+    transform: rotate(0deg) scale(1);
+  }
+  75% {
+    background-position: 50% 0%;
+    transform: rotate(-1deg) scale(1.02);
+  }
+}
+
+@keyframes liquid-morph {
+  0% { 
+    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+    transform: rotate(0deg) scale(1);
+  }
+  25% { 
+    border-radius: 58% 42% 47% 53% / 54% 48% 52% 46%;
+    transform: rotate(90deg) scale(1.05);
+  }
+  50% { 
+    border-radius: 50% 50% 33% 67% / 60% 40% 60% 40%;
+    transform: rotate(180deg) scale(1);
+  }
+  75% { 
+    border-radius: 67% 33% 47% 53% / 37% 63% 37% 63%;
+    transform: rotate(270deg) scale(1.05);
+  }
+  100% { 
+    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes ripple-out {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+@keyframes text-shimmer {
+  0% { 
+    background-position: -200% center;
+  }
+  100% { 
+    background-position: 200% center;
+  }
+}
+
+@keyframes float-3d {
+  0%, 100% { 
+    transform: translateY(0) translateX(0) rotateX(0) rotateY(0);
+  }
+  25% { 
+    transform: translateY(-15px) translateX(5px) rotateX(2deg) rotateY(3deg);
+  }
+  50% { 
+    transform: translateY(-25px) translateX(0) rotateX(0) rotateY(-2deg);
+  }
+  75% { 
+    transform: translateY(-10px) translateX(-5px) rotateX(-2deg) rotateY(1deg);
+  }
+}
+
+@keyframes orbit {
+  from { transform: rotate(0deg) translateX(100px) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(100px) rotate(-360deg); }
+}
+
+@keyframes particle-rise {
+  0% {
+    transform: translateY(100%) scale(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100vh) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes magnetic-pull {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(2px, -2px); }
+  50% { transform: translate(-1px, 2px); }
+  75% { transform: translate(1px, 1px); }
+}
+
+@keyframes neon-flicker {
+  0%, 100% { 
+    opacity: 1;
+    text-shadow: 
+      0 0 10px hsl(var(--primary)),
+      0 0 20px hsl(var(--primary)),
+      0 0 40px hsl(var(--primary));
+  }
+  92% { opacity: 1; }
+  93% { opacity: 0.8; }
+  94% { opacity: 1; }
+  96% { opacity: 0.9; }
+  97% { opacity: 1; }
+}
+
+@keyframes wave {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-5px) rotate(1deg); }
+  75% { transform: translateY(5px) rotate(-1deg); }
+}
+
+@keyframes shimmer-premium {
+  0% { 
+    transform: translateX(-100%) skewX(-15deg);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% { 
+    transform: translateX(200%) skewX(-15deg);
+    opacity: 0;
+  }
+}
+
+/* ==============================================
+   4D UTILITY CLASSES
+   ============================================== */
+
+.animate-breathe {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+.animate-living-glow {
+  animation: living-glow 8s ease-in-out infinite;
+}
+
+.animate-aurora {
+  animation: aurora 15s ease infinite;
+}
+
+.animate-liquid-morph {
+  animation: liquid-morph 12s ease-in-out infinite;
+}
+
+.animate-ripple {
+  animation: ripple-out 1.5s ease-out infinite;
+}
+
+.animate-text-shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--foreground)) 0%,
+    hsl(var(--primary)) 25%,
+    hsl(var(--accent)) 50%,
+    hsl(var(--primary)) 75%,
+    hsl(var(--foreground)) 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: text-shimmer 3s linear infinite;
+}
+
+.animate-float-3d {
+  animation: float-3d 8s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.animate-orbit {
+  animation: orbit 20s linear infinite;
+}
+
+.animate-particle-rise {
+  animation: particle-rise 8s linear infinite;
+}
+
+.animate-magnetic {
+  animation: magnetic-pull 3s ease-in-out infinite;
+}
+
+.animate-neon-flicker {
+  animation: neon-flicker 4s ease-in-out infinite;
+}
+
+.animate-wave {
+  animation: wave 3s ease-in-out infinite;
+}
+
+.animate-shimmer-premium {
+  position: relative;
+  overflow: hidden;
+}
+
+.animate-shimmer-premium::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--primary) / 0.1) 25%,
+    hsl(var(--primary) / 0.2) 50%,
+    hsl(var(--primary) / 0.1) 75%,
+    transparent 100%
+  );
+  animation: shimmer-premium 3s ease-in-out infinite;
+}
+
+/* Living border effect */
+.living-border {
+  position: relative;
+}
+
+.living-border::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(
+    45deg,
+    hsl(var(--primary)) 0%,
+    hsl(var(--accent)) 25%,
+    hsl(var(--glow-violet)) 50%,
+    hsl(var(--glow-rose)) 75%,
+    hsl(var(--primary)) 100%
+  );
+  background-size: 400% 400%;
+  animation: aurora 8s ease infinite;
+  z-index: -1;
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 2px;
+}
+
+/* Holographic effect */
+.holographic {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--primary) / 0.8) 0%,
+    hsl(var(--accent) / 0.6) 25%,
+    hsl(var(--glow-violet) / 0.6) 50%,
+    hsl(var(--glow-rose) / 0.6) 75%,
+    hsl(var(--primary) / 0.8) 100%
+  );
+  background-size: 400% 400%;
+  animation: aurora 6s ease infinite;
+}
+
+/* Depth shadow for 4D effect */
+.shadow-4d {
+  box-shadow:
+    0 2px 4px hsl(0 0% 0% / 0.1),
+    0 4px 8px hsl(0 0% 0% / 0.1),
+    0 8px 16px hsl(0 0% 0% / 0.1),
+    0 16px 32px hsl(0 0% 0% / 0.1),
+    0 32px 64px hsl(0 0% 0% / 0.1);
+}
+
+.shadow-4d-glow {
+  box-shadow:
+    0 2px 4px hsl(var(--primary) / 0.05),
+    0 4px 8px hsl(var(--primary) / 0.08),
+    0 8px 16px hsl(var(--primary) / 0.1),
+    0 16px 32px hsl(var(--primary) / 0.12),
+    0 32px 64px hsl(var(--primary) / 0.15);
+}
+
+/* ==============================================
    MISCELLANEOUS & MOBILE SUPPORT
    ============================================== */
 
@@ -646,12 +976,21 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--primary) / 0.3);
+  background: linear-gradient(
+    180deg,
+    hsl(var(--primary) / 0.4),
+    hsl(var(--accent) / 0.4)
+  );
   border-radius: 4px;
+  animation: living-glow 4s ease-in-out infinite;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--primary) / 0.5);
+  background: linear-gradient(
+    180deg,
+    hsl(var(--primary) / 0.6),
+    hsl(var(--accent) / 0.6)
+  );
 }
 
 /* Safe area insets for mobile */
@@ -677,5 +1016,16 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

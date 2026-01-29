@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
 import ScrollReveal from "./ScrollReveal";
 
 interface TechNode {
@@ -8,49 +8,129 @@ interface TechNode {
   category: string;
   x: number;
   y: number;
+  color: string;
 }
 
 const techNodes: TechNode[] = [
-  { name: "React", icon: "⚛️", category: "Frontend", x: 20, y: 30 },
-  { name: "Python", icon: "🐍", category: "Backend", x: 75, y: 25 },
-  { name: "Supabase", icon: "⚡", category: "Database", x: 50, y: 50 },
-  { name: "AI Agents", icon: "🤖", category: "AI", x: 30, y: 70 },
-  { name: "Node.js", icon: "🟢", category: "Runtime", x: 80, y: 65 },
-  { name: "TypeScript", icon: "📘", category: "Language", x: 15, y: 55 },
-  { name: "Docker", icon: "🐳", category: "DevOps", x: 65, y: 80 },
-  { name: "AWS", icon: "☁️", category: "Cloud", x: 85, y: 40 },
+  { name: "React", icon: "⚛️", category: "Frontend", x: 18, y: 28, color: "primary" },
+  { name: "Python", icon: "🐍", category: "Backend", x: 78, y: 22, color: "accent" },
+  { name: "Supabase", icon: "⚡", category: "Database", x: 50, y: 50, color: "primary" },
+  { name: "AI Agents", icon: "🤖", category: "AI", x: 28, y: 72, color: "violet" },
+  { name: "Node.js", icon: "🟢", category: "Runtime", x: 82, y: 68, color: "accent" },
+  { name: "TypeScript", icon: "📘", category: "Language", x: 12, y: 52, color: "primary" },
+  { name: "Docker", icon: "🐳", category: "DevOps", x: 68, y: 82, color: "accent" },
+  { name: "AWS", icon: "☁️", category: "Cloud", x: 88, y: 38, color: "violet" },
 ];
 
 const TechRadar = () => {
   const [activeNode, setActiveNode] = useState<string | null>(null);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
   const containerRef = useRef<HTMLDivElement>(null);
+  
+  // 3D tilt effect for the entire constellation
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springConfig = { stiffness: 100, damping: 20 };
+  const springX = useSpring(x, springConfig);
+  const springY = useSpring(y, springConfig);
+  const rotateX = useTransform(springY, [-0.5, 0.5], ["5deg", "-5deg"]);
+  const rotateY = useTransform(springX, [-0.5, 0.5], ["-5deg", "5deg"]);
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setMousePos({ x, y });
+    const xPos = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPos = ((e.clientY - rect.top) / rect.height) * 100;
+    setMousePos({ x: xPos, y: yPos });
+    x.set((e.clientX - rect.left) / rect.width - 0.5);
+    y.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => {
+    setActiveNode(null);
+    x.set(0);
+    y.set(0);
   };
 
   const features = [
-    { title: "10x Velocity", desc: "AI-augmented development workflows" },
-    { title: "Self-Healing", desc: "Automated monitoring & recovery" },
-    { title: "Real-time", desc: "Instant data pipelines & insights" },
-    { title: "Infinite Scale", desc: "Modular microservices architecture" },
+    { title: "10x Velocity", desc: "AI-augmented development workflows", icon: "🚀" },
+    { title: "Self-Healing", desc: "Automated monitoring & recovery", icon: "🔄" },
+    { title: "Real-time", desc: "Instant data pipelines & insights", icon: "⚡" },
+    { title: "Infinite Scale", desc: "Modular microservices architecture", icon: "♾️" },
   ];
 
   return (
-    <section className="section-spacing relative overflow-hidden bg-gradient-to-b from-background via-card/20 to-background">
+    <section className="section-spacing relative overflow-hidden">
+      {/* Living background */}
+      <div className="absolute inset-0">
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-card/30 to-background" />
+        
+        {/* Animated aurora background */}
+        <motion.div
+          className="absolute inset-0 opacity-30"
+          animate={{
+            background: [
+              "radial-gradient(ellipse at 20% 30%, hsl(var(--primary) / 0.15) 0%, transparent 50%)",
+              "radial-gradient(ellipse at 80% 70%, hsl(var(--accent) / 0.15) 0%, transparent 50%)",
+              "radial-gradient(ellipse at 50% 50%, hsl(var(--glow-violet) / 0.15) 0%, transparent 50%)",
+              "radial-gradient(ellipse at 20% 30%, hsl(var(--primary) / 0.15) 0%, transparent 50%)",
+            ],
+          }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        />
+        
+        {/* Floating particles */}
+        {[...Array(20)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 h-1 rounded-full"
+            style={{
+              left: `${5 + i * 5}%`,
+              top: `${10 + (i % 5) * 18}%`,
+              background: i % 3 === 0 
+                ? "hsl(var(--primary) / 0.5)"
+                : i % 3 === 1
+                ? "hsl(var(--accent) / 0.5)"
+                : "hsl(var(--glow-violet) / 0.5)",
+            }}
+            animate={{
+              y: [0, -40, 0],
+              opacity: [0.2, 0.8, 0.2],
+              scale: [1, 1.5, 1],
+            }}
+            transition={{
+              duration: 5 + i * 0.3,
+              repeat: Infinity,
+              delay: i * 0.15,
+            }}
+          />
+        ))}
+      </div>
+      
       <div className="section-container relative z-10">
         <ScrollReveal>
           <div className="text-center mb-12 md:mb-16">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-accent/10 text-accent text-xs font-mono mb-4">
-              // OUR METHODOLOGY
-            </span>
+            <motion.span 
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-mono mb-5"
+              animate={{
+                boxShadow: [
+                  "0 0 0px hsl(var(--accent) / 0)",
+                  "0 0 25px hsl(var(--accent) / 0.3)",
+                  "0 0 0px hsl(var(--accent) / 0)",
+                ],
+              }}
+              transition={{ duration: 3, repeat: Infinity }}
+            >
+              <motion.span
+                animate={{ rotate: 360 }}
+                transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+              >
+                🧠
+              </motion.span>
+              OUR METHODOLOGY
+            </motion.span>
             <h2 className="font-heading text-fluid-2xl md:text-fluid-3xl font-bold mb-4 md:mb-6">
-              The <span className="text-gradient">Tech Constellation</span>
+              The <span className="text-gradient animate-text-shimmer">Tech Constellation</span>
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto text-fluid-base">
               We bypass syntax limitations. We architect solutions using AI-augmented workflows for 10x velocity.
@@ -58,33 +138,50 @@ const TechRadar = () => {
           </div>
         </ScrollReveal>
 
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          {/* Interactive Constellation */}
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+          {/* Interactive 3D Constellation */}
           <ScrollReveal delay={0.2}>
-            <div
+            <motion.div
               ref={containerRef}
               onMouseMove={handleMouseMove}
-              onMouseLeave={() => setActiveNode(null)}
-              className="relative aspect-square max-w-[500px] mx-auto"
+              onMouseLeave={handleMouseLeave}
+              style={{
+                rotateX,
+                rotateY,
+                transformStyle: "preserve-3d",
+                perspective: "1200px",
+              }}
+              className="relative aspect-square max-w-[550px] mx-auto"
             >
-              {/* Background glow following mouse */}
-              <div
-                className="absolute w-32 h-32 rounded-full bg-primary/20 blur-3xl transition-all duration-300 ease-out pointer-events-none"
+              {/* Dynamic glow following mouse */}
+              <motion.div
+                className="absolute w-40 h-40 rounded-full pointer-events-none"
                 style={{
                   left: `${mousePos.x}%`,
                   top: `${mousePos.y}%`,
                   transform: 'translate(-50%, -50%)',
+                  background: "radial-gradient(circle, hsl(var(--primary) / 0.3), transparent 70%)",
+                  filter: "blur(30px)",
                 }}
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
               />
 
-              {/* Connection lines */}
+              {/* Animated connection lines */}
               <svg className="absolute inset-0 w-full h-full pointer-events-none">
+                <defs>
+                  <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.5" />
+                    <stop offset="50%" stopColor="hsl(var(--accent))" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="hsl(var(--glow-violet))" stopOpacity="0.5" />
+                  </linearGradient>
+                </defs>
                 {techNodes.map((node, i) => 
                   techNodes.slice(i + 1).map((target, j) => {
                     const distance = Math.sqrt(
                       Math.pow(node.x - target.x, 2) + Math.pow(node.y - target.y, 2)
                     );
-                    if (distance > 40) return null;
+                    if (distance > 45) return null;
                     
                     const isActive = activeNode === node.name || activeNode === target.name;
                     
@@ -95,89 +192,166 @@ const TechRadar = () => {
                         y1={`${node.y}%`}
                         x2={`${target.x}%`}
                         y2={`${target.y}%`}
-                        stroke={isActive ? "hsl(var(--primary))" : "hsl(var(--border))"}
-                        strokeWidth={isActive ? 2 : 1}
-                        strokeDasharray={isActive ? "0" : "4 4"}
-                        initial={{ pathLength: 0 }}
-                        animate={{ pathLength: 1 }}
-                        transition={{ duration: 1.5, delay: i * 0.1 }}
+                        stroke={isActive ? "url(#lineGradient)" : "hsl(var(--border) / 0.5)"}
+                        strokeWidth={isActive ? 2.5 : 1}
+                        strokeDasharray={isActive ? "0" : "6 6"}
+                        initial={{ pathLength: 0, opacity: 0 }}
+                        animate={{ pathLength: 1, opacity: isActive ? 1 : 0.4 }}
+                        transition={{ duration: 1.5, delay: i * 0.08 }}
                       />
                     );
                   })
                 )}
               </svg>
 
-              {/* Center core */}
+              {/* Orbiting rings around center */}
+              {[1, 2, 3].map((ring) => (
+                <motion.div
+                  key={ring}
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed"
+                  style={{
+                    width: `${ring * 30}%`,
+                    height: `${ring * 30}%`,
+                    borderColor: `hsl(var(--primary) / ${0.15 - ring * 0.03})`,
+                  }}
+                  animate={{ rotate: ring % 2 === 0 ? 360 : -360 }}
+                  transition={{ duration: 30 + ring * 10, repeat: Infinity, ease: "linear" }}
+                />
+              ))}
+
+              {/* Center core with living animation */}
               <motion.div
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 md:w-32 md:h-32"
-                animate={{
-                  boxShadow: [
-                    "0 0 30px hsl(var(--primary) / 0.2)",
-                    "0 0 60px hsl(var(--primary) / 0.4)",
-                    "0 0 30px hsl(var(--primary) / 0.2)",
-                  ],
-                }}
-                transition={{ duration: 3, repeat: Infinity }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 md:w-36 md:h-36"
+                style={{ transform: "translate(-50%, -50%) translateZ(40px)" }}
               >
-                <div className="w-full h-full rounded-full bg-gradient-to-br from-primary/30 to-accent/20 border border-primary/50 flex items-center justify-center backdrop-blur-sm">
+                {/* Pulse rings */}
+                {[...Array(3)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="absolute inset-0 rounded-full border-2 border-primary/30"
+                    animate={{
+                      scale: [1, 1.5 + i * 0.3, 1],
+                      opacity: [0.5, 0, 0.5],
+                    }}
+                    transition={{
+                      duration: 3,
+                      delay: i * 0.5,
+                      repeat: Infinity,
+                      ease: "easeOut",
+                    }}
+                  />
+                ))}
+                
+                <motion.div
+                  className="w-full h-full rounded-full bg-gradient-to-br from-primary/40 via-accent/20 to-primary/40 border-2 border-primary/50 flex items-center justify-center backdrop-blur-md shadow-4d-glow"
+                  animate={{
+                    boxShadow: [
+                      "0 0 40px hsl(var(--primary) / 0.3), inset 0 0 30px hsl(var(--primary) / 0.1)",
+                      "0 0 60px hsl(var(--accent) / 0.4), inset 0 0 40px hsl(var(--accent) / 0.15)",
+                      "0 0 40px hsl(var(--primary) / 0.3), inset 0 0 30px hsl(var(--primary) / 0.1)",
+                    ],
+                  }}
+                  transition={{ duration: 4, repeat: Infinity }}
+                >
                   <div className="text-center">
-                    <span className="text-3xl md:text-4xl">🧠</span>
-                    <p className="text-[10px] md:text-xs font-mono text-primary mt-1">Agentic Core</p>
+                    <motion.span 
+                      className="text-4xl md:text-5xl"
+                      animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
+                      transition={{ duration: 4, repeat: Infinity }}
+                    >
+                      🧠
+                    </motion.span>
+                    <p className="text-[10px] md:text-xs font-mono text-primary mt-1 font-medium">Agentic Core</p>
                   </div>
-                </div>
+                </motion.div>
               </motion.div>
 
-              {/* Tech nodes */}
-              {techNodes.map((node, index) => (
-                <motion.div
-                  key={node.name}
-                  className={`absolute cursor-pointer transition-all duration-300 ${
-                    activeNode === node.name ? 'z-20' : 'z-10'
-                  }`}
-                  style={{
-                    left: `${node.x}%`,
-                    top: `${node.y}%`,
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.5 + index * 0.1, type: "spring" }}
-                  onMouseEnter={() => setActiveNode(node.name)}
-                  whileHover={{ scale: 1.2 }}
-                >
-                  <div className={`
-                    w-14 h-14 md:w-16 md:h-16 rounded-xl
-                    bg-card border flex flex-col items-center justify-center
-                    transition-all duration-300
-                    ${activeNode === node.name 
-                      ? 'border-primary shadow-[0_0_20px_hsl(var(--primary)/0.4)]' 
-                      : 'border-border/50'
-                    }
-                  `}>
-                    <span className="text-xl md:text-2xl">{node.icon}</span>
-                    <span className={`text-[8px] md:text-[10px] font-mono mt-0.5 transition-opacity ${
-                      activeNode === node.name ? 'opacity-100' : 'opacity-50'
-                    }`}>
-                      {node.name}
-                    </span>
-                  </div>
-                  
-                  {/* Category tooltip */}
-                  {activeNode === node.name && (
+              {/* Tech nodes with enhanced styling */}
+              {techNodes.map((node, index) => {
+                const isActive = activeNode === node.name;
+                const colorClass = node.color === "primary" 
+                  ? "hsl(var(--primary))"
+                  : node.color === "accent"
+                  ? "hsl(var(--accent))"
+                  : "hsl(var(--glow-violet))";
+                
+                return (
+                  <motion.div
+                    key={node.name}
+                    className={`absolute cursor-pointer transition-all duration-300 ${
+                      isActive ? 'z-20' : 'z-10'
+                    }`}
+                    style={{
+                      left: `${node.x}%`,
+                      top: `${node.y}%`,
+                      transform: 'translate(-50%, -50%)',
+                    }}
+                    initial={{ opacity: 0, scale: 0 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.5 + index * 0.1, type: "spring" }}
+                    onMouseEnter={() => setActiveNode(node.name)}
+                    whileHover={{ scale: 1.2, z: 60 }}
+                  >
+                    {/* Glow effect */}
                     <motion.div
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="absolute top-full mt-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-primary text-primary-foreground text-[10px] font-mono rounded whitespace-nowrap"
+                      className="absolute inset-0 rounded-xl blur-xl"
+                      style={{ background: colorClass }}
+                      animate={{
+                        opacity: isActive ? 0.4 : 0,
+                        scale: isActive ? 1.5 : 1,
+                      }}
+                      transition={{ duration: 0.3 }}
+                    />
+                    
+                    <motion.div 
+                      className="relative w-16 h-16 md:w-20 md:h-20 rounded-xl bg-card/90 backdrop-blur-md border-2 flex flex-col items-center justify-center transition-all duration-300"
+                      style={{
+                        borderColor: isActive ? colorClass : "hsl(var(--border) / 0.5)",
+                        boxShadow: isActive 
+                          ? `0 0 30px ${colorClass.replace(')', ' / 0.4)')}` 
+                          : "none",
+                      }}
+                      animate={isActive ? { y: -5 } : { y: 0 }}
                     >
-                      {node.category}
+                      <motion.span 
+                        className="text-2xl md:text-3xl"
+                        animate={isActive ? { scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] } : {}}
+                        transition={{ duration: 0.5 }}
+                      >
+                        {node.icon}
+                      </motion.span>
+                      <span className={`text-[9px] md:text-[11px] font-mono mt-1 font-medium transition-opacity ${
+                        isActive ? 'opacity-100' : 'opacity-60'
+                      }`}>
+                        {node.name}
+                      </span>
                     </motion.div>
-                  )}
-                </motion.div>
-              ))}
-            </div>
+                    
+                    {/* Category tooltip */}
+                    <AnimatePresence>
+                      {isActive && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 8, scale: 0.9 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 8, scale: 0.9 }}
+                          className="absolute top-full mt-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-lg whitespace-nowrap text-[11px] font-mono font-medium"
+                          style={{
+                            background: colorClass,
+                            color: "hsl(var(--background))",
+                            boxShadow: `0 4px 20px ${colorClass.replace(')', ' / 0.4)')}`,
+                          }}
+                        >
+                          {node.category}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                );
+              })}
+            </motion.div>
           </ScrollReveal>
 
-          {/* Features list */}
+          {/* Features list with enhanced cards */}
           <ScrollReveal delay={0.4}>
             <div className="space-y-8">
               <div>
@@ -195,14 +369,25 @@ const TechRadar = () => {
                 {features.map((feature, i) => (
                   <motion.div
                     key={feature.title}
-                    initial={{ opacity: 0, x: -20 }}
+                    initial={{ opacity: 0, x: -30 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.6 + i * 0.1 }}
-                    className="p-4 rounded-xl bg-card/50 border border-border/50 hover:border-primary/30 transition-colors"
+                    whileHover={{ 
+                      scale: 1.03, 
+                      y: -4,
+                      boxShadow: "0 10px 40px hsl(var(--primary) / 0.15)",
+                    }}
+                    className="p-5 rounded-xl bg-card/60 backdrop-blur-sm border border-border/50 hover:border-primary/40 transition-all duration-300 cursor-default"
                   >
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 rounded-full bg-primary mt-2 shrink-0" />
+                    <div className="flex items-start gap-4">
+                      <motion.div 
+                        className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-xl shrink-0"
+                        whileHover={{ rotate: [0, -10, 10, 0] }}
+                        transition={{ duration: 0.5 }}
+                      >
+                        {feature.icon}
+                      </motion.div>
                       <div>
                         <h4 className="font-semibold text-sm mb-1">{feature.title}</h4>
                         <p className="text-xs text-muted-foreground">{feature.desc}</p>
