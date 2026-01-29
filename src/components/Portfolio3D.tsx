@@ -1,23 +1,27 @@
 import { useEffect, useState, useRef } from "react";
-import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Sparkles, ExternalLink } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
+
+interface Project {
+  id: string;
+  title: string;
+  category: string;
+  description: string | null;
+  image_url: string | null;
+  project_link: string | null;
+  tech_stack: string[] | null;
+}
 
 const Portfolio3D = () => {
-  const [projects, setProjects] = useState<any[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const isMobile = useIsMobile();
   const targetRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   
-  // Check for mobile viewport
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
   // Track scroll progress of the section
   const { scrollYProgress } = useScroll({
     target: targetRef,
@@ -26,39 +30,34 @@ const Portfolio3D = () => {
 
   // Smoother spring physics for horizontal scroll
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
+    stiffness: 80,
     damping: 30,
     restDelta: 0.001
   });
 
-  // Map vertical scroll to horizontal movement (percentage of container width)
-  const x = useTransform(smoothProgress, [0, 1], ["0%", "-75%"]);
+  // Calculate horizontal scroll based on content
+  const x = useTransform(smoothProgress, [0, 1], ["0%", "-70%"]);
   
-  // Background parallax effect
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-  const bgOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.3, 0.6, 0.3]);
+  // Background parallax
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
+  const bgScale = useTransform(scrollYProgress, [0, 0.5, 1], [1, 1.1, 1]);
 
   useEffect(() => {
     const fetchProjects = async () => {
-      const { data } = await supabase.from("projects").select("*").order("created_at", { ascending: false });
+      const { data } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
       if (data) setProjects(data);
       setIsLoading(false);
     };
     fetchProjects();
   }, []);
 
-  // Update active index based on scroll
-  useEffect(() => {
-    const unsubscribe = scrollYProgress.on("change", (latest) => {
-      const index = Math.floor(latest * (projects.length + 1));
-      setActiveIndex(Math.min(index, projects.length));
-    });
-    return () => unsubscribe();
-  }, [scrollYProgress, projects.length]);
-
+  // Loading state
   if (isLoading) {
     return (
-      <section ref={targetRef} className="relative min-h-screen bg-slate-950 flex items-center justify-center">
+      <section className="min-h-screen bg-slate-950 flex items-center justify-center">
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -71,13 +70,13 @@ const Portfolio3D = () => {
     );
   }
 
+  // Empty state
   if (projects.length === 0) {
     return (
-      <section ref={targetRef} className="relative min-h-screen bg-slate-950 flex items-center justify-center overflow-hidden">
-        {/* Animated background */}
+      <section className="min-h-screen bg-slate-950 flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
           <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[120px] animate-pulse" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent/20 rounded-full blur-[120px] animate-pulse delay-1000" />
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent/20 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: "1s" }} />
         </div>
         
         <motion.div 
@@ -97,24 +96,24 @@ const Portfolio3D = () => {
     );
   }
 
-  // Mobile: Vertical scroll layout with enhanced cards
+  // Mobile: Cinematic vertical cards
   if (isMobile) {
     return (
       <section id="portfolio" className="section-spacing bg-slate-950 relative overflow-hidden">
-        {/* Background Effects */}
+        {/* Background */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px]" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[150px]" />
         </div>
         
         <div className="section-container relative z-10">
-          {/* Section Header */}
+          {/* Header */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="mb-8 sm:mb-12"
+            className="mb-10"
           >
-            <span className="inline-flex items-center gap-2 text-primary font-mono mb-3 text-xs sm:text-sm">
+            <span className="inline-flex items-center gap-2 text-primary font-mono mb-4 text-xs">
               <Sparkles className="w-3.5 h-3.5" />
               SELECTED WORK
             </span>
@@ -123,79 +122,58 @@ const Portfolio3D = () => {
             </h2>
           </motion.div>
 
-          {/* Vertical Project Cards */}
+          {/* Mobile Cards */}
           <div className="space-y-6">
             {projects.map((project, index) => (
               <motion.div 
                 key={project.id}
-                initial={{ opacity: 0, y: 40, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="group relative aspect-[4/3] sm:aspect-video rounded-2xl overflow-hidden"
+                className="group relative aspect-[4/3] rounded-2xl overflow-hidden"
               >
-                {/* Glow Effect */}
-                <div className="absolute -inset-1 bg-gradient-to-r from-primary/30 via-accent/30 to-primary/30 rounded-2xl blur-xl opacity-0 group-hover:opacity-60 transition-opacity duration-500" />
+                {/* Card glow */}
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/40 via-cyan-500/40 to-primary/40 rounded-2xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 
-                {/* Card Container */}
-                <div className="relative h-full bg-slate-900 rounded-2xl overflow-hidden border border-white/10 group-hover:border-primary/30 transition-colors duration-500">
-                  {/* Image */}
+                {/* Card */}
+                <div className="relative h-full bg-slate-900 rounded-2xl overflow-hidden border border-white/10">
                   <img 
                     src={project.image_url || "/placeholder.svg"} 
                     alt={project.title}
                     loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:opacity-50 group-hover:scale-110 transition-all duration-700"
+                    className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 group-hover:scale-105 transition-all duration-700"
                   />
                   
-                  {/* Gradient Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
                   
-                  {/* Animated Border */}
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
-                    <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
-                  </div>
-                  
-                  {/* Content */}
-                  <div className="absolute inset-0 p-5 sm:p-6 flex flex-col justify-end">
-                    <motion.div
-                      initial={{ y: 10, opacity: 0 }}
-                      whileInView={{ y: 0, opacity: 1 }}
-                      transition={{ delay: 0.2 }}
-                    >
-                      <span className="inline-block px-2 py-0.5 text-[10px] sm:text-xs font-mono text-primary bg-primary/10 border border-primary/20 rounded-full mb-2">
-                        {project.category}
-                      </span>
-                      <h3 className="text-xl sm:text-2xl font-bold text-white mb-3">{project.title}</h3>
-                      
-                      <div className="flex flex-wrap gap-1.5 mb-4">
-                        {project.tech_stack?.slice(0, 4).map((tech: string, i: number) => (
-                          <motion.span 
-                            key={tech} 
-                            initial={{ opacity: 0, x: -10 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            transition={{ delay: 0.3 + i * 0.05 }}
-                            className="px-2 py-0.5 text-[10px] sm:text-xs border border-white/20 rounded-full text-white/80 backdrop-blur-sm"
-                          >
-                            {tech}
-                          </motion.span>
-                        ))}
-                      </div>
-                      
-                      {project.project_link && (
-                        <a 
-                          href={project.project_link} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-white text-sm group/link"
-                        >
-                          <span className="border-b border-white/50 group-hover/link:border-primary group-hover/link:text-primary transition-colors">
-                            View Project
-                          </span>
-                          <ArrowUpRight className="w-4 h-4 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" />
-                        </a>
-                      )}
-                    </motion.div>
+                  <div className="absolute inset-0 p-5 flex flex-col justify-end">
+                    <span className="inline-block self-start px-2 py-0.5 text-[10px] font-mono text-primary bg-primary/10 border border-primary/20 rounded-full mb-2">
+                      {project.category}
+                    </span>
+                    <h3 className="text-xl font-bold text-white mb-2">{project.title}</h3>
+                    
+                    <div className="flex flex-wrap gap-1.5 mb-3">
+                      {project.tech_stack?.slice(0, 3).map((tech) => (
+                        <span key={tech} className="px-2 py-0.5 text-[10px] border border-white/20 rounded-full text-white/70">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    
+                    {project.project_link && (
+                      <a 
+                        href={project.project_link} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-white text-sm group/link"
+                      >
+                        <span className="border-b border-white/30 group-hover/link:border-primary group-hover/link:text-primary transition-colors">
+                          View Project
+                        </span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </motion.div>
@@ -206,206 +184,187 @@ const Portfolio3D = () => {
     );
   }
 
-  // Desktop: Enhanced Horizontal scroll layout
+  // Desktop: Horizontal cinematic scroll
   return (
-    <section id="portfolio" ref={targetRef} className="relative h-[300vh] bg-slate-950 overflow-hidden">
-      {/* Animated Background Elements */}
+    <section id="portfolio" ref={targetRef} className="relative h-[250vh] bg-slate-950 overflow-hidden">
+      {/* Cinematic background */}
       <motion.div 
-        style={{ y: bgY, opacity: bgOpacity }}
+        style={{ y: bgY, scale: bgScale }}
         className="absolute inset-0 pointer-events-none"
       >
-        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-primary/20 rounded-full blur-[150px]" />
-        <div className="absolute bottom-1/4 right-1/3 w-[500px] h-[500px] bg-accent/15 rounded-full blur-[120px]" />
-        <div className="absolute top-1/2 right-1/4 w-[400px] h-[400px] bg-primary/10 rounded-full blur-[100px]" />
+        <div className="absolute top-1/4 left-1/3 w-[600px] h-[600px] bg-primary/15 rounded-full blur-[150px]" />
+        <div className="absolute bottom-1/4 right-1/3 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[120px]" />
+        
+        {/* Film grain overlay */}
+        <div className="absolute inset-0 opacity-[0.03] mix-blend-overlay"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
+          }}
+        />
       </motion.div>
-      
-      {/* Floating particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(20)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1 h-1 bg-white/20 rounded-full"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -100, 0],
-              opacity: [0, 1, 0],
-            }}
-            transition={{
-              duration: 5 + Math.random() * 5,
-              repeat: Infinity,
-              delay: Math.random() * 5,
-            }}
-          />
-        ))}
-      </div>
 
-      {/* Progress Indicator */}
-      <div className="fixed top-1/2 right-8 -translate-y-1/2 z-50 hidden lg:flex flex-col gap-2">
-        {[...Array(projects.length + 1)].map((_, i) => (
-          <motion.div
-            key={i}
-            className={`w-2 h-2 rounded-full transition-all duration-300 ${
-              activeIndex === i ? 'bg-primary scale-150' : 'bg-white/20'
-            }`}
-          />
-        ))}
-      </div>
-
-      {/* Sticky Container */}
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-        {/* Horizontal Moving Layer */}
-        <motion.div style={{ x }} className="flex gap-12 lg:gap-20 px-8 lg:px-16">
-          
-          {/* Intro Card */}
+      {/* Sticky container */}
+      <div className="sticky top-0 h-screen flex items-center overflow-hidden">
+        <motion.div 
+          ref={containerRef}
+          style={{ x }} 
+          className="flex items-center gap-8 lg:gap-16 pl-8 lg:pl-20 pr-[30vw]"
+        >
+          {/* Intro panel */}
           <motion.div 
-            className="w-[40vw] lg:w-[35vw] shrink-0 flex flex-col justify-center relative"
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="w-[45vw] lg:w-[35vw] shrink-0 flex flex-col justify-center pr-8"
           >
-            {/* Decorative elements */}
-            <div className="absolute -left-8 top-1/2 -translate-y-1/2 w-px h-32 bg-gradient-to-b from-transparent via-primary to-transparent" />
-            
             <span className="inline-flex items-center gap-2 text-primary font-mono mb-6 text-sm">
               <Sparkles className="w-4 h-4" />
               SELECTED WORK
             </span>
-            <h2 className="text-6xl lg:text-7xl xl:text-8xl font-black text-white leading-[0.9] mb-6">
+            <h2 className="text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[0.95] mb-6">
               CASE<br/>
               <span className="text-gradient">STUDIES</span>
             </h2>
-            <p className="text-white/50 max-w-md text-lg leading-relaxed">
-              Explore our portfolio of transformative digital experiences and innovative solutions.
+            <p className="text-white/50 max-w-sm text-base lg:text-lg leading-relaxed mb-8">
+              Explore our portfolio of transformative digital experiences.
             </p>
             
-            {/* Scroll indicator */}
             <motion.div 
-              className="mt-12 flex items-center gap-3 text-white/40"
               animate={{ x: [0, 10, 0] }}
               transition={{ duration: 2, repeat: Infinity }}
+              className="flex items-center gap-3 text-white/30"
             >
               <span className="text-sm font-mono">Scroll to explore</span>
               <ArrowUpRight className="w-4 h-4 rotate-45" />
             </motion.div>
           </motion.div>
 
-          {/* Project Cards */}
+          {/* Project cards */}
           {projects.map((project, index) => (
             <motion.div 
               key={project.id}
-              className="group relative h-[65vh] lg:h-[75vh] w-[70vw] md:w-[55vw] lg:w-[45vw] shrink-0"
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.5 }}
+              onMouseEnter={() => setHoveredIndex(index)}
+              onMouseLeave={() => setHoveredIndex(null)}
+              className="group relative h-[70vh] w-[50vw] lg:w-[40vw] shrink-0"
             >
-              {/* Card Glow Effect */}
-              <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+              {/* Card glow */}
+              <AnimatePresence>
+                {hoveredIndex === index && (
+                  <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="absolute -inset-4 bg-gradient-to-r from-primary/20 via-cyan-500/20 to-primary/20 rounded-3xl blur-2xl"
+                  />
+                )}
+              </AnimatePresence>
               
-              {/* Card Container */}
-              <div className="relative h-full w-full bg-slate-900/80 backdrop-blur-sm rounded-2xl lg:rounded-3xl overflow-hidden border border-white/10 group-hover:border-primary/40 transition-all duration-500 shadow-2xl">
+              {/* Card */}
+              <div className="relative h-full w-full bg-slate-900/90 backdrop-blur-sm rounded-2xl lg:rounded-3xl overflow-hidden border border-white/10 group-hover:border-primary/30 transition-colors duration-500 shadow-2xl">
                 
-                {/* Image with parallax effect */}
-                <motion.img 
-                  src={project.image_url || "/placeholder.svg"} 
-                  alt={project.title}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-110"
-                  style={{ opacity: 0.6 }}
-                  whileHover={{ opacity: 0.4 }}
-                />
+                {/* Image */}
+                <motion.div 
+                  className="absolute inset-0"
+                  animate={{ scale: hoveredIndex === index ? 1.05 : 1 }}
+                  transition={{ duration: 0.6 }}
+                >
+                  <img 
+                    src={project.image_url || "/placeholder.svg"} 
+                    alt={project.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover opacity-50 group-hover:opacity-30 transition-opacity duration-500"
+                  />
+                </motion.div>
                 
-                {/* Gradient Overlays */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-950/30 via-transparent to-slate-950/30 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                {/* Overlays */}
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-slate-950/40 via-transparent to-slate-950/40" />
                 
-                {/* Top decorative line */}
-                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                {/* Top border glow */}
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 
-                {/* Project Number */}
+                {/* Project number */}
                 <div className="absolute top-6 right-6 lg:top-8 lg:right-8">
-                  <span className="font-mono text-6xl lg:text-7xl font-black text-white/5 group-hover:text-primary/10 transition-colors duration-500">
+                  <span className="font-mono text-5xl lg:text-6xl font-black text-white/5 group-hover:text-primary/10 transition-colors duration-500">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                 </div>
                 
                 {/* Content */}
-                <div className="absolute inset-0 p-6 md:p-8 lg:p-10 flex flex-col justify-end">
-                  <motion.div 
-                    className="transform"
-                    initial={{ y: 20, opacity: 0 }}
-                    whileInView={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.2 }}
+                <div className="absolute inset-0 p-6 lg:p-10 flex flex-col justify-end">
+                  {/* Category */}
+                  <motion.span 
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    className="inline-flex items-center gap-1.5 self-start px-3 py-1 text-xs font-mono text-primary bg-primary/10 border border-primary/20 rounded-full mb-4"
                   >
-                    {/* Category Badge */}
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono text-primary bg-primary/10 border border-primary/20 rounded-full mb-4 backdrop-blur-sm">
-                      <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
-                      {project.category}
-                    </span>
-                    
-                    {/* Title */}
-                    <h3 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white mb-4 leading-tight">
-                      {project.title}
-                    </h3>
-                    
-                    {/* Description (if available) */}
-                    {project.description && (
-                      <p className="text-white/60 text-sm lg:text-base mb-6 max-w-lg line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                        {project.description}
-                      </p>
-                    )}
-                    
-                    {/* Tech Stack */}
-                    <div className="flex flex-wrap gap-2 mb-6 lg:mb-8">
-                      {project.tech_stack?.map((tech: string, i: number) => (
-                        <motion.span 
-                          key={tech} 
-                          initial={{ opacity: 0, y: 10 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 + i * 0.05 }}
-                          className="px-3 py-1 text-xs border border-white/20 rounded-full text-white/80 backdrop-blur-sm hover:border-primary/50 hover:text-primary transition-colors"
-                        >
-                          {tech}
-                        </motion.span>
-                      ))}
-                    </div>
-                    
-                    {/* CTA Button */}
-                    {project.project_link && (
-                      <motion.a 
-                        href={project.project_link} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-3 px-5 py-2.5 bg-white/10 hover:bg-primary text-white rounded-full border border-white/20 hover:border-primary transition-all duration-300 group/btn backdrop-blur-sm"
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
+                    <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
+                    {project.category}
+                  </motion.span>
+                  
+                  {/* Title */}
+                  <h3 className="text-2xl lg:text-3xl xl:text-4xl font-bold text-white mb-3 leading-tight">
+                    {project.title}
+                  </h3>
+                  
+                  {/* Description */}
+                  {project.description && (
+                    <p className="text-white/50 text-sm lg:text-base mb-5 line-clamp-2 max-w-lg">
+                      {project.description}
+                    </p>
+                  )}
+                  
+                  {/* Tech stack */}
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    {project.tech_stack?.map((tech, i) => (
+                      <motion.span 
+                        key={tech}
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.05 }}
+                        className="px-3 py-1 text-xs border border-white/15 rounded-full text-white/70 backdrop-blur-sm hover:border-primary/40 hover:text-white transition-colors"
                       >
-                        <span className="font-medium">View Live Project</span>
-                        <ArrowUpRight className="w-4 h-4 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
-                      </motion.a>
-                    )}
-                  </motion.div>
+                        {tech}
+                      </motion.span>
+                    ))}
+                  </div>
+                  
+                  {/* CTA */}
+                  {project.project_link && (
+                    <motion.a 
+                      href={project.project_link} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="inline-flex items-center gap-3 self-start px-6 py-3 bg-white/10 hover:bg-primary text-white rounded-full border border-white/10 hover:border-primary transition-all duration-300 backdrop-blur-sm group/btn"
+                    >
+                      <span className="font-medium text-sm">View Project</span>
+                      <ExternalLink className="w-4 h-4 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                    </motion.a>
+                  )}
                 </div>
               </div>
             </motion.div>
           ))}
           
-          {/* End Card */}
+          {/* End panel */}
           <motion.div 
-            className="w-[35vw] lg:w-[30vw] shrink-0 flex flex-col justify-center items-center text-center"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
+            transition={{ delay: 0.2 }}
+            className="w-[35vw] lg:w-[30vw] shrink-0 flex flex-col justify-center items-center text-center px-8"
           >
             <Sparkles className="w-8 h-8 text-primary mb-6" />
             <h3 className="text-3xl lg:text-4xl font-bold text-white mb-4">
-              Let's Build Something<br />
-              <span className="text-gradient">Amazing</span>
+              Let's Build<br/>
+              <span className="text-gradient">Together</span>
             </h3>
-            <p className="text-white/50 mb-8 max-w-sm">
+            <p className="text-white/50 mb-8 max-w-xs">
               Ready to transform your vision into reality?
             </p>
             <a 
