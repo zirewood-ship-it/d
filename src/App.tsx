@@ -20,6 +20,7 @@ import useOfflineRedirect from "./hooks/useOfflineRedirect";
 // Public Pages
 import Index from "./pages/Index";
 import Login from "./pages/Login";
+import ResetPassword from "./pages/ResetPassword";
 import About from "./pages/About";
 import Blog from "./pages/Blog";
 import BlogDetail from "./pages/BlogDetail";
@@ -80,6 +81,7 @@ const AnimatedRoutes = () => {
           {/* Public Routes */}
           <Route path="/" element={<PageTransition><Index /></PageTransition>} />
           <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
+          <Route path="/reset-password" element={<PageTransition><ResetPassword /></PageTransition>} />
           <Route path="/about" element={<PageTransition><About /></PageTransition>} />
           <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
           <Route path="/blog/:slug" element={<PageTransition><BlogDetail /></PageTransition>} />
